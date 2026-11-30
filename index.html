@@ -1518,6 +1518,8 @@
               <button class="btn btn-blue arena-action-btn" onclick="promptEditChar('p1')" title="Ubah Karakter">🥋 CHAR</button>
               <button class="btn btn-danger arena-action-btn" id="p1-demote-btn" onclick="removeSlotToQueue('p1')"
                 title="Turunkan ke antrean (WS & Karakter tetap terbawa)">⬇ TURUN</button>
+              <button class="btn btn-danger arena-action-btn" id="p1-delete-btn" onclick="deleteSlotFromArena('p1')"
+                title="Hapus pemain dari arena (keluarkan total, tidak kembali ke antrean)" style="background:#7f1d1d; color:#fff; border:1px solid #ef4444;">🗑 HAPUS</button>
             </div>
             <div id="p1-empty-notice"
               style="display:none; margin-top: 10px; font-size: 0.88rem; color: var(--text-muted); background: var(--panel-subtle); padding: 8px; border-radius: 6px; border: 1px solid var(--border-color);">
@@ -1551,6 +1553,8 @@
               <button class="btn btn-blue arena-action-btn" onclick="promptEditChar('p2')" title="Ubah Karakter">🥋 CHAR</button>
               <button class="btn btn-danger arena-action-btn" id="p2-demote-btn" onclick="removeSlotToQueue('p2')"
                 title="Turunkan ke antrean (WS & Karakter tetap terbawa)">⬇ TURUN</button>
+              <button class="btn btn-danger arena-action-btn" id="p2-delete-btn" onclick="deleteSlotFromArena('p2')"
+                title="Hapus pemain dari arena (keluarkan total, tidak kembali ke antrean)" style="background:#7f1d1d; color:#fff; border:1px solid #ef4444;">🗑 HAPUS</button>
             </div>
             <div id="p2-empty-notice"
               style="display:none; margin-top: 10px; font-size: 0.88rem; color: var(--text-muted); background: var(--panel-subtle); padding: 8px; border-radius: 6px; border: 1px solid var(--border-color);">
@@ -3517,6 +3521,19 @@
         else state.p2 = null;
         saveState();
       }
+    }
+
+    // Hapus pemain dari arena total (tidak dikembalikan ke antrean)
+    function deleteSlotFromArena(slot) {
+      const player = slot === 'p1' ? state.p1 : state.p2;
+      if (!player) return;
+      if (!confirm(`HAPUS [ ${player.name} ] dari arena ${slot.toUpperCase()}?\n\nPemain dikeluarkan total (tidak kembali ke match queue / tabungan). Tindakan ini tidak bisa dibatalkan kecuali lewat Undo.`)) {
+        return;
+      }
+      if (slot === 'p1') state.p1 = null;
+      else state.p2 = null;
+      saveState();
+      showToast(`🗑 [ ${player.name} ] dihapus dari arena ${slot.toUpperCase()}`);
     }
 
     function promptSetVipStreak() {
