@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Turnamen 8 Pemain</title>
+  <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+  <script src="characters.js"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #20242b;
+      --panel: #303640;
+      --panel-light: #3b424d;
+      --border: #596372;
+      --text: #f7f7f7;
+      --muted: #c1c8d2;
+      --accent: #f2c94c;
+      --green: #39b879;
+      --red: #d65050;
+      --blue: #477fd1;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 18px;
+      background: var(--bg);
+      color: var(--text);
+      font: 15px/1.45 Consolas, "Courier New", monospace;
+    }
+    button, input, select { font: inherit; }
+    .page { max-width: 1180px; margin: 0 auto; }
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    h1 { margin: 0; font-size: clamp(1.35rem, 3vw, 2rem); }
+    h2 { margin: 0 0 10px; font-size: 1.05rem; }
+    .links, .actions, .mode-toggle { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    a, button {
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 9px 12px;
+      color: var(--text);
+      background: var(--panel-light);
+      text-decoration: none;
+      cursor: pointer;
+    }
+    button:hover, a:hover { filter: brightness(1.12); }
+    button:disabled { opacity: .48; cursor: not-allowed; }
+    .primary { background: var(--blue); border-color: var(--blue); font-weight: 800; }
+    .success { background: var(--green); border-color: var(--green); color: #101812; font-weight: 800; }
+    .danger { background: var(--red); border-color: var(--red); }
+    .active { outline: 2px solid var(--accent); outline-offset: 1px; }
+    .grid { display: grid; grid-template-columns: minmax(280px, .82fr) minmax(0, 1.5fr); gap: 16px; }
+    .card {
+      padding: 16px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--panel);
+      min-width: 0;
+    }
+    .wide { grid-column: 1 / -1; }
+    .muted { color: var(--muted); font-size: .88rem; }
+    .status-line { margin-top: 6px; color: var(--muted); font-size: .82rem; }
+    .field { display: grid; gap: 5px; margin: 12px 0; }
+    input, select {
+      width: 100%;
+      min-width: 0;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #222730;
+      color: var(--text);
+    }
+    .entrant-list { display: grid; gap: 8px; padding: 0; margin: 12px 0 0; list-style: none; }
+    .entrant {
+      display: grid;
+      grid-template-columns: 30px minmax(0, 1fr) auto auto;
+      align-items: center;
+      gap: 8px;
+      padding: 9px;
+      background: #242a33;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+    }
+    .entrant-no { color: var(--accent); font-weight: 900; }
+    .entrant-char { display: block; color: var(--muted); font-size: .82rem; overflow-wrap: anywhere; }
+    .entrant-tier { padding: 3px 6px; border: 1px solid var(--border); border-radius: 5px; font-size: .72rem; font-weight: 900; }
+    .entrant-tier.vip { color: var(--accent); }
+    .entrant-tier.free { color: var(--muted); }
+    .entrant button, .match button { padding: 6px 9px; font-size: .8rem; }
+    .arena-players { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: stretch; }
+    .arena-player {
+      min-width: 0;
+      padding: 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #242a33;
+    }
+    .arena-player h3 { margin: 0 0 5px; color: var(--accent); font-size: 1rem; overflow-wrap: anywhere; }
+    .arena-player p { margin: 0; color: var(--muted); overflow-wrap: anywhere; }
+    .vs { align-self: center; color: var(--accent); font-weight: 900; }
+    .rounds { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .round { display: grid; align-content: start; gap: 8px; }
+    .round h3 { margin: 0; color: var(--accent); font-size: .9rem; }
+    .match {
+      display: grid;
+      gap: 7px;
+      padding: 10px;
+      background: #242a33;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      min-width: 0;
+    }
+    .match.is-active { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+    .match-player { overflow-wrap: anywhere; }
+    .match-character { color: var(--muted); font-size: .82em; font-weight: 500; }
+    .match-character::before { content: "|"; margin: 0 .45em; }
+    .match-player.winner { color: var(--accent); font-weight: 900; }
+    .champions { display: flex; gap: 10px; overflow-x: auto; padding: 2px 0 6px; }
+    .champion {
+      flex: 0 0 min(240px, 70vw);
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: #242a33;
+    }
+    .champion strong, .champion span { display: block; overflow-wrap: anywhere; }
+    .champion span { color: var(--muted); font-size: .82rem; }
+    .champion-edit { display: grid; gap: 8px; }
+    .champion-edit label { display: grid; gap: 4px; color: var(--muted); font-size: .78rem; }
+    .champion-edit input { padding: 7px; }
+    #toast {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 3;
+      max-width: min(440px, calc(100vw - 36px));
+      padding: 11px 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #11151a;
+      box-shadow: 0 6px 24px #0008;
+    }
+    @media (max-width: 760px) {
+      body { padding: 10px; }
+      .grid, .rounds { grid-template-columns: 1fr; }
+      .wide { grid-column: auto; }
+      .arena-players { grid-template-columns: 1fr; }
+      .vs { text-align: center; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="header">
+      <div>
+        <h1>TURNAMEN 8 PEMAIN</h1>
+        <div id="sync-status" class="status-line">Menghubungkan...</div>
+      </div>
+      <nav class="links" aria-label="Navigasi">
+        <a href="index.html">← Admin KotH</a>
+        <a href="tournament-overlay.html" target="_blank" rel="noopener">Buka Overlay TOUR ↗</a>
+      </nav>
+    </header>
+
+    <section class="grid">
+      <article class="card">
+        <h2>Pengaturan Turnamen</h2>
+        <label class="field">
+          Nama turnamen
+          <input id="tournament-name" type="text" maxlength="60" placeholder="Turnamen 1">
+        </label>
+        <div class="field">
+          Mode pertandingan
+          <div class="mode-toggle">
+            <button id="mode-solo" type="button" onclick="setTournamentMode('solo')">SOLO</button>
+            <button id="mode-tim" type="button" onclick="setTournamentMode('tim')">TIM</button>
+          </div>
+        </div>
+        <p class="muted">8 peserta: 5 slot VIP + 3 slot FREE · eliminasi tunggal · BO1. Overlay menampilkan daftar peserta, lalu proses undian live saat turnamen dimulai.</p>
+        <p class="muted"><strong>Hadiah juara:</strong> SOLO mendapat 15× VIP, TIM mendapat 10× VIP. Hadiah otomatis masuk ke Tabungan pada mode turnamen tersebut.</p>
+        <div class="actions">
+          <button id="draw-button" class="primary" type="button" onclick="drawTournamentBracket()" disabled>Isi 0/8 slot untuk mengacak</button>
+          <button id="reset-button" class="danger" type="button" onclick="resetTournament()">Turnamen Baru</button>
+        </div>
+        <div class="actions" style="margin-top:10px;">
+          <button id="master-tour-live" class="success" type="button" onclick="toggleTournamentLive()">AKTIFKAN TOUR LIVE</button>
+        </div>
+      </article>
+
+      <article class="card">
+        <h2>Daftar Peserta <span id="participant-count" class="muted">0/8 · VIP 0/5 · FREE 0/3</span></h2>
+        <form id="participant-form" onsubmit="addTournamentParticipant(event)">
+          <label class="field">
+            Pilih dari Tabungan <span id="saved-player-mode-label">SOLO</span> (opsional)
+            <select id="saved-player-select" onchange="selectTournamentSavedPlayer(this.value)">
+              <option value="">Pilih peserta VIP dari tabungan...</option>
+            </select>
+            <span class="muted">Peserta yang dipakai mengurangi 1 VIP saat ditambahkan ke turnamen.</span>
+          </label>
+          <label class="field">
+            Nama pemain / tim
+            <input id="participant-name" type="text" maxlength="40" autocomplete="off" oninput="clearTournamentSavedSelection()" required>
+          </label>
+          <label class="field">
+            Slot peserta
+            <select id="participant-tier">
+              <option value="VIP">VIP · 5 slot</option>
+              <option value="FREE">FREE · 3 slot</option>
+            </select>
+          </label>
+          <label id="character-select-field" class="field">
+            Pilih karakter
+            <select id="participant-char-select" onchange="selectTournamentCharacter(this.value)">
+              <option value="">Pilih dari daftar karakter...</option>
+            </select>
+          </label>
+          <label class="field">
+            Karakter / komposisi tim
+            <input id="participant-char" type="text" maxlength="100" list="tournament-characters" autocomplete="off" placeholder="Pilih atau ketik karakter">
+            <datalist id="tournament-characters"></datalist>
+          </label>
+          <div class="actions">
+            <button id="add-participant-button" class="primary" type="submit">+ Tambah Peserta</button>
+          </div>
+        </form>
+        <ol id="participant-list" class="entrant-list"></ol>
+      </article>
+
+      <article class="card wide">
+        <h2>Arena Turnamen — BO1</h2>
+        <div id="active-match"></div>
+      </article>
+
+      <article class="card wide">
+        <h2>Daftar Pertandingan</h2>
+        <div id="match-list" class="rounds"></div>
+      </article>
+
+      <article class="card wide">
+        <h2>Juara per Turnamen</h2>
+        <div id="champion-list" class="champions"></div>
+      </article>
+    </section>
+  </main>
+  <div id="toast" role="status" hidden></div>
+  <script src="tournament.js"></script>
+</body>
+</html>

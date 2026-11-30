@@ -76,12 +76,19 @@
       box-sizing: border-box;
     }
 
+    .overlay-header-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      margin-bottom: 2px;
+      flex-shrink: 0;
+    }
+
     /* ANNOUNCEMENT TICKER */
     .overlay-ticker {
       background: rgba(0, 0, 0, 0.45);
       border-radius: 8px;
       padding: 6px 10px;
-      margin-bottom: 6px;
       font-size: 1rem;
       display: flex;
       align-items: center;
@@ -127,7 +134,6 @@
       background: rgba(0, 0, 0, 0.45);
       border-radius: 8px;
       padding: 5px 10px;
-      margin-bottom: 6px;
       font-size: 0.92rem;
       display: flex;
       align-items: center;
@@ -139,6 +145,45 @@
       border-top: 1px solid rgba(255, 255, 255, 0.2);
       border-right: 1px solid rgba(255, 255, 255, 0.2);
       border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .overlay-active-mode {
+      background: rgba(0, 0, 0, 0.45);
+      border-radius: 8px;
+      padding: 5px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border-left: 4px solid #ffffff;
+      border-top: 1px solid rgba(255, 255, 255, 0.2);
+      border-right: 1px solid rgba(255, 255, 255, 0.2);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+      color: #ffffff;
+      font-size: 0.92rem;
+      font-weight: 900;
+      letter-spacing: 0.8px;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+    }
+
+    .overlay-mode-badge {
+      padding: 2px 9px;
+      border: 1px solid transparent;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      text-shadow: none;
+    }
+
+    .overlay-mode-badge.solo {
+      background: #22c55e;
+      border-color: #86efac;
+      color: #052e16;
+    }
+
+    .overlay-mode-badge.tim {
+      background: #38bdf8;
+      border-color: #bae6fd;
+      color: #082f49;
     }
 
     .record-label {
@@ -525,6 +570,12 @@
       border-bottom: 1px dashed rgba(255, 215, 0, 0.45);
     }
 
+    .tier-section.free {
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px dashed rgba(146, 154, 171, 0.4);
+    }
+
     .tier-header {
       display: flex;
       justify-content: space-between;
@@ -691,23 +742,24 @@
       margin: 0 1px;
     }
 
-    @keyframes marqueeH {
-      0%    { transform: translateX(0); }
-      25%   { transform: translateX(0); }
-      75%   { transform: translateX(var(--marquee-dist, -50px)); }
-      99.9% { transform: translateX(var(--marquee-dist, -50px)); }
-      100%  { transform: translateX(0); }
-    }
-
-    .marquee-active {
-      animation: marqueeH 12s linear infinite;
+    .marquee-segment {
+      display: inline-flex;
+      align-items: center;
+      flex: 0 0 auto;
+      white-space: nowrap;
     }
 
     .q-idx {
+      position: relative;
+      z-index: 1;
       font-weight: 800;
       color: #ffffff;
       font-size: 0.95rem;
       min-width: 20px;
+      flex: 0 0 auto;
+      padding: 2px 5px;
+      border-radius: 3px;
+      background-color: var(--c-dark);
     }
 
     .queue-row.fast .q-idx,
@@ -846,30 +898,36 @@
 <body>
 
   <div class="mobile-frame">
-    <!-- Announcement Ticker -->
-    <div id="overlay-ticker" class="overlay-ticker" style="display:none;">
-      <span class="ticker-label">NOTE:</span>
-      <div class="ticker-marquee-wrap">
-        <span id="ticker-text" class="ticker-content"></span>
+    <div class="overlay-header-stack">
+      <div class="overlay-active-mode">
+        <span>MODE SAAT INI:</span>
+        <span id="overlay-active-mode" class="overlay-mode-badge solo">SOLO</span>
       </div>
-    </div>
 
-    <!-- Top Record WS Banner (Top 3) -->
-    <div id="overlay-top-record" class="overlay-top-record">
-      <span class="record-label">TOP 3 WS:</span>
-      <div class="record-marquee-wrap">
-        <span id="record-text" class="record-content">
-          <span class="rec-item">
-            <span class="rec-medal">🥇</span>
-            <span class="rec-username">-</span>
-            <span class="rec-sep">|</span>
-            <span class="rec-char">-</span>
-            <span class="rec-ws">0 WS</span>
+      <!-- Announcement Ticker -->
+      <div id="overlay-ticker" class="overlay-ticker" style="display:none;">
+        <span class="ticker-label">NOTE:</span>
+        <div class="ticker-marquee-wrap">
+          <span id="ticker-text" class="ticker-content"></span>
+        </div>
+      </div>
+
+      <!-- Top Record WS Banner (Top 3) -->
+      <div id="overlay-top-record" class="overlay-top-record">
+        <span class="record-label">TOP WS:</span>
+        <div class="record-marquee-wrap">
+          <span id="record-text" class="record-content">
+            <span class="rec-item">
+              <span class="rec-medal">🥇</span>
+              <span class="rec-ws">0</span>
+              <span class="rec-username">-</span>
+              <span class="rec-sep">|</span>
+              <span class="rec-char">-</span>
+            </span>
           </span>
-        </span>
+        </div>
       </div>
     </div>
-
     <!-- Match Arena (1 VS 1) -->
     <div class="match-box">
       <!-- Player 1 Slot -->
@@ -931,16 +989,38 @@
   </div>
 
   <script>
-    let state = {
-      p1: null,
-      p2: null,
-      queue: [],
-      saved: [],
+    // === STATE PER-MODE (SOLO & TIM) — overlay merender mode aktif dari appData ===
+    function makeEmptyModeData() {
+      return {
+        p1: null,
+        p2: null,
+        queue: [],
+        saved: [],
+        topRecords: [
+          { rank: 1, name: '-', char: '-', ws: 0 },
+          { rank: 2, name: '-', char: '-', ws: 0 },
+          { rank: 3, name: '-', char: '-', ws: 0 }
+        ],
+        topRecord: { name: '-', char: '-', ws: 0 },
+        vipConsecutiveCount: 0,
+        tierStatus: { 'SROBOT': 'AKTIF', 'VIP': 'AKTIF', 'FREE': 'AKTIF' }
+      };
+    }
+
+    let appData = {
+      mode: 'solo',
+      solo: makeEmptyModeData(),
+      tim: makeEmptyModeData(),
       announcement: '',
-      topRecord: { name: '-', char: '-', ws: 0 },
       overlayListMode: 'queue',
-      tierStatus: { FAST: 'OPEN', VIP: 'OPEN', FREE: 'OPEN' }
+      customCharacters: [],
+      registeredUsers: []
     };
+    let state = appData.solo;
+
+    function applyModeAlias() {
+      state = appData.mode === 'tim' ? appData.tim : appData.solo;
+    }
 
     // Helper deteksi peran King vs Penantang
     function getArenaRoles(st) {
@@ -1099,34 +1179,80 @@
         try { wrap._marqueeAnim.cancel(); } catch (e) { }
         wrap._marqueeAnim = null;
       }
+      if (wrap._marqueeFrame !== null && wrap._marqueeFrame !== undefined) {
+        cancelAnimationFrame(wrap._marqueeFrame);
+        wrap._marqueeFrame = null;
+      }
+      wrap.classList.remove('marquee-active');
       wrap.style.transform = 'none';
 
-      const diff = wrap.scrollWidth - container.clientWidth;
+      const previousSegment = Array.from(wrap.children).find(child => child.classList.contains('marquee-segment'));
+      if (previousSegment) {
+        wrap.innerHTML = previousSegment.innerHTML;
+      }
+
+      wrap.style.removeProperty('display');
+      wrap.style.removeProperty('align-items');
+      wrap.style.removeProperty('flex');
+      wrap.style.removeProperty('gap');
+      wrap.style.removeProperty('width');
+      wrap.style.removeProperty('white-space');
+
+      const fixedWidth = wrap.parentElement === container
+        ? Array.from(container.children)
+          .filter(child => child !== wrap)
+          .reduce((width, child) => width + child.getBoundingClientRect().width, 0)
+          + (parseFloat(getComputedStyle(container).columnGap) || 0) * (container.children.length - 1)
+        : 0;
+      const availableWidth = container.clientWidth - fixedWidth;
+      const diff = wrap.scrollWidth - availableWidth;
       if (diff <= 3) return; // Tidak overflow, tidak perlu scroll
 
-      const dist = -(diff + 16);
-      // Durasi berjalan: minimum 3 detik, kecepatan ~35px/s
-      const walkDuration = Math.max(3000, Math.min(8000, (diff / 35) * 1000));
-      const totalDuration = 3000 + walkDuration + 3000;
+      const computedGap = getComputedStyle(wrap).gap;
+      const loopGap = 48;
+      const segment = document.createElement('span');
+      segment.className = 'marquee-segment';
+      segment.style.gap = computedGap === 'normal' ? '0px' : computedGap;
+      segment.innerHTML = wrap.innerHTML;
+      const copy = segment.cloneNode(true);
+      copy.setAttribute('aria-hidden', 'true');
 
-      const p1 = 3000 / totalDuration; // tahan 3 detik di kiri
-      const p2 = (3000 + walkDuration) / totalDuration; // sampai di ujung kanan
+      wrap.innerHTML = '';
+      wrap.append(segment, copy);
+      wrap.style.display = 'inline-flex';
+      wrap.style.alignItems = 'center';
+      wrap.style.flex = '0 0 auto';
+      wrap.style.gap = `${loopGap}px`;
+      wrap.style.width = 'max-content';
+      wrap.style.whiteSpace = 'nowrap';
+
+      const loopDistance = segment.getBoundingClientRect().width + loopGap;
+      const dist = -loopDistance;
+      const pauseDuration = 3000;
+      const moveDuration = Math.max(3000, (loopDistance / 35) * 1000);
+      const duration = pauseDuration + moveDuration;
+      const pauseOffset = pauseDuration / duration;
 
       try {
         wrap._marqueeAnim = wrap.animate([
           { transform: 'translateX(0px)', offset: 0 },
-          { transform: 'translateX(0px)', offset: p1 },
-          { transform: `translateX(${dist}px)`, offset: p2 },
-          { transform: `translateX(${dist}px)`, offset: 0.999 },
-          { transform: 'translateX(0px)', offset: 1.0 }
+          { transform: 'translateX(0px)', offset: pauseOffset },
+          { transform: `translateX(${dist}px)`, offset: 1 }
         ], {
-          duration: totalDuration,
+          duration,
           iterations: Infinity,
           easing: 'linear'
         });
       } catch (err) {
-        wrap.style.setProperty('--marquee-dist', `${dist}px`);
-        wrap.classList.add('marquee-active');
+        let startTime = null;
+        const animateFallback = time => {
+          if (startTime === null) startTime = time;
+          const elapsed = (time - startTime) % duration;
+          const progress = elapsed <= pauseDuration ? 0 : (elapsed - pauseDuration) / moveDuration;
+          wrap.style.transform = `translateX(${dist * progress}px)`;
+          wrap._marqueeFrame = requestAnimationFrame(animateFallback);
+        };
+        wrap._marqueeFrame = requestAnimationFrame(animateFallback);
       }
     }
 
@@ -1143,81 +1269,123 @@
     }
 
     function getStatusLabel(status) {
+      if (status === 'TUTUP_SEMENTARA') return 'TUTUP SEMENTARA';
+      if (status === 'TUTUP') return 'TUTUP';
       if (status === 'CLOSED' || status === 'PENUH') return 'PENUH';
       return 'AKTIF';
     }
 
+    function isTierStatusClosed(status) {
+      return status === 'CLOSED' || status === 'PENUH' || status === 'TUTUP' || status === 'TUTUP_SEMENTARA';
+    }
+
     function getStatusCls(status) {
-      if (status === 'CLOSED' || status === 'PENUH') return 'closed';
-      return 'open';
+      return isTierStatusClosed(status) ? 'closed' : 'open';
     }
 
     function sanitizeState(st) {
       if (!st || typeof st !== 'object') return;
-      const fixP = (p) => {
-        if (!p) return;
-        if (p.type === 'VVIP' || p.type === 'FAST' || p.type === 'SROBOT++' || p.type === 'SB') p.type = 'SROBOT';
-        if (!p.type || p.type === 'SAVE' || (p.type !== 'SROBOT' && p.type !== 'VIP' && p.type !== 'FREE')) {
-          p.type = 'FREE';
+
+      // Konversi format lama (flat) -> appData
+      if (!st.solo && !st.tim) {
+        const legacy = st;
+        const solo = makeEmptyModeData();
+        ['p1', 'p2', 'queue', 'saved', 'topRecords', 'topRecord', 'vipConsecutiveCount', 'tierStatus'].forEach(k => {
+          if (legacy[k] !== undefined) solo[k] = legacy[k];
+        });
+        ['p1', 'p2', 'queue', 'saved', 'topRecords', 'topRecord', 'vipConsecutiveCount', 'tierStatus',
+         'announcement', 'overlayListMode', 'customCharacters', 'registeredUsers', 'mode'].forEach(k => { delete legacy[k]; });
+        st.solo = solo;
+        st.tim = makeEmptyModeData();
+        st.mode = 'solo';
+        st.announcement = legacy.announcement !== undefined ? legacy.announcement : '';
+        st.overlayListMode = legacy.overlayListMode || 'queue';
+        st.customCharacters = Array.isArray(legacy.customCharacters) ? legacy.customCharacters : [];
+        st.registeredUsers = Array.isArray(legacy.registeredUsers) ? legacy.registeredUsers : [];
+      }
+
+      if (st.mode !== 'tim') st.mode = 'solo';
+      if (!st.solo || typeof st.solo !== 'object') st.solo = makeEmptyModeData();
+      if (!st.tim || typeof st.tim !== 'object') st.tim = makeEmptyModeData();
+      if (typeof st.announcement !== 'string') st.announcement = st.announcement || '';
+      if (!st.overlayListMode) st.overlayListMode = 'queue';
+      if (!Array.isArray(st.customCharacters)) st.customCharacters = [];
+      if (!Array.isArray(st.registeredUsers)) st.registeredUsers = [];
+
+      const fixMode = (m) => {
+        const fixP = (p) => {
+          if (!p) return;
+          if (p.type === 'VVIP' || p.type === 'FAST' || p.type === 'SROBOT++' || p.type === 'SB') p.type = 'SROBOT';
+          if (!p.type || p.type === 'SAVE' || (p.type !== 'SROBOT' && p.type !== 'VIP' && p.type !== 'FREE')) {
+            p.type = 'FREE';
+          }
+        };
+        fixP(m.p1);
+        fixP(m.p2);
+        if (Array.isArray(m.queue)) {
+          m.queue.forEach(fixP);
+          const queueOrderBase = Date.now();
+          m.queue.forEach((p, index) => {
+            if (p && !Number.isFinite(p.queueOrder)) p.queueOrder = queueOrderBase + index;
+          });
+        }
+        if (Array.isArray(m.saved)) {
+          m.saved.forEach(p => {
+            fixP(p);
+            if (!p.savedAt) {
+              const numId = Number(p.id);
+              if (!isNaN(numId) && numId > 1600000000000 && numId < 2500000000000) {
+                p.savedAt = numId;
+              } else {
+                p.savedAt = Date.now();
+              }
+            }
+          });
+        }
+        if (!m.tierStatus || typeof m.tierStatus !== 'object') {
+          m.tierStatus = { 'SROBOT': 'AKTIF', 'VIP': 'AKTIF', 'FREE': 'AKTIF' };
+        } else {
+          if (m.tierStatus['SROBOT++'] || m.tierStatus.FAST || m.tierStatus.VVIP) {
+            if (!m.tierStatus['SROBOT']) m.tierStatus['SROBOT'] = m.tierStatus['SROBOT++'] || m.tierStatus.FAST || m.tierStatus.VVIP;
+            delete m.tierStatus['SROBOT++'];
+            delete m.tierStatus.FAST;
+            delete m.tierStatus.VVIP;
+          }
+          ['SROBOT', 'VIP', 'FREE'].forEach(k => {
+            if (m.tierStatus[k] === 'OPEN') m.tierStatus[k] = 'AKTIF';
+            if (m.tierStatus[k] === 'CLOSED') m.tierStatus[k] = 'PENUH';
+            if (!m.tierStatus[k]) m.tierStatus[k] = 'AKTIF';
+          });
+        }
+
+        // Pastikan Top 3 WS selalu siap
+        if (!m.topRecord || typeof m.topRecord !== 'object') m.topRecord = { name: '-', char: '-', ws: 0 };
+        if (!Array.isArray(m.topRecords) || m.topRecords.length < 3) {
+          const existing = Array.isArray(m.topRecords) ? m.topRecords.slice() : [];
+          if (existing.length === 0 && m.topRecord && m.topRecord.name && m.topRecord.name !== '-') {
+            existing.push({ rank: 1, name: m.topRecord.name, char: formatChar(m.topRecord.char), ws: Number(m.topRecord.ws) || 0 });
+          }
+          while (existing.length < 3) {
+            existing.push({ rank: existing.length + 1, name: '-', char: '-', ws: 0 });
+          }
+          m.topRecords = existing.slice(0, 3).map((r, i) => ({
+            rank: i + 1,
+            name: r.name || '-',
+            char: formatChar(r.char),
+            ws: Number(r.ws) || 0
+          }));
+        }
+        m.topRecord = m.topRecords[0];
+
+        if (typeof m.vipConsecutiveCount !== 'number' || isNaN(m.vipConsecutiveCount) || m.vipConsecutiveCount < 0) {
+          m.vipConsecutiveCount = 0;
+        } else if (m.vipConsecutiveCount > 3) {
+          m.vipConsecutiveCount = 3;
         }
       };
-      fixP(st.p1);
-      fixP(st.p2);
-      if (Array.isArray(st.queue)) st.queue.forEach(fixP);
-      if (Array.isArray(st.saved)) {
-        st.saved.forEach(p => {
-          fixP(p);
-          if (!p.savedAt) {
-            const numId = Number(p.id);
-            if (!isNaN(numId) && numId > 1600000000000 && numId < 2500000000000) {
-              p.savedAt = numId;
-            } else {
-              p.savedAt = Date.now();
-            }
-          }
-        });
-      }
-      if (!st.tierStatus || typeof st.tierStatus !== 'object') {
-        st.tierStatus = { 'SROBOT': 'AKTIF', 'VIP': 'AKTIF', 'FREE': 'AKTIF' };
-      } else {
-        if (st.tierStatus['SROBOT++'] || st.tierStatus.FAST || st.tierStatus.VVIP) {
-          if (!st.tierStatus['SROBOT']) st.tierStatus['SROBOT'] = st.tierStatus['SROBOT++'] || st.tierStatus.FAST || st.tierStatus.VVIP;
-          delete st.tierStatus['SROBOT++'];
-          delete st.tierStatus.FAST;
-          delete st.tierStatus.VVIP;
-        }
-        if (!st.tierStatus.VIP) st.tierStatus.VIP = 'AKTIF';
-        if (!st.tierStatus.FREE) st.tierStatus.FREE = 'AKTIF';
-        ['SROBOT', 'VIP', 'FREE'].forEach(k => {
-          if (st.tierStatus[k] === 'OPEN') st.tierStatus[k] = 'AKTIF';
-          if (st.tierStatus[k] === 'CLOSED') st.tierStatus[k] = 'PENUH';
-          if (!st.tierStatus[k]) st.tierStatus[k] = 'AKTIF';
-        });
-      }
 
-      // Pastikan Top 3 WS selalu siap
-      if (!Array.isArray(st.topRecords) || st.topRecords.length < 3) {
-        const existing = Array.isArray(st.topRecords) ? st.topRecords.slice() : [];
-        if (existing.length === 0 && st.topRecord && typeof st.topRecord === 'object' && st.topRecord.name && st.topRecord.name !== '-') {
-          existing.push({ rank: 1, name: st.topRecord.name, char: formatChar(st.topRecord.char), ws: Number(st.topRecord.ws) || 0 });
-        }
-        while (existing.length < 3) {
-          existing.push({ rank: existing.length + 1, name: '-', char: '-', ws: 0 });
-        }
-        st.topRecords = existing.slice(0, 3).map((r, i) => ({
-          rank: i + 1,
-          name: r.name || '-',
-          char: formatChar(r.char),
-          ws: Number(r.ws) || 0
-        }));
-      }
-      st.topRecord = st.topRecords[0];
-
-      if (typeof st.vipConsecutiveCount !== 'number' || isNaN(st.vipConsecutiveCount) || st.vipConsecutiveCount < 0) {
-        st.vipConsecutiveCount = 0;
-      } else if (st.vipConsecutiveCount > 3) {
-        st.vipConsecutiveCount = 3;
-      }
+      fixMode(st.solo);
+      fixMode(st.tim);
     }
 
     // Timestamp state terbaru yang diterima
@@ -1230,11 +1398,12 @@
       const incomingTs = incoming._ts || 0;
       if (incomingTs && incomingTs < _lastStateTs) return; // abaikan state lama
       _lastStateTs = incomingTs || Date.now();
-      state = incoming;
-      sanitizeState(state);
+      appData = incoming;
+      sanitizeState(appData);
+      applyModeAlias();
       // Tulis ke localStorage agar tab lain sync
       try {
-        localStorage.setItem('koth_naruto_state', JSON.stringify(state));
+        localStorage.setItem('koth_naruto_state', JSON.stringify(appData));
       } catch (e) { }
       renderOverlay();
     }
@@ -1244,23 +1413,22 @@
       const result = [];
       let vIdx = 0;
       let fIdx = 0;
-
-      // Jatah VIP ronde pertama sebelum giliran 1x FREE (maksimal 3x VIP berturut-turut)
-      const firstBlockVipCount = Math.max(0, 3 - (currentVipStreak || 0));
-      if (firstBlockVipCount > 0) {
-        for (let i = 0; i < firstBlockVipCount && vIdx < vipList.length; i++) {
-          result.push(vipList[vIdx++]);
-        }
-      }
+      let vipStreak = Math.min(3, Math.max(0, Number(currentVipStreak) || 0));
 
       while (vIdx < vipList.length || fIdx < freeList.length) {
-        // Giliran 1x FREE
-        for (let i = 0; i < 1 && fIdx < freeList.length; i++) {
+        const nextVip = vipList[vIdx];
+        const nextFree = freeList[fIdx];
+        // A later FREE cannot jump ahead of VIPs already waiting.
+        const vipIsAlreadyWaiting = nextVip && nextFree &&
+          Number(nextVip.queueOrder) < Number(nextFree.queueOrder);
+
+        if (nextVip && (!nextFree || vipStreak < 3 || vipIsAlreadyWaiting)) {
+          result.push(nextVip);
+          vIdx++;
+          vipStreak = Math.min(3, vipStreak + 1);
+        } else if (nextFree) {
           result.push(freeList[fIdx++]);
-        }
-        // Giliran 3x VIP
-        for (let i = 0; i < 3 && vIdx < vipList.length; i++) {
-          result.push(vipList[vIdx++]);
+          vipStreak = 0;
         }
       }
 
@@ -1270,12 +1438,23 @@
     function renderOverlay() {
       if (!state) return;
 
+      // Mode aktif ditampilkan di bagian paling atas overlay.
+      const recLabel = document.querySelector('.record-label');
+      const activeModeLabel = appData.mode === 'tim' ? 'TIM' : 'SOLO';
+      if (recLabel) recLabel.innerText = 'TOP WS:';
+      const activeModeEl = document.getElementById('overlay-active-mode');
+      if (activeModeEl) {
+        activeModeEl.innerText = activeModeLabel;
+        activeModeEl.classList.toggle('solo', appData.mode !== 'tim');
+        activeModeEl.classList.toggle('tim', appData.mode === 'tim');
+      }
+
       // Announcement Ticker
       const tickerEl = document.getElementById('overlay-ticker');
       const tickerWrap = document.querySelector('.ticker-marquee-wrap');
       const tickerText = document.getElementById('ticker-text');
-      if (state.announcement && state.announcement.trim()) {
-        tickerText.innerText = state.announcement.trim();
+      if (appData.announcement && appData.announcement.trim()) {
+        tickerText.innerText = appData.announcement.trim();
         tickerEl.style.display = 'flex';
       } else {
         tickerEl.style.display = 'none';
@@ -1301,10 +1480,10 @@
           return `
             <span class="rec-item">
               <span class="rec-medal">${medal}</span>
+              <span class="rec-ws">${rWs}</span>
               <span class="rec-username">${rName}</span>
               <span class="rec-sep">|</span>
               <span class="rec-char">${rChar}</span>
-              <span class="rec-ws">${rWs} WS</span>
             </span>
           `;
         }).join('<span class="rec-divider">•</span>');
@@ -1427,7 +1606,7 @@
       }
 
       // Render Queue or Saved list with Match Count
-      const isSavedMode = (state.overlayListMode === 'saved');
+      const isSavedMode = (appData.overlayListMode === 'saved');
       const qSectionTitle = document.getElementById('queue-section-title');
       const qContainer = document.getElementById('queue-list');
       const qTotal = document.getElementById('queue-total-count');
@@ -1495,8 +1674,8 @@
                 row.className = `queue-row ${rowCls}`;
                 row.innerHTML = `
                   <div class="q-left">
+                    <span class="q-idx">#${globalSavedIdx}</span>
                     <div class="q-text-wrap">
-                      <span class="q-idx">#${globalSavedIdx}</span>
                       <span class="q-name">${escapeHtml(p.name)}</span>
                       <span class="q-sep">|</span>
                       <span class="q-char">${escapeHtml(formatChar(p.char))}</span>
@@ -1517,7 +1696,7 @@
       } else {
         if (qSectionTitle) qSectionTitle.innerText = 'MATCH QUEUE';
         
-        // SROBOT dipisahkan; VIP & FREE disatukan dengan aturan mutlak: maks 3x VIP naik arena -> 1x FREE -> 3x VIP dst
+        // SROBOT, VIP, dan FREE ditampilkan terpisah; urutan naik tetap mengikuti rotasi dan FIFO.
         const fastPlayers = [];
         const vipPlayers = [];
         const freePlayers = [];
@@ -1529,8 +1708,12 @@
           else freePlayers.push(p);
         });
 
+        fastPlayers.sort((a, b) => a.queueOrder - b.queueOrder);
+        vipPlayers.sort((a, b) => a.queueOrder - b.queueOrder);
+        freePlayers.sort((a, b) => a.queueOrder - b.queueOrder);
         const interleavedVipFree = interleaveVipFree(vipPlayers, freePlayers, state.vipConsecutiveCount || 0);
         const qList = [...fastPlayers, ...interleavedVipFree];
+        const queuePositions = new Map(qList.map((player, index) => [String(player.id), index + 1]));
 
         qTotal.innerText = `${qList.length} Pemain`;
 
@@ -1538,7 +1721,6 @@
           qContainer.innerHTML = '<div class="empty-queue">(Match Queue Kosong)</div>';
         } else {
           qContainer.innerHTML = '';
-          let globalIdx = 0;
 
           // 1. Section SROBOT (SB)
           const rawStatusFast = (state.tierStatus && (state.tierStatus['SROBOT'] || state.tierStatus['SROBOT++'] || state.tierStatus['FAST'] || state.tierStatus['VVIP'])) || 'AKTIF';
@@ -1565,13 +1747,13 @@
             fastSec.appendChild(emptyDiv);
           } else {
             fastPlayers.forEach(p => {
-              globalIdx++;
+              const globalIdx = queuePositions.get(String(p.id));
               const row = document.createElement('div');
               row.className = 'queue-row fast';
               row.innerHTML = `
                 <div class="q-left">
+                  <span class="q-idx">#${globalIdx}</span>
                   <div class="q-text-wrap">
-                    <span class="q-idx">#${globalIdx}</span>
                     <span class="q-name">${escapeHtml(p.name)}</span>
                     <span class="q-sep">|</span>
                     <span class="q-char">${escapeHtml(formatChar(p.char))}</span>
@@ -1587,45 +1769,41 @@
           }
           qContainer.appendChild(fastSec);
 
-          // 2. Section VIP & FREE
-          const vipFreeSec = document.createElement('div');
-          vipFreeSec.className = 'tier-section vipfree';
+          const appendTierSection = (players, label, cls, tier) => {
+            const tierSection = document.createElement('div');
+            tierSection.className = `tier-section ${cls}`;
 
-          const rawStatusVip = (state.tierStatus && state.tierStatus['VIP']) || 'AKTIF';
-          const rawStatusFree = (state.tierStatus && state.tierStatus['FREE']) || 'AKTIF';
-          const statusVipLabel = getStatusLabel(rawStatusVip);
-          const statusFreeLabel = getStatusLabel(rawStatusFree);
-          const statusClassVip = getStatusCls(rawStatusVip);
-          const statusClassFree = getStatusCls(rawStatusFree);
-
-          vipFreeSec.innerHTML = `
-            <div class="tier-header vipfree">
-              <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-                <span>VIP & FREE</span>
-                <span class="tier-status-tag ${statusClassVip}">VIP: ${statusVipLabel}</span>
-                <span class="tier-status-tag ${statusClassFree}">FREE: ${statusFreeLabel}</span>
-                <span>(${interleavedVipFree.length})</span>
+            const rawStatus = (state.tierStatus && state.tierStatus[tier]) || 'AKTIF';
+            const statusLabel = getStatusLabel(rawStatus);
+            const statusClass = getStatusCls(rawStatus);
+            tierSection.innerHTML = `
+              <div class="tier-header ${cls}">
+                <div style="display:flex; align-items:center; gap:6px;">
+                  <span>${label}</span>
+                  <span class="tier-status-tag ${statusClass}">${statusLabel}</span>
+                  <span>(${players.length})</span>
+                </div>
+                <span class="th-ticket">MATCH</span>
               </div>
-              <span class="th-ticket">MATCH</span>
-            </div>
-          `;
+            `;
 
-          if (interleavedVipFree.length === 0) {
-            const emptyDiv = document.createElement('div');
-            emptyDiv.className = 'tier-empty';
-            emptyDiv.innerText = '(Kosong)';
-            vipFreeSec.appendChild(emptyDiv);
-          } else {
-            interleavedVipFree.forEach(p => {
-              globalIdx++;
+            if (players.length === 0) {
+              const emptyDiv = document.createElement('div');
+              emptyDiv.className = 'tier-empty';
+              emptyDiv.innerText = '(Kosong)';
+              tierSection.appendChild(emptyDiv);
+            }
+
+            players.forEach(p => {
+              const globalIdx = queuePositions.get(String(p.id));
               const pTierLabel = getTierLabel(p.type);
               const rowCls = getTierCls(p.type);
               const row = document.createElement('div');
               row.className = `queue-row ${rowCls}`;
               row.innerHTML = `
                 <div class="q-left">
+                  <span class="q-idx">#${globalIdx}</span>
                   <div class="q-text-wrap">
-                    <span class="q-idx">#${globalIdx}</span>
                     <span class="q-name">${escapeHtml(p.name)}</span>
                     <span class="q-sep">|</span>
                     <span class="q-char">${escapeHtml(formatChar(p.char))}</span>
@@ -1636,19 +1814,23 @@
                   <span class="q-ticket">${p.matchesLeft}</span>
                 </div>
               `;
-              vipFreeSec.appendChild(row);
+              tierSection.appendChild(row);
             });
-          }
-          qContainer.appendChild(vipFreeSec);
+            qContainer.appendChild(tierSection);
+          };
+
+          appendTierSection(vipPlayers, 'VIP', 'vip', 'VIP');
+          appendTierSection(freePlayers, 'FREE', 'free', 'FREE');
         }
       }
 
       // Tampilkan banner FREE TUTUP jika status tier FREE tutup/penuh
       const rawStatusFree = (state.tierStatus && state.tierStatus['FREE']) || 'AKTIF';
-      const isFreeClosed = (rawStatusFree === 'CLOSED' || rawStatusFree === 'PENUH' || rawStatusFree === 'TUTUP');
+      const isFreeClosed = isTierStatusClosed(rawStatusFree);
       const freeBanner = document.getElementById('free-closed-banner');
       if (freeBanner) {
         freeBanner.style.display = isFreeClosed ? 'block' : 'none';
+        freeBanner.textContent = rawStatusFree === 'TUTUP_SEMENTARA' ? 'FREE TUTUP SEMENTARA' : 'FREE TUTUP';
       }
 
       // Marquee & auto-scroll triggers after DOM paint
@@ -1661,7 +1843,7 @@
         }
 
         // Ticker Marquee
-        if (tickerWrap && tickerText && state.announcement && state.announcement.trim()) {
+        if (tickerWrap && tickerText && appData.announcement && appData.announcement.trim()) {
           applyMarquee(tickerText, tickerWrap);
         }
 
@@ -1683,56 +1865,66 @@
       return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
 
-    // Auto-Scroll: Scroll ke bawah -> Berhenti 3 dtk -> Langsung JUMP kembali ke paling atas
-    let autoScrollTimer = null;
+    // Auto-scroll vertikal berulang dengan jeda sebelum kembali ke atas.
+    let autoScrollFrame = null;
     let isUserInteracting = false;
 
     function startSmartAutoScroll() {
       const container = document.getElementById('queue-list');
       if (!container) return;
 
-      clearInterval(autoScrollTimer);
-
-      let stateMode = 'paused_at_top'; // 'paused_at_top', 'scrolling', 'paused_at_bottom'
-      let pauseTicks = 60; // 3 detik awal di posisi atas (60 * 50ms = 3000ms)
+      if (autoScrollFrame !== null) {
+        cancelAnimationFrame(autoScrollFrame);
+        autoScrollFrame = null;
+      }
+      container.scrollTop = 0;
+      isUserInteracting = false;
       let currentScrollY = container.scrollTop || 0;
-
-      autoScrollTimer = setInterval(() => {
-        if (isUserInteracting) return;
-        const maxScroll = container.scrollHeight - container.clientHeight;
-        if (maxScroll <= 4) return;
-
-        if (pauseTicks > 0) {
-          pauseTicks--;
-          if (pauseTicks === 0) {
-            if (stateMode === 'paused_at_top') {
-              stateMode = 'scrolling';
-            } else if (stateMode === 'paused_at_bottom') {
-              // LANGSUNG JUMP KE PALING ATAS! (bukan scroll balik)
-              currentScrollY = 0;
-              container.scrollTop = 0;
-              stateMode = 'paused_at_top';
-              pauseTicks = 60; // Tahan 3 detik di paling atas
-            }
-          }
-          return;
-        }
-
-        if (stateMode === 'scrolling') {
-          currentScrollY += 1;
-          container.scrollTop = Math.round(currentScrollY);
-
-          if (container.scrollTop >= maxScroll - 1 || currentScrollY >= maxScroll) {
-            stateMode = 'paused_at_bottom';
-            pauseTicks = 60; // Tahan 3 detik di bawah
-          }
-        }
-      }, 50);
 
       container.onmouseenter = () => { isUserInteracting = true; };
       container.onmouseleave = () => { isUserInteracting = false; currentScrollY = container.scrollTop; };
       container.ontouchstart = () => { isUserInteracting = true; };
-      container.ontouchend = () => { setTimeout(() => { isUserInteracting = false; currentScrollY = container.scrollTop; }, 2000); };
+      container.ontouchend = () => {
+        setTimeout(() => {
+          isUserInteracting = false;
+          currentScrollY = container.scrollTop;
+        }, 2000);
+      };
+
+      const originalHeight = container.scrollHeight;
+      if (originalHeight <= container.clientHeight + 4) return;
+
+      const maxScroll = container.scrollHeight - container.clientHeight;
+      let pauseUntil = performance.now() + 3000;
+      let pauseAtBottom = false;
+
+      let lastFrameTime = 0;
+      const scrollContinuously = time => {
+        if (lastFrameTime === 0) lastFrameTime = time;
+        const delta = Math.min(time - lastFrameTime, 50);
+        lastFrameTime = time;
+
+        if (!isUserInteracting) {
+          if (time >= pauseUntil && pauseAtBottom) {
+            currentScrollY = 0;
+            container.scrollTop = currentScrollY;
+            pauseAtBottom = false;
+            pauseUntil = time + 3000;
+          } else if (time >= pauseUntil) {
+            currentScrollY = Math.min(currentScrollY + delta * 0.02, maxScroll);
+            container.scrollTop = currentScrollY;
+            if (currentScrollY >= maxScroll) {
+              pauseAtBottom = true;
+              pauseUntil = time + 3000;
+            }
+          }
+        } else {
+          currentScrollY = container.scrollTop;
+        }
+
+        autoScrollFrame = requestAnimationFrame(scrollContinuously);
+      };
+      autoScrollFrame = requestAnimationFrame(scrollContinuously);
     }
 
     // Connect Local SSE
@@ -1757,8 +1949,9 @@
         if (raw) {
           const parsed = JSON.parse(raw);
           if (parsed && typeof parsed === 'object') {
-            state = parsed;
-            sanitizeState(state);
+            appData = parsed;
+            sanitizeState(appData);
+            applyModeAlias();
             renderOverlay();
           }
         }
@@ -1799,8 +1992,9 @@
         try {
           const parsed = JSON.parse(e.newValue);
           if (parsed && typeof parsed === 'object') {
-            state = parsed;
-            sanitizeState(state);
+            appData = parsed;
+            sanitizeState(appData);
+            applyModeAlias();
             renderOverlay();
           }
         } catch (err) { }

@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Turnamen 8 Pemain — Live Overlay</title>
+  <style>
+    :root {
+      --panel: rgba(31, 36, 44, .96);
+      --panel-light: rgba(48, 55, 66, .96);
+      --border: #858f9e;
+      --text: #f7f7f7;
+      --muted: #c4cbd4;
+      --accent: #f2c94c;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background: transparent;
+      color: var(--text);
+      font-family: Consolas, "Courier New", monospace;
+    }
+    body { display: grid; place-items: center; }
+    .frame {
+      width: min(100vw, calc(100vh * 16 / 9));
+      max-width: 1920px;
+      max-height: 1080px;
+      aspect-ratio: 16 / 9;
+      padding: 1.2%;
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr) minmax(0, 1.2fr) auto;
+      gap: 1.1%;
+      overflow: hidden;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      background: var(--panel);
+      box-shadow: 0 8px 30px #0008;
+    }
+    .topbar {
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--panel-light);
+    }
+    .title { min-width: 0; font-size: clamp(1rem, 2.2vw, 2rem); font-weight: 900; }
+    .title span { color: var(--accent); }
+    .mode, .status { flex: 0 0 auto; color: var(--accent); font-size: clamp(.72rem, 1.2vw, 1rem); font-weight: 900; }
+    .prize-note {
+      flex: 0 0 100%;
+      padding-top: 5px;
+      border-top: 1px solid rgba(255, 255, 255, .2);
+      color: var(--muted);
+      text-align: center;
+      font-size: clamp(.62rem, .95vw, .85rem);
+      font-weight: 800;
+    }
+    .arena {
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 12px;
+      align-items: stretch;
+      padding: 12px;
+      border: 2px solid var(--accent);
+      border-radius: 10px;
+      background: #171b21;
+    }
+    .player {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 12px 16px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--panel-light);
+    }
+    .player-label { color: var(--muted); font-size: clamp(.7rem, 1vw, .95rem); font-weight: 800; }
+    .player-name { margin: 5px 0; font-size: clamp(1rem, 2.3vw, 2rem); font-weight: 900; overflow-wrap: anywhere; }
+    .player-char { color: var(--muted); font-size: clamp(.8rem, 1.4vw, 1.2rem); overflow-wrap: anywhere; }
+    .vs { align-self: center; color: var(--accent); font-size: clamp(1rem, 2vw, 1.8rem); font-weight: 900; }
+    .roster, .drawing, .idle { min-height: 0; display: none; }
+    .roster {
+      padding: 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: rgba(22, 26, 32, .9);
+    }
+    .roster-heading {
+      margin-bottom: 12px;
+      color: var(--accent);
+      text-align: center;
+      font-size: clamp(1rem, 2vw, 1.6rem);
+      font-weight: 900;
+    }
+    .roster-list {
+      height: calc(100% - 38px);
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-rows: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .roster-player {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--panel-light);
+    }
+    .roster-player strong {
+      margin: 4px 0;
+      font-size: clamp(.9rem, 1.6vw, 1.35rem);
+      overflow-wrap: anywhere;
+    }
+    .roster-player span { color: var(--muted); font-size: clamp(.7rem, 1vw, .95rem); overflow-wrap: anywhere; }
+    .roster-slot { color: var(--muted); opacity: .7; }
+    .drawing {
+      padding: 12px;
+      border: 2px solid var(--accent);
+      border-radius: 10px;
+      background: #171b21;
+    }
+    .drawing-heading {
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      color: var(--accent);
+      font-size: clamp(.85rem, 1.7vw, 1.35rem);
+      font-weight: 900;
+    }
+    #overlay-draw-step { color: var(--text); font-size: clamp(.7rem, 1vw, .9rem); }
+    .draw-pairs {
+      height: calc(100% - 34px);
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .draw-card {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--panel-light);
+      text-align: center;
+      animation: drawReveal .45s ease both;
+    }
+    .draw-card strong { color: var(--accent); font-size: clamp(.7rem, 1.1vw, 1rem); }
+    .draw-player {
+      font-size: clamp(.8rem, 1.4vw, 1.2rem);
+      font-weight: 900;
+      overflow-wrap: anywhere;
+    }
+    .draw-vs { color: var(--muted); font-size: clamp(.7rem, 1vw, .9rem); }
+    @keyframes drawReveal {
+      from { opacity: .35; transform: translateY(8px) scale(.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .bracket {
+      min-height: 0;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .round {
+      min-width: 0;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding: 9px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: rgba(22, 26, 32, .88);
+    }
+    .round-title {
+      color: var(--accent);
+      font-size: clamp(.7rem, 1.2vw, 1rem);
+      font-weight: 900;
+      text-align: center;
+      letter-spacing: .04em;
+    }
+    .match {
+      min-height: 0;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 3px;
+      padding: 6px 8px;
+      border: 1px solid #687282;
+      border-radius: 6px;
+      background: var(--panel-light);
+      font-size: clamp(.64rem, 1vw, .9rem);
+    }
+    .match.is-active { border: 2px solid var(--accent); box-shadow: 0 0 12px #f2c94c66; }
+    .match-player {
+      padding: 3px 4px;
+      border-bottom: 1px solid #687282;
+      overflow-wrap: anywhere;
+    }
+    .match-character {
+      color: var(--muted);
+      font-size: .86em;
+      font-weight: 500;
+    }
+    .match-character::before { content: "|"; margin: 0 .45em; }
+    .match-player:last-child { border-bottom: 0; }
+    .match-player.winner { color: var(--accent); font-weight: 900; }
+    .champion-section {
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 10px;
+      border: 1px solid rgba(255, 255, 255, .2);
+      border-left: 4px solid #fff;
+      border-radius: 8px;
+      background: rgba(0, 0, 0, .45);
+      color: #fff;
+      font-size: .92rem;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .champion-title { flex: 0 0 auto; color: var(--accent); font-weight: 900; font-size: clamp(.68rem, 1vw, .9rem); }
+    .champions { min-width: 0; display: flex; flex: 1; overflow: hidden; }
+    .champion-track { display: flex; width: max-content; align-items: center; }
+    .champion-track.is-moving { animation: championMarquee 36s linear infinite; }
+    .champion {
+      display: flex;
+      align-items: center;
+      flex: 0 0 auto;
+      max-width: min(460px, 42vw);
+      gap: 5px;
+      padding: 0 12px;
+      border-left: 1px solid rgba(255, 255, 255, .35);
+      font-size: clamp(.62rem, .95vw, .85rem);
+    }
+    .champion strong, .champion span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .champion strong { color: var(--accent); }
+    .champion span { color: var(--muted); }
+    .champion-empty { color: var(--muted); white-space: nowrap; }
+    @keyframes championMarquee { to { transform: translateX(-50%); } }
+    .idle {
+      grid-row: 2;
+      place-items: center;
+      border: 2px dashed var(--border);
+      border-radius: 10px;
+      color: var(--muted);
+      font-size: clamp(1.3rem, 3vw, 2.6rem);
+      font-weight: 900;
+      text-align: center;
+    }
+    .frame.phase-roster { grid-template-rows: auto minmax(0, 1fr) auto; }
+    .frame.phase-roster .roster { display: block; }
+    .frame.phase-roster .drawing, .frame.phase-roster .arena, .frame.phase-roster .bracket,
+    .frame.phase-roster .idle { display: none; }
+    .frame.phase-drawing { grid-template-rows: auto minmax(0, 1fr) auto; }
+    .frame.phase-drawing .drawing { display: block; }
+    .frame.phase-drawing .roster, .frame.phase-drawing .arena, .frame.phase-drawing .bracket,
+    .frame.phase-drawing .idle { display: none; }
+    .frame.phase-bracket { grid-template-rows: auto minmax(0, .65fr) minmax(0, 1.35fr) auto; }
+    .frame.phase-bracket .arena, .frame.phase-bracket .bracket { display: grid; }
+    .frame.phase-bracket .arena { gap: 8px; padding: 8px; }
+    .frame.phase-bracket .player { padding: 8px 12px; }
+    .frame.phase-bracket .player-name { margin: 3px 0; font-size: clamp(.9rem, 1.8vw, 1.5rem); }
+    .frame.phase-bracket .player-char { font-size: clamp(.72rem, 1.1vw, .95rem); }
+    .frame.phase-bracket .match { gap: 2px; padding: 4px 6px; font-size: clamp(.62rem, .9vw, .82rem); }
+    .frame.phase-bracket .roster, .frame.phase-bracket .drawing, .frame.phase-bracket .idle { display: none; }
+    .frame.phase-idle { grid-template-rows: auto minmax(0, 1fr) auto; }
+    .frame.phase-idle .idle { display: grid; }
+    .frame.phase-idle .roster, .frame.phase-idle .drawing, .frame.phase-idle .arena,
+    .frame.phase-idle .bracket { display: none; }
+    @media (max-width: 700px) {
+      .frame { padding: 1%; gap: 1%; }
+      .arena { gap: 5px; padding: 6px; }
+      .player { padding: 6px; }
+      .bracket { gap: 4px; }
+      .round { padding: 4px; gap: 4px; }
+      .match { padding: 4px; }
+      .champion-section { gap: 5px; padding: 5px; }
+      .champions { gap: 3px; }
+      .champion { padding: 3px; }
+      .roster, .drawing { padding: 6px; }
+      .roster-list, .draw-pairs { gap: 4px; }
+      .roster-player, .draw-card { padding: 5px; }
+    }
+  </style>
+</head>
+<body>
+  <main id="tournament-frame" class="frame phase-roster">
+    <header class="topbar">
+      <div class="title">🥋 <span id="overlay-tournament-name">TURNAMEN</span></div>
+      <div id="overlay-mode" class="mode">SOLO</div>
+      <div id="overlay-status" class="status">OFFLINE</div>
+      <div class="prize-note">HADIAH JUARA · SOLO 15× VIP · TIM 10× VIP · Masuk ke Tabungan sesuai mode</div>
+    </header>
+    <section id="overlay-roster" class="roster" aria-label="Daftar peserta turnamen">
+      <div id="overlay-roster-heading" class="roster-heading">PESERTA TERDAFTAR · 0/8</div>
+      <div id="overlay-roster-list" class="roster-list"></div>
+    </section>
+    <section id="overlay-drawing" class="drawing" aria-label="Proses pengundian bagan">
+      <div class="drawing-heading">
+        <span>🎲 PENGUNDIAN PERTANDINGAN</span>
+        <span id="overlay-draw-step">MENGACAK...</span>
+      </div>
+      <div id="overlay-draw-pairs" class="draw-pairs"></div>
+    </section>
+    <section id="overlay-arena" class="arena" aria-label="Arena turnamen">
+      <div class="player">
+        <div class="player-label">P1</div>
+        <div id="overlay-p1-name" class="player-name">Menunggu...</div>
+        <div id="overlay-p1-char" class="player-char">-</div>
+      </div>
+      <div class="vs">VS</div>
+      <div class="player">
+        <div class="player-label">P2</div>
+        <div id="overlay-p2-name" class="player-name">Menunggu...</div>
+        <div id="overlay-p2-char" class="player-char">-</div>
+      </div>
+    </section>
+    <div id="overlay-idle" class="idle">TOURNAMENT LIVE<br>SEDANG NONAKTIF</div>
+    <section id="overlay-bracket" class="bracket" aria-label="Bagan turnamen"></section>
+    <section id="overlay-champion-section" class="champion-section">
+      <div class="champion-title">JUARA TOUR</div>
+      <div id="overlay-champions" class="champions"></div>
+    </section>
+  </main>
+  <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+  <script src="tournament.js"></script>
+</body>
+</html>

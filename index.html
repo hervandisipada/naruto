@@ -7,6 +7,7 @@
   <title>Naruto Storm Connections - KotH Queue & Overlay System</title>
   <!-- MQTT.js for Realtime Cloud Sync across HP & TikTok Live Studio -->
   <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+  <script src="characters.js"></script>
   <style>
     :root {
       /* User's Exact 4-Color Palette: #F7F7F7, #EEEEEE, #393E46, #929AAB */
@@ -78,12 +79,219 @@
       display: flex;
       align-items: center;
       flex-wrap: wrap;
+      gap: 3px;
       background-color: var(--c-dark);
       border-bottom: 2px solid var(--c-slate);
       position: sticky;
       top: 0;
       z-index: 100;
-      padding: 0 4px;
+      padding: 3px 8px;
+    }
+
+    .view-switcher > .tab-btn {
+      flex: 0 0 auto;
+      padding: 8px 12px;
+      font-size: 0.86rem;
+    }
+
+    .view-switcher > .tab-btn.active {
+      border-bottom-width: 2px;
+    }
+
+    .view-switcher .mode-master-switch {
+      gap: 3px;
+      margin: 2px 6px;
+      padding: 2px;
+    }
+
+    .view-switcher .mode-master-btn {
+      padding: 4px 10px;
+      font-size: 0.78rem;
+    }
+
+    .header-history-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin: 2px 6px;
+    }
+
+    .view-switcher .btn-undo-action,
+    .view-switcher .btn-redo-action {
+      padding: 4px 8px;
+      font-size: 0.76rem;
+      gap: 4px;
+      border-radius: 5px;
+    }
+
+    .header-theme-toggle {
+      margin: 2px 6px;
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--c-white);
+      border: 1px solid var(--c-slate);
+      font-size: 0.78rem;
+      white-space: nowrap;
+    }
+
+    .header-menu-wrap {
+      flex: 0 0 auto;
+    }
+
+    .header-menu-toggle {
+      width: 40px;
+      height: 36px;
+      padding: 0;
+      border: 1px solid var(--c-slate);
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--c-white);
+      font-size: 1.2rem;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .header-system-name {
+      flex: 1 1 auto;
+      min-width: 0;
+      color: var(--c-white);
+      font-size: 0.88rem;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      text-align: center;
+      overflow-wrap: anywhere;
+    }
+
+    .header-dropdown {
+      position: absolute;
+      top: calc(100% + 3px);
+      left: 0;
+      right: 0;
+      z-index: 200;
+      min-width: 0;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 5px;
+      padding: 8px;
+      border: 1px solid var(--c-slate);
+      border-radius: 8px;
+      background: var(--header-bg);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .header-dropdown[hidden] {
+      display: none;
+    }
+
+    .header-dropdown .tab-btn,
+    .header-dropdown a {
+      width: 100%;
+      flex: none;
+      padding: 9px 10px;
+      border-radius: 5px;
+      color: var(--c-white);
+      text-align: left;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .header-dropdown .tab-btn:hover,
+    .header-dropdown a:hover {
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .header-dropdown .header-theme-toggle {
+      width: 100%;
+      justify-content: flex-start;
+      margin: 0;
+    }
+
+    @media (max-width: 640px) {
+      .view-switcher {
+        display: grid;
+        grid-template-columns: 40px minmax(0, 1fr) auto;
+        gap: 4px 8px;
+        padding: 5px;
+      }
+
+      .view-switcher .mode-master-switch {
+        grid-column: 3;
+        grid-row: 1;
+        justify-self: end;
+        margin: 0;
+      }
+
+      .header-menu-wrap {
+        grid-column: 1;
+        grid-row: 1;
+      }
+
+      .header-system-name {
+        grid-column: 2;
+        grid-row: 1;
+        font-size: 0.72rem;
+        line-height: 1.15;
+      }
+
+      .view-switcher .mode-master-btn {
+        padding: 4px 8px;
+        font-size: 0.72rem;
+      }
+
+      .header-history-actions {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        justify-self: center;
+        margin: 0;
+      }
+
+      .view-switcher .btn-undo-action,
+      .view-switcher .btn-redo-action {
+        padding: 4px 6px;
+        font-size: 0.7rem;
+      }
+
+      .view-container {
+        padding: 10px;
+      }
+
+      .card {
+        padding: 12px;
+      }
+
+      .card-title {
+        flex-wrap: wrap;
+        justify-content: flex-start;
+        gap: 8px;
+      }
+
+      .card-title > span:first-child,
+      .card-title > div {
+        flex: 1 1 100%;
+        min-width: 0;
+      }
+
+      .card-title > div {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .form-row {
+        flex-direction: column;
+        gap: 0;
+      }
+
+      .item-info,
+      .item-name,
+      .item-char,
+      .list-item,
+      .list-item *,
+      .player-slot,
+      .player-slot * {
+        min-width: 0;
+        overflow-wrap: anywhere;
+      }
+
     }
 
     /* Undo & Redo Action Buttons */
@@ -163,6 +371,83 @@
       padding: 18px;
     }
 
+    /* MASTER MODE SWITCH (SOLO / TIM) */
+    .mode-master-switch {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin: 4px 10px;
+      padding: 3px;
+      background: rgba(0, 0, 0, 0.25);
+      border: 1px solid var(--c-slate);
+      border-radius: 8px;
+    }
+
+    .mode-master-btn {
+      padding: 6px 16px;
+      border: none;
+      border-radius: 6px;
+      font-weight: 900;
+      font-size: 0.85rem;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      background: transparent;
+      color: var(--c-slate);
+      transition: all 0.18s ease;
+      white-space: nowrap;
+    }
+
+    .mode-master-btn.active {
+      background: var(--c-white);
+      color: var(--c-dark);
+      border: 2px solid var(--c-dark);
+      box-shadow: 0 0 0 2px var(--c-white), 0 3px 10px rgba(0, 0, 0, 0.38);
+      transform: translateY(-1px);
+    }
+
+    [data-theme="dark"] .mode-master-btn.active {
+      background: var(--accent-gold);
+      color: var(--c-dark);
+      border-color: var(--c-dark);
+      box-shadow: 0 0 0 2px var(--c-slate), 0 3px 10px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Penukaran Panel */
+    .exchange-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 10px 12px;
+      background: var(--panel-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      margin-bottom: 8px;
+    }
+
+    .exchange-rate {
+      font-weight: 900;
+      font-size: 0.95rem;
+      color: var(--text-light);
+    }
+
+    .free-status-options {
+      display: grid;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .free-status-options .btn {
+      width: 100%;
+    }
+
+    .exchange-stock {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
     .view-container.active {
       display: block;
     }
@@ -235,6 +520,47 @@
       outline: none;
       border-color: var(--c-dark);
       box-shadow: 0 0 0 2px rgba(57, 62, 70, 0.15);
+    }
+
+    .character-input-group {
+      position: relative;
+    }
+
+    .character-suggestions {
+      display: none;
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      z-index: 1000;
+      max-height: 220px;
+      overflow-y: auto;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      background: var(--panel-bg);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+    }
+
+    .character-suggestion-option {
+      display: block;
+      width: 100%;
+      padding: 8px 12px;
+      border: 0;
+      border-bottom: 1px solid var(--border-color);
+      background: transparent;
+      color: var(--text-light);
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .character-suggestion-option:last-child {
+      border-bottom: 0;
+    }
+
+    .character-suggestion-option:hover,
+    .character-suggestion-option:focus {
+      background: var(--panel-subtle);
+      outline: none;
     }
 
     .form-row {
@@ -626,6 +952,64 @@
       white-space: nowrap;
     }
 
+    .item-action-menu {
+      position: relative;
+    }
+
+    .item-action-menu[open] {
+      z-index: 20;
+    }
+
+    .item-action-trigger {
+      list-style: none;
+      width: 38px;
+      height: 38px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      background: var(--panel-subtle);
+      color: var(--text-light);
+      font-size: 1.5rem;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .item-action-trigger::-webkit-details-marker {
+      display: none;
+    }
+
+    .item-action-trigger:hover,
+    .item-action-menu[open] > .item-action-trigger {
+      background: var(--border-color);
+      border-color: var(--border-strong);
+    }
+
+    .item-action-menu-content {
+      position: absolute;
+      top: calc(100% + 6px);
+      right: 0;
+      z-index: 21;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 6px;
+      min-width: 190px;
+      max-width: min(280px, 85vw);
+      padding: 8px;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      background: var(--panel-bg);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.24);
+    }
+
+    .item-action-menu-content .btn,
+    .item-action-menu-content .dropdown-icon-btn,
+    .item-action-menu-content .dropdown-icon-btn .btn-select-face {
+      width: 100%;
+    }
+
     .badge {
       font-size: 0.76rem;
       padding: 2px 6px;
@@ -713,6 +1097,12 @@
       margin-bottom: 22px;
       padding-bottom: 16px;
       border-bottom: 2px dashed rgba(212, 175, 55, 0.4);
+    }
+
+    .tier-section.free {
+      margin-bottom: 22px;
+      padding-bottom: 16px;
+      border-bottom: 2px dashed rgba(146, 154, 171, 0.35);
     }
 
     [data-theme="dark"] .tier-section.vip {
@@ -1048,32 +1438,52 @@
 
   <!-- Switcher Tab -->
   <div class="view-switcher">
-    <button class="tab-btn active" onclick="switchTab('admin')">Panel Admin</button>
-    <a href="overlay.html" target="_blank" class="tab-btn" style="text-decoration:none; text-align:center;">Overlay
-      ↗</a>
-    <div style="display: flex; align-items: center; gap: 6px; margin: 4px 10px;">
+    <div class="header-menu-wrap">
+      <button id="header-menu-toggle" class="header-menu-toggle" type="button" aria-label="Buka menu navigasi"
+        aria-expanded="false" aria-controls="header-dropdown" onclick="toggleHeaderMenu()">☰</button>
+      <nav id="header-dropdown" class="header-dropdown" aria-label="Menu navigasi" hidden>
+        <button class="tab-btn active" type="button" onclick="switchTab('admin'); closeHeaderMenu()">Panel Admin</button>
+        <a href="overlay.html" target="_blank" onclick="closeHeaderMenu()">Overlay ↗</a>
+        <a href="tournament.html" target="_blank" onclick="closeHeaderMenu()">TOUR Admin ↗</a>
+        <button id="theme-toggle-btn" onclick="toggleTheme(); closeHeaderMenu()" class="btn btn-sm header-theme-toggle"
+          title="Ganti mode tema">Tema: Terang</button>
+      </nav>
+    </div>
+    <div class="header-history-actions">
       <button class="btn-undo-action" onclick="undo()" title="Undo perubahan terakhir (Ctrl+Z)" disabled>↩ Undo</button>
       <button class="btn-redo-action" onclick="redo()" title="Redo perubahan (Ctrl+Y)" disabled>↪ Redo</button>
     </div>
-    <button id="theme-toggle-btn" onclick="toggleTheme()" class="btn btn-sm"
-      style="margin: 4px 10px; background: rgba(255,255,255,0.12); color: var(--c-white); border: 1px solid var(--c-slate); font-size: 0.78rem;"
-      title="Ganti mode tema">Tema: Terang</button>
+    <div class="header-system-name">NARUTO STORM CONNECTIONS · KOTH</div>
+    <div class="mode-master-switch" title="Peralihan Mode Sesi (Data SOLO & TIM terpisah penuh)">
+      <button id="master-mode-solo" class="mode-master-btn active" aria-pressed="true" onclick="setMasterMode('solo')">🎮 SOLO</button>
+      <button id="master-mode-tim" class="mode-master-btn" aria-pressed="false" onclick="setMasterMode('tim')">👥 TIM</button>
+    </div>
   </div>
+  <script>
+    function toggleHeaderMenu() {
+      const menu = document.getElementById('header-dropdown');
+      const toggle = document.getElementById('header-menu-toggle');
+      if (!menu || !toggle) return;
+      menu.hidden = !menu.hidden;
+      toggle.setAttribute('aria-expanded', String(!menu.hidden));
+    }
 
-  <!-- Quick Link Banner for Streamer -->
-  <div class="streamer-banner">
-    <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 8px;">
-      <span style="font-weight: 700; color: var(--c-dark);">Link Overlay:</span>
-      <code id="tiktok-link-display"
-        style="background: var(--panel-bg); border: 1px solid var(--border-strong); padding: 3px 8px; border-radius: 4px; color: var(--c-dark); font-weight: 600;">http://localhost:8000/overlay.html</code>
-      <button class="btn btn-sm btn-primary" onclick="copyOverlayLink()">Salin</button>
-    </div>
-    <div style="display: flex; align-items: center; gap: 14px; font-size: 0.82rem;">
-      <span id="cloud-sync-badge" style="color: var(--c-dark); font-weight: 700;">Sync: <b>Aktif</b></span>
-      <span style="color: var(--text-muted);">HP: <b id="hp-link-display"
-          style="color: var(--c-dark);">http://localhost:8000</b></span>
-    </div>
-  </div>
+    function closeHeaderMenu() {
+      const menu = document.getElementById('header-dropdown');
+      const toggle = document.getElementById('header-menu-toggle');
+      if (!menu || !toggle) return;
+      menu.hidden = true;
+      toggle.setAttribute('aria-expanded', 'false');
+    }
+
+    document.addEventListener('click', event => {
+      const menuWrap = document.querySelector('.header-menu-wrap');
+      if (menuWrap && !menuWrap.contains(event.target)) closeHeaderMenu();
+    });
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape') closeHeaderMenu();
+    });
+  </script>
 
   <!-- VIEW 1: ADMIN PANEL -->
   <div id="admin-view" class="view-container active">
@@ -1172,50 +1582,24 @@
           </div>
           <div class="form-group">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-              <label style="margin: 0;">Format Karakter:</label>
-              <div style="display: flex; gap: 4px;">
-                <button type="button" id="btn-mode-solo" class="btn btn-sm btn-primary" style="padding: 2px 8px; font-size: 0.75rem;" onclick="setTeamCharMode('solo')">Solo (1)</button>
-                <button type="button" id="btn-mode-duo" class="btn btn-sm btn-blue" style="padding: 2px 8px; font-size: 0.75rem; opacity: 0.7;" onclick="setTeamCharMode('duo')">Duo (2)</button>
-                <button type="button" id="btn-mode-trio" class="btn btn-sm btn-blue" style="padding: 2px 8px; font-size: 0.75rem; opacity: 0.7;" onclick="setTeamCharMode('trio')">Trio (3)</button>
-              </div>
+              <label style="margin: 0;">Karakter:</label>
             </div>
 
-            <!-- SLOT 1 (Leader / Utama) -->
-            <div id="group-char-1" style="display: flex; flex-direction: column; gap: 4px; margin-bottom: 6px;">
-              <div id="label-char-1" style="font-size: 0.75rem; font-weight: 700; color: var(--accent-gold); display: none;">Karakter 1 (Utama / Leader):</div>
-              <select id="select-char-1" class="form-control" style="background: var(--panel-subtle); cursor: pointer;" onchange="handleCharSelect(1, this.value)">
-                <option value="">▼ PILIH DARI DROPDOWN (148+ KARAKTER)...</option>
+            <!-- SLOT 1 (Karakter) -->
+            <div id="group-char-1" class="character-input-group" style="display: flex; flex-direction: column; gap: 4px; margin-bottom: 6px;">
+              <select id="select-char-1" class="form-control char-dropdown-el" style="background: var(--panel-subtle); cursor: pointer;" onchange="handleCharSelect(1, this.value)">
+                <option value="">▼ PILIH DARI DAFTAR KARAKTER...</option>
               </select>
               <input type="text" id="input-char-1" class="form-control" placeholder="Atau ketik nama karakter di sini..."
-                list="storm-characters" autocomplete="off" oninput="updateTeamCharValue()">
+                autocomplete="off" oninput="updateTeamCharValue(); renderCharacterSuggestions('input-char-1', 'char-suggestions-solo', 'input-char')"
+                onblur="hideCharacterSuggestions('char-suggestions-solo')" aria-autocomplete="list"
+                aria-controls="char-suggestions-solo" aria-expanded="false">
+              <div id="char-suggestions-solo" class="character-suggestions" role="listbox"></div>
             </div>
 
-            <!-- SLOT 2 (Support 1 - Duo/Trio) -->
-            <div id="group-char-2" style="display: none; flex-direction: column; gap: 4px; margin-bottom: 6px;">
-              <div style="font-size: 0.75rem; font-weight: 700; color: #60a5fa;">Karakter 2 (Support 1):</div>
-              <select id="select-char-2" class="form-control" style="background: var(--panel-subtle); cursor: pointer;" onchange="handleCharSelect(2, this.value)">
-                <option value="">▼ PILIH DARI DROPDOWN (148+ KARAKTER)...</option>
-              </select>
-              <input type="text" id="input-char-2" class="form-control" placeholder="Atau ketik nama Karakter 2..."
-                list="storm-characters" autocomplete="off" oninput="updateTeamCharValue()">
-            </div>
-
-            <!-- SLOT 3 (Support 2 - Trio) -->
-            <div id="group-char-3" style="display: none; flex-direction: column; gap: 4px; margin-bottom: 6px;">
-              <div style="font-size: 0.75rem; font-weight: 700; color: #c084fc;">Karakter 3 (Support 2):</div>
-              <select id="select-char-3" class="form-control" style="background: var(--panel-subtle); cursor: pointer;" onchange="handleCharSelect(3, this.value)">
-                <option value="">▼ PILIH DARI DROPDOWN (148+ KARAKTER)...</option>
-              </select>
-              <input type="text" id="input-char-3" class="form-control" placeholder="Atau ketik nama Karakter 3..."
-                list="storm-characters" autocomplete="off" oninput="updateTeamCharValue()">
-            </div>
-
-            <!-- Hidden input kompatibilitas & Preview Tim -->
+            <!-- Hidden input kompatibilitas -->
             <input type="hidden" id="input-char" value="">
             <select id="select-char-picker" style="display: none;"></select>
-            <div id="preview-team-char" style="display: none; padding: 4px 8px; border-radius: 4px; background: rgba(0,0,0,0.25); border: 1px dashed var(--border-color); font-size: 0.8rem; color: var(--text-muted);">
-              Format Tim: <b id="preview-team-char-text" style="color: var(--text-light);">-</b>
-            </div>
           </div>
           <div class="form-row">
             <div class="form-group" style="flex: 1;">
@@ -1301,8 +1685,13 @@
           <div
             style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 6px;">
             <span style="font-size: 0.82rem; color: var(--text-muted);">Pemain di tabungan:</span>
-            <button class="btn btn-sm btn-danger" onclick="clearSaved()">Reset Tabungan</button>
+            <button class="btn btn-sm btn-danger" onclick="clearSaved(savedListMode)">Reset Tabungan</button>
           </div>
+          <div style="display:flex; gap:8px; margin-bottom:10px;">
+            <button id="saved-mode-solo-btn" class="btn btn-sm btn-primary" onclick="switchSavedMode('solo')">Tabungan SOLO</button>
+            <button id="saved-mode-tim-btn" class="btn btn-sm btn-danger" onclick="switchSavedMode('tim')">Tabungan TIM</button>
+          </div>
+          <p class="instructions" style="margin:6px 0 10px;">TUKAR memproses match pemain pada baris itu saja. SOLO → TIM: 2 match menjadi 1. VIP → SROBOT: 3 match menjadi 1; arah sebaliknya 1 menjadi 3.</p>
           <div id="saved-list-container"></div>
         </div>
       </div>
@@ -1447,52 +1836,21 @@
       <div class="form-group">
         <label id="modal-target-label">Pilih / Ubah Karakter:</label>
 
-        <!-- Format Tim Modal -->
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-          <span style="font-size: 0.8rem; font-weight: 600; color: var(--text-muted);">Format Karakter:</span>
-          <div style="display: flex; gap: 4px;">
-            <button type="button" id="modal-btn-solo" class="btn btn-sm btn-primary" style="padding: 2px 8px; font-size: 0.75rem;" onclick="setModalTeamMode('solo')">Solo (1)</button>
-            <button type="button" id="modal-btn-duo" class="btn btn-sm btn-blue" style="padding: 2px 8px; font-size: 0.75rem; opacity: 0.7;" onclick="setModalTeamMode('duo')">Duo (2)</button>
-            <button type="button" id="modal-btn-trio" class="btn btn-sm btn-blue" style="padding: 2px 8px; font-size: 0.75rem; opacity: 0.7;" onclick="setModalTeamMode('trio')">Trio (3)</button>
-          </div>
-        </div>
-
         <!-- Slot 1 Modal -->
-        <div id="modal-group-char-1" style="display: flex; flex-direction: column; gap: 4px; margin-bottom: 6px;">
-          <div id="modal-label-char-1" style="font-size: 0.75rem; font-weight: 700; color: var(--accent-gold); display: none;">Karakter 1 (Utama / Leader):</div>
-          <select id="modal-char-select-1" class="form-control" style="background: var(--panel-subtle); cursor: pointer;" onchange="handleModalCharSelect(1, this.value)">
-            <option value="">▼ PILIH DARI DROPDOWN (148+ KARAKTER)...</option>
+        <div id="modal-group-char-1" class="character-input-group" style="display: flex; flex-direction: column; gap: 4px; margin-bottom: 6px;">
+          <select id="modal-char-select-1" class="form-control char-dropdown-el" style="background: var(--panel-subtle); cursor: pointer;" onchange="handleModalCharSelect(1, this.value)">
+            <option value="">▼ PILIH DARI DAFTAR KARAKTER...</option>
           </select>
           <input type="text" id="modal-char-input-1" class="form-control" placeholder="Atau ketik nama karakter di sini..."
-            list="storm-characters" autocomplete="off" oninput="updateModalTeamCharValue()">
+            autocomplete="off" oninput="updateModalTeamCharValue(); renderCharacterSuggestions('modal-char-input-1', 'modal-char-suggestions-solo', 'modal-char-input')"
+            onblur="hideCharacterSuggestions('modal-char-suggestions-solo')" aria-autocomplete="list"
+            aria-controls="modal-char-suggestions-solo" aria-expanded="false">
+          <div id="modal-char-suggestions-solo" class="character-suggestions" role="listbox"></div>
         </div>
 
-        <!-- Slot 2 Modal -->
-        <div id="modal-group-char-2" style="display: none; flex-direction: column; gap: 4px; margin-bottom: 6px;">
-          <div style="font-size: 0.75rem; font-weight: 700; color: #60a5fa;">Karakter 2 (Support 1):</div>
-          <select id="modal-char-select-2" class="form-control" style="background: var(--panel-subtle); cursor: pointer;" onchange="handleModalCharSelect(2, this.value)">
-            <option value="">▼ PILIH DARI DROPDOWN (148+ KARAKTER)...</option>
-          </select>
-          <input type="text" id="modal-char-input-2" class="form-control" placeholder="Atau ketik nama Karakter 2..."
-            list="storm-characters" autocomplete="off" oninput="updateModalTeamCharValue()">
-        </div>
-
-        <!-- Slot 3 Modal -->
-        <div id="modal-group-char-3" style="display: none; flex-direction: column; gap: 4px; margin-bottom: 6px;">
-          <div style="font-size: 0.75rem; font-weight: 700; color: #c084fc;">Karakter 3 (Support 2):</div>
-          <select id="modal-char-select-3" class="form-control" style="background: var(--panel-subtle); cursor: pointer;" onchange="handleModalCharSelect(3, this.value)">
-            <option value="">▼ PILIH DARI DROPDOWN (148+ KARAKTER)...</option>
-          </select>
-          <input type="text" id="modal-char-input-3" class="form-control" placeholder="Atau ketik nama Karakter 3..."
-            list="storm-characters" autocomplete="off" oninput="updateModalTeamCharValue()">
-        </div>
-
-        <!-- Preview Modal & Hidden Input -->
+        <!-- Hidden Input -->
         <input type="hidden" id="modal-char-input" value="">
         <select id="modal-char-select" style="display: none;"></select>
-        <div id="modal-preview-team-char" style="display: none; padding: 4px 8px; border-radius: 4px; background: rgba(0,0,0,0.25); border: 1px dashed var(--border-color); font-size: 0.8rem; color: var(--text-muted); margin-top: 4px;">
-          Format Tim: <b id="modal-preview-team-char-text" style="color: var(--text-light);">-</b>
-        </div>
       </div>
       <div style="display: flex; gap: 10px; margin-top: 15px;">
         <button class="btn btn-primary" style="flex:1;" onclick="saveModalChar()">Simpan</button>
@@ -1501,245 +1859,283 @@
     </div>
   </div>
 
-  <!-- DATALIST KARAKTER NARUTO STORM CONNECTIONS (148 KARAKTER LENGKAP & DINAMIS) -->
-  <datalist id="storm-characters">
-    <option value="Ashura">
-    <option value="Asuma">
-    <option value="Boro">
-    <option value="Boruto (Chūnin)">
-    <option value="Boruto (Era Boruto)">
-    <option value="Boruto (Karma)">
-    <option value="Chiyo">
-    <option value="Chōji (Boruto)">
-    <option value="Chōji (Masa Kecil)">
-    <option value="Chōji (Shippuden)">
-    <option value="Danzō">
-    <option value="Darui">
-    <option value="Deidara">
-    <option value="Delta">
-    <option value="Fū">
-    <option value="Gaara (Boruto)">
-    <option value="Gaara (Kazekage)">
-    <option value="Gaara (Masa Kecil)">
-    <option value="Gaara (Perang Ninja)">
-    <option value="Hagoromo">
-    <option value="Haku">
-    <option value="Han">
-    <option value="Hanabi">
-    <option value="Hanzō">
-    <option value="Hashirama">
-    <option value="Hashirama (Edo Tensei)">
-    <option value="Hidan">
-    <option value="Hinata (Boruto)">
-    <option value="Hinata (Masa Kecil)">
-    <option value="Hinata (Shippuden)">
-    <option value="Hiruzen">
-    <option value="Hiruzen (Edo Tensei)">
-    <option value="Indra">
-    <option value="Ino (Boruto)">
-    <option value="Ino (Masa Kecil)">
-    <option value="Ino (Shippuden)">
-    <option value="Iruka">
-    <option value="Isshiki">
-    <option value="Itachi">
-    <option value="Itachi (Edo Tensei)">
-    <option value="Jigen">
-    <option value="Jiraiya">
-    <option value="Jirōbō">
-    <option value="Jūgo">
-    <option value="Kabuto">
-    <option value="Kabuto (Mode Petapa)">
-    <option value="Kaguya">
-    <option value="Kakashi (Masa Kecil)">
-    <option value="Kakashi (Perang Ninja)">
-    <option value="Kakashi (Sharingan Ganda)">
-    <option value="Kakashi (Shippuden)">
-    <option value="Kakuzu">
-    <option value="Kankurō (Boruto)">
-    <option value="Kankurō (Masa Kecil)">
-    <option value="Kankurō (Shippuden)">
-    <option value="Karin">
-    <option value="Kawaki">
-    <option value="Kiba (Boruto)">
-    <option value="Kiba (Masa Kecil)">
-    <option value="Kiba (Shippuden)">
-    <option value="Kidōmaru">
-    <option value="Killer B">
-    <option value="Kimimaro">
-    <option value="Kinshiki">
-    <option value="Kisame">
-    <option value="Koji Kashin">
-    <option value="Konan">
-    <option value="Konohamaru">
-    <option value="Kurenai">
-    <option value="Kushina">
-    <option value="Madara (Edo Tensei)">
-    <option value="Madara (Enam Jalan)">
-    <option value="Madara (Hidup)">
-    <option value="Manusia Bertopeng">
-    <option value="Mecha-Naruto">
-    <option value="Mei">
-    <option value="Mifune">
-    <option value="Might Guy">
-    <option value="Might Guy (Gerbang Kedelapan)">
-    <option value="Minato">
-    <option value="Minato (Edo Tensei)">
-    <option value="Mitsuki">
-    <option value="Momoshiki">
-    <option value="Mū">
-    <option value="Nagato">
-    <option value="Nanashi">
-    <option value="Naruto (Hokage)">
-    <option value="Naruto (Masa Kecil)">
-    <option value="Naruto (Mode Baryon)">
-    <option value="Naruto (Mode Enam Jalan)">
-    <option value="Naruto (Mode Kurama)">
-    <option value="Naruto (Mode Petapa)">
-    <option value="Naruto (Shippuden)">
-    <option value="Naruto (The Last)">
-    <option value="Neji (Masa Kecil)">
-    <option value="Neji (Shippuden)">
-    <option value="Obito (Bertopeng)">
-    <option value="Obito (Jinchūriki Sepuluh Ekor)">
-    <option value="Obito (Masa Kecil)">
-    <option value="Obito (Mengamuk)">
-    <option value="Orochimaru">
-    <option value="Ōnoki">
-    <option value="Pain">
-    <option value="Raikage A">
-    <option value="Rasa">
-    <option value="Rin">
-    <option value="Rock Lee (Boruto)">
-    <option value="Rock Lee (Masa Kecil)">
-    <option value="Rock Lee (Shippuden)">
-    <option value="Rōshi">
-    <option value="Sai (Boruto)">
-    <option value="Sai (Shippuden)">
-    <option value="Sakon / Ukon">
-    <option value="Sakura (Boruto)">
-    <option value="Sakura (Masa Kecil)">
-    <option value="Sakura (Shippuden)">
-    <option value="Sarada">
-    <option value="Sarada (Chidori)">
-    <option value="Sasori">
-    <option value="Sasuke (Boruto)">
-    <option value="Sasuke (Mangekyō Abadi)">
-    <option value="Sasuke (Masa Kecil)">
-    <option value="Sasuke (Pendukung Lima Kage)">
-    <option value="Sasuke (Rinnegan)">
-    <option value="Sasuke (Shippuden)">
-    <option value="Sasuke (The Last)">
-    <option value="Sasuke (Tim Taka)">
-    <option value="Shikamaru (Boruto)">
-    <option value="Shikamaru (Masa Kecil)">
-    <option value="Shikamaru (Shippuden)">
-    <option value="Shino">
-    <option value="Shisui">
-    <option value="Suigetsu">
-    <option value="Tayuya">
-    <option value="Temari (Boruto)">
-    <option value="Temari (Masa Kecil)">
-    <option value="Temari (Shippuden)">
-    <option value="Tenten (Boruto)">
-    <option value="Tenten (Masa Kecil)">
-    <option value="Tenten (Shippuden)">
-    <option value="Tobi">
-    <option value="Tobirama">
-    <option value="Tsunade">
-    <option value="Utakata">
-    <option value="Yagura">
-    <option value="Yamato">
-    <option value="Yugito">
-    <option value="Zabuza">
-  </datalist>
+  <div id="free-status-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="free-status-title"
+    onclick="if (event.target === this) closeFreeStatusModal()">
+    <div class="modal-box">
+      <h3 id="free-status-title" style="margin-bottom: 6px; color: var(--accent-gold);">Atur Status FREE</h3>
+      <p style="color: var(--text-muted); font-size: 0.85rem;">Pilih jenis penutupan FREE. Status sementara dibuka kembali manual.</p>
+      <div class="free-status-options">
+        <button class="btn btn-danger" onclick="setFreeTierStatus('TUTUP')">⛔ FREE TUTUP</button>
+        <button class="btn btn-blue" onclick="setFreeTierStatus('TUTUP_SEMENTARA')">⏸️ FREE TUTUP SEMENTARA</button>
+        <button id="free-status-reopen-btn" class="btn btn-success" style="display:none;" onclick="setFreeTierStatus('AKTIF')">🟢 BUKA FREE</button>
+        <button class="btn btn-primary" onclick="closeFreeStatusModal()">BATAL</button>
+      </div>
+    </div>
+  </div>
+
+  <datalist id="storm-characters"></datalist>
 
   <script>
-    // State Aplikasi
-    let state = {
-      p1: null, // { name, char, ws, matchesLeft, type }
-      p2: null,
-      queue: [],
-      saved: [],
-      announcement: '',
-      topRecords: [
-        { rank: 1, name: '-', char: '-', ws: 0 },
-        { rank: 2, name: '-', char: '-', ws: 0 },
-        { rank: 3, name: '-', char: '-', ws: 0 }
-      ],
-      topRecord: { name: '-', char: '-', ws: 0 },
-      overlayListMode: 'queue',
-      customCharacters: [],
-      tierStatus: { 'SROBOT': 'AKTIF', 'VIP': 'AKTIF', 'FREE': 'AKTIF' }
-    };
-
-    // Daftar 148 Karakter Bawaan
-    const DEFAULT_CHARACTERS = [
-      "Ashura", "Asuma", "Boro", "Boruto (Chūnin)", "Boruto (Era Boruto)", "Boruto (Karma)",
-      "Chiyo", "Chōji (Boruto)", "Chōji (Masa Kecil)", "Chōji (Shippuden)", "Danzō", "Darui",
-      "Deidara", "Delta", "Fū", "Gaara (Boruto)", "Gaara (Kazekage)", "Gaara (Masa Kecil)",
-      "Gaara (Perang Ninja)", "Hagoromo", "Haku", "Han", "Hanabi", "Hanzō", "Hashirama",
-      "Hashirama (Edo Tensei)", "Hidan", "Hinata (Boruto)", "Hinata (Masa Kecil)",
-      "Hinata (Shippuden)", "Hiruzen", "Hiruzen (Edo Tensei)", "Indra", "Ino (Boruto)",
-      "Ino (Masa Kecil)", "Ino (Shippuden)", "Iruka", "Isshiki", "Itachi", "Itachi (Edo Tensei)",
-      "Jigen", "Jiraiya", "Jirōbō", "Jūgo", "Kabuto", "Kabuto (Mode Petapa)", "Kaguya",
-      "Kakashi (Masa Kecil)", "Kakashi (Perang Ninja)", "Kakashi (Sharingan Ganda)",
-      "Kakashi (Shippuden)", "Kakuzu", "Kankurō (Boruto)", "Kankurō (Masa Kecil)",
-      "Kankurō (Shippuden)", "Karin", "Kawaki", "Kiba (Boruto)", "Kiba (Masa Kecil)",
-      "Kiba (Shippuden)", "Kidōmaru", "Killer B", "Kimimaro", "Kinshiki", "Kisame",
-      "Koji Kashin", "Konan", "Konohamaru", "Kurenai", "Kushina", "Madara (Edo Tensei)",
-      "Madara (Enam Jalan)", "Madara (Hidup)", "Manusia Bertopeng", "Mecha-Naruto", "Mei",
-      "Mifune", "Might Guy", "Might Guy (Gerbang Kedelapan)", "Minato", "Minato (Edo Tensei)",
-      "Mitsuki", "Momoshiki", "Mū", "Nagato", "Nanashi", "Naruto (Hokage)", "Naruto (Masa Kecil)",
-      "Naruto (Mode Baryon)", "Naruto (Mode Enam Jalan)", "Naruto (Mode Kurama)",
-      "Naruto (Mode Petapa)", "Naruto (Shippuden)", "Naruto (The Last)", "Neji (Masa Kecil)",
-      "Neji (Shippuden)", "Obito (Bertopeng)", "Obito (Jinchūriki Sepuluh Ekor)",
-      "Obito (Masa Kecil)", "Obito (Mengamuk)", "Orochimaru", "Ōnoki", "Pain", "Raikage A",
-      "Rasa", "Rin", "Rock Lee (Boruto)", "Rock Lee (Masa Kecil)", "Rock Lee (Shippuden)",
-      "Rōshi", "Sai (Boruto)", "Sai (Shippuden)", "Sakon / Ukon", "Sakura (Boruto)",
-      "Sakura (Masa Kecil)", "Sakura (Shippuden)", "Sarada", "Sarada (Chidori)", "Sasori",
-      "Sasuke (Boruto)", "Sasuke (Mangekyō Abadi)", "Sasuke (Masa Kecil)",
-      "Sasuke (Pendukung Lima Kage)", "Sasuke (Rinnegan)", "Sasuke (Shippuden)",
-      "Sasuke (The Last)", "Sasuke (Tim Taka)", "Shikamaru (Boruto)", "Shikamaru (Masa Kecil)",
-      "Shikamaru (Shippuden)", "Shino", "Shisui", "Suigetsu", "Tayuya", "Temari (Boruto)",
-      "Temari (Masa Kecil)", "Temari (Shippuden)", "Tenten (Boruto)", "Tenten (Masa Kecil)",
-      "Tenten (Shippuden)", "Tobi", "Tobirama", "Tsunade", "Utakata", "Yagura", "Yamato",
-      "Yugito", "Zabuza"
-    ];
-
-    function getCustomCharacters() {
-      let custom = [];
-      if (Array.isArray(state.customCharacters) && state.customCharacters.length > 0) {
-        custom = state.customCharacters;
-      } else {
-        try {
-          const stored = localStorage.getItem('koth_custom_characters');
-          if (stored) custom = JSON.parse(stored);
-        } catch (e) { }
-      }
-      return Array.isArray(custom) ? custom : [];
+    // === STATE PER-MODE (SOLO & TIM TERPISAH PENUH) ===
+    // appData menyimpan mode aktif + data kedua mode + global (announcement, dll).
+    // `state` adalah alias ke objek mode aktif (appData.solo / appData.tim) agar
+    // seluruh fungsi lama yang memakai state.p1/queue/saved/topRecords tetap jalan.
+    function makeEmptyModeData() {
+      return {
+        p1: null,
+        p2: null,
+        queue: [],
+        saved: [],
+        topRecords: [
+          { rank: 1, name: '-', char: '-', ws: 0 },
+          { rank: 2, name: '-', char: '-', ws: 0 },
+          { rank: 3, name: '-', char: '-', ws: 0 }
+        ],
+        topRecord: { name: '-', char: '-', ws: 0 },
+        vipConsecutiveCount: 0,
+        tierStatus: { 'SROBOT': 'AKTIF', 'VIP': 'AKTIF', 'FREE': 'AKTIF' }
+      };
     }
 
-    function getAllCharactersSorted() {
-      const custom = getCustomCharacters();
-      const set = new Set();
-      const result = [];
+    function makeEmptyTournamentData() {
+      return {
+        mode: 'solo',
+        name: 'Turnamen 1',
+        participants: [],
+        status: 'setup',
+        live: false,
+        bracket: null,
+        activeMatchId: null,
+        drawSteps: [],
+        drawStartedAt: 0,
+        drawDurationMs: 0
+      };
+    }
 
-      [...DEFAULT_CHARACTERS, ...custom].forEach(c => {
-        if (!c) return;
-        const trimmed = String(c).trim();
-        const lower = trimmed.toLowerCase();
-        if (!set.has(lower)) {
-          set.add(lower);
-          result.push(trimmed);
-        }
+    let appData = {
+      mode: 'solo',
+      solo: makeEmptyModeData(),
+      tim: makeEmptyModeData(),
+      announcement: '',
+      overlayListMode: 'queue',
+      customCharacters: [],
+      registeredUsers: [],
+      tournament: makeEmptyTournamentData(),
+      tournamentWinners: []
+    };
+
+    let state = appData.solo;
+    let savedListMode = appData.mode;
+
+    // Alihkan state aktif ke mode tertentu
+    function applyModeAlias() {
+      state = appData.mode === 'tim' ? appData.tim : appData.solo;
+    }
+
+    // Tombol Master Peralihan Mode
+    function setMasterMode(mode) {
+      if (mode !== 'solo' && mode !== 'tim') return;
+      if (appData.mode === mode) return;
+      if (!confirm(`Pindah ke MODE ${mode.toUpperCase()}?\n\nData mode ${appData.mode.toUpperCase()} tetap tersimpan aman dan akan kembali saat mode itu dipilih lagi.`)) {
+        return;
+      }
+      appData.mode = mode;
+      savedListMode = mode;
+      applyModeAlias();
+      updateMasterModeUI();
+      saveState();
+      showToast(`🔄 Beralih ke MODE ${mode.toUpperCase()}`);
+    }
+
+    function updateMasterModeUI() {
+      const soloBtn = document.getElementById('master-mode-solo');
+      const timBtn = document.getElementById('master-mode-tim');
+      const soloActive = appData.mode !== 'tim';
+      if (soloBtn) {
+        soloBtn.classList.toggle('active', soloActive);
+        soloBtn.setAttribute('aria-pressed', String(soloActive));
+      }
+      if (timBtn) {
+        const timActive = appData.mode === 'tim';
+        timBtn.classList.toggle('active', timActive);
+        timBtn.setAttribute('aria-pressed', String(timActive));
+      }
+      document.body.setAttribute('data-mode', appData.mode);
+      // Sembunyikan dropdown karakter pada mode TIM (hanya input teks)
+      document.querySelectorAll('.char-dropdown-el').forEach(el => {
+        el.style.display = (appData.mode === 'tim') ? 'none' : '';
       });
+      hideCharacterSuggestions('char-suggestions-solo');
+      hideCharacterSuggestions('modal-char-suggestions-solo');
+    }
 
-      result.sort((a, b) => a.localeCompare(b, 'id', { sensitivity: 'base' }));
-      return result;
+    // Daftar karakter bawaan untuk dropdown SOLO
+    const DEFAULT_CHARACTERS = [
+      "Asuma",
+      "Boruto",
+      "Boruto (Alat Ninja)",
+      "Boruto (Karma)",
+      "Boruto (Karma Evolusi)",
+      "Boruto (Ujian Chuunin)",
+      "Boro",
+      "Chiyo",
+      "Chouji",
+      "Chouji (Boruto)",
+      "Chouji (Kecil)",
+      "Danzo",
+      "Darui",
+      "Deidara",
+      "Delta",
+      "Gaara",
+      "Gaara (Boruto)",
+      "Gaara (Kecil)",
+      "Gaara (Pertemuan Lima Kage)",
+      "Gaara (Perang Ninja)",
+      "Guy",
+      "Guy (Perang Ninja)",
+      "Hagoromo",
+      "Han",
+      "Hanabi",
+      "Hanabi (Shippuden)",
+      "Hanzou",
+      "Hashirama",
+      "Hashirama (Edo Tensei)",
+      "Hidan",
+      "Haku",
+      "Hinata",
+      "Hinata (Boruto)",
+      "Hinata (Kecil)",
+      "Hiruzen",
+      "Ino",
+      "Ino (Boruto)",
+      "Ino (Kecil)",
+      "Indra",
+      "Iruka",
+      "Isshiki",
+      "Itachi",
+      "Jigen",
+      "Jiraiya",
+      "Jiroubou",
+      "Juugo",
+      "Kaguya",
+      "Kabuto",
+      "Kabuto (Jubah Ular)",
+      "Kabuto (Petapa)",
+      "Kakashi",
+      "Kakashi (Boruto)",
+      "Kakashi (Dua Sharingan)",
+      "Kakashi (Kecil)",
+      "Kakashi (Perang Ninja)",
+      "Kankurou",
+      "Kankurou (Boruto)",
+      "Kankurou (Kecil)",
+      "Karin",
+      "Kawaki",
+      "Kawaki (Karma Evolusi)",
+      "Kiba",
+      "Kiba (Boruto)",
+      "Kiba (Kecil)",
+      "Killer Bee",
+      "Killer Bee (Samehada)",
+      "Kimimaro",
+      "Kinshiki",
+      "Kisame",
+      "Konan",
+      "Konohamaru",
+      "Kurenai",
+      "Kushina",
+      "Lee",
+      "Lee (Boruto)",
+      "Lee (Kecil)",
+      "Madara",
+      "Madara (Edo Tensei Lepas)",
+      "Madara (Petapa Enam Jalan)",
+      "Mei",
+      "Minato",
+      "Minato (Edo Tensei)",
+      "Mifune",
+      "Mitsuki",
+      "Mizukage Kedua",
+      "Momoshiki",
+      "Nagato",
+      "Nanashi",
+      "Naruto",
+      "Naruto (Bola Berekor)",
+      "Naruto (Boruto)",
+      "Naruto (Kecil)",
+      "Naruto (Link Kurama)",
+      "Naruto (Mode Barion)",
+      "Naruto (Petapa)",
+      "Naruto (Petapa Enam Jalan)",
+      "Naruto (Rentetan Rasengan Raksasa)",
+      "Naruto (The Last)",
+      "Neji",
+      "Neji (Kecil)",
+      "Obito",
+      "Obito (Jinchuriki Ekor Sepuluh)",
+      "Obito (Kecil)",
+      "Obito (Pelarian)",
+      "Oonoki",
+      "Orochimaru",
+      "Pain",
+      "Pria Bertopeng",
+      "Raikage A",
+      "Raikage Ketiga",
+      "Rasa",
+      "Rin",
+      "Roushi",
+      "Sakon/Ukon",
+      "Sai",
+      "Sai (Boruto)",
+      "Sakura",
+      "Sakura (Boruto)",
+      "Sakura (Kecil)",
+      "Sarada",
+      "Sarada (Chidori)",
+      "Sasori",
+      "Sasuke",
+      "Sasuke (Bayangan Pendukung)",
+      "Sasuke (Boruto)",
+      "Sasuke (Kecil)",
+      "Sasuke (Kecil - Pakaian Akhir)",
+      "Sasuke (Mangekyou Abadi)",
+      "Sasuke (Pertemuan Lima Kage)",
+      "Sasuke (Rinne Sharingan)",
+      "Sasuke (Taka)",
+      "Sasuke (The Last)",
+      "Shikamaru",
+      "Shikamaru (Boruto)",
+      "Shikamaru (Kecil)",
+      "Shino",
+      "Shino (Boruto)",
+      "Shino (Kecil)",
+      "Shisui",
+      "Suigetsu",
+      "Tayuya",
+      "Temari",
+      "Temari (Boruto)",
+      "Temari (Kecil)",
+      "Tenten",
+      "Tenten (Boruto)",
+      "Tenten (Kecil)",
+      "Tobirama",
+      "Tsuchikage Kedua",
+      "Tsunade",
+      "Tobi",
+      "Tobi (Perang Ninja)",
+      "Utakata",
+      "Yagura",
+      "Yamato",
+      "Yugito",
+      "Zabuza"
+    ];
+
+    function getCharacterOptions() {
+      return [...(window.NARUTO_CHARACTERS || DEFAULT_CHARACTERS)];
     }
 
     function renderCharacterDatalist() {
-      const all = getAllCharactersSorted();
+      const all = getCharacterOptions();
       const datalist = document.getElementById('storm-characters');
       if (datalist) {
         datalist.innerHTML = all.map(c => `<option value="${escapeHtml(c)}">`).join('\n');
@@ -1758,69 +2154,56 @@
       });
     }
 
-    function registerCharacter(charName) {
-      if (!charName) return;
-      const parts = String(charName).split(/[\/]/).map(s => s.trim()).filter(Boolean);
-      parts.forEach(trimmed => {
-        if (!trimmed || trimmed === '-' || trimmed === 'TBA' || trimmed === 'Belum Pilih' || trimmed === 'Belum Pilih / TBA') {
-          return;
-        }
+    function renderCharacterSuggestions(inputId, listId, hiddenInputId) {
+      const input = document.getElementById(inputId);
+      const list = document.getElementById(listId);
+      if (!input || !list) return;
 
-        const all = getAllCharactersSorted();
-        const exists = all.some(c => c.toLowerCase() === trimmed.toLowerCase());
-        if (!exists) {
-          if (!Array.isArray(state.customCharacters)) {
-            state.customCharacters = getCustomCharacters().slice();
-          }
-          state.customCharacters.push(trimmed);
-          try {
-            localStorage.setItem('koth_custom_characters', JSON.stringify(state.customCharacters));
-          } catch (e) { }
-          renderCharacterDatalist();
-          saveState();
-        }
+      const query = input.value.trim().toLocaleLowerCase();
+      const suggestions = appData.mode === 'solo' && query
+        ? getCharacterOptions().filter(character => character.toLocaleLowerCase().includes(query)).slice(0, 20)
+        : [];
+      list.innerHTML = '';
+      if (suggestions.length === 0) {
+        list.style.display = 'none';
+        input.setAttribute('aria-expanded', 'false');
+        return;
+      }
+
+      suggestions.forEach(character => {
+        const option = document.createElement('button');
+        option.type = 'button';
+        option.className = 'character-suggestion-option';
+        option.setAttribute('role', 'option');
+        option.textContent = character;
+        option.addEventListener('mousedown', event => event.preventDefault());
+        option.addEventListener('click', () => {
+          input.value = character;
+          const hiddenInput = document.getElementById(hiddenInputId);
+          if (hiddenInput) hiddenInput.value = character;
+          hideCharacterSuggestions(listId);
+        });
+        list.appendChild(option);
       });
+
+      list.style.display = 'block';
+      input.setAttribute('aria-expanded', 'true');
     }
 
-    // === SISTEM FORMAT TIM (SOLO / DUO / TRIO) ===
-    let currentTeamCharMode = 'solo'; // 'solo' | 'duo' | 'trio'
+    function hideCharacterSuggestions(listId) {
+      const list = document.getElementById(listId);
+      if (!list) return;
+      list.style.display = 'none';
+      const input = list.parentElement && list.parentElement.querySelector('input[type="text"]');
+      if (input) input.setAttribute('aria-expanded', 'false');
+    }
+
+    // === SISTEM KARAKTER (SINGLE / MODE SOLO & TIM) ===
+    // Format Duo/Trio dihapus. Mode TIM hanya menyembunyikan dropdown (input teks tetap ada).
+    let currentTeamCharMode = 'solo';
 
     function setTeamCharMode(mode) {
-      currentTeamCharMode = mode;
-      const btnSolo = document.getElementById('btn-mode-solo');
-      const btnDuo = document.getElementById('btn-mode-duo');
-      const btnTrio = document.getElementById('btn-mode-trio');
-
-      const g1Label = document.getElementById('label-char-1');
-      const g2 = document.getElementById('group-char-2');
-      const g3 = document.getElementById('group-char-3');
-
-      if (btnSolo) {
-        btnSolo.className = mode === 'solo' ? 'btn btn-sm btn-primary' : 'btn btn-sm btn-blue';
-        btnSolo.style.opacity = mode === 'solo' ? '1' : '0.7';
-      }
-      if (btnDuo) {
-        btnDuo.className = mode === 'duo' ? 'btn btn-sm btn-primary' : 'btn btn-sm btn-blue';
-        btnDuo.style.opacity = mode === 'duo' ? '1' : '0.7';
-      }
-      if (btnTrio) {
-        btnTrio.className = mode === 'trio' ? 'btn btn-sm btn-primary' : 'btn btn-sm btn-blue';
-        btnTrio.style.opacity = mode === 'trio' ? '1' : '0.7';
-      }
-
-      if (mode === 'solo') {
-        if (g1Label) g1Label.style.display = 'none';
-        if (g2) g2.style.display = 'none';
-        if (g3) g3.style.display = 'none';
-      } else if (mode === 'duo') {
-        if (g1Label) g1Label.style.display = 'block';
-        if (g2) g2.style.display = 'flex';
-        if (g3) g3.style.display = 'none';
-      } else if (mode === 'trio') {
-        if (g1Label) g1Label.style.display = 'block';
-        if (g2) g2.style.display = 'flex';
-        if (g3) g3.style.display = 'flex';
-      }
+      currentTeamCharMode = 'solo';
       updateTeamCharValue();
     }
 
@@ -1835,73 +2218,14 @@
 
     function updateTeamCharValue() {
       const c1 = document.getElementById('input-char-1') ? document.getElementById('input-char-1').value.trim() : '';
-      const c2 = document.getElementById('input-char-2') ? document.getElementById('input-char-2').value.trim() : '';
-      const c3 = document.getElementById('input-char-3') ? document.getElementById('input-char-3').value.trim() : '';
-
-      let combined = '';
-      if (currentTeamCharMode === 'solo') {
-        combined = c1;
-      } else if (currentTeamCharMode === 'duo') {
-        const arr = [c1, c2].filter(Boolean);
-        combined = arr.join(' / ');
-      } else if (currentTeamCharMode === 'trio') {
-        const arr = [c1, c2, c3].filter(Boolean);
-        combined = arr.join(' / ');
-      }
-
       const hiddenInput = document.getElementById('input-char');
-      if (hiddenInput) hiddenInput.value = combined;
-
-      const previewBox = document.getElementById('preview-team-char');
-      const previewText = document.getElementById('preview-team-char-text');
-      if (previewBox && previewText) {
-        if (currentTeamCharMode !== 'solo' && combined) {
-          previewBox.style.display = 'block';
-          previewText.innerText = combined;
-        } else {
-          previewBox.style.display = 'none';
-        }
-      }
+      if (hiddenInput) hiddenInput.value = c1;
     }
 
     let modalTeamMode = 'solo';
 
     function setModalTeamMode(mode) {
-      modalTeamMode = mode;
-      const btnSolo = document.getElementById('modal-btn-solo');
-      const btnDuo = document.getElementById('modal-btn-duo');
-      const btnTrio = document.getElementById('modal-btn-trio');
-
-      const g1Label = document.getElementById('modal-label-char-1');
-      const g2 = document.getElementById('modal-group-char-2');
-      const g3 = document.getElementById('modal-group-char-3');
-
-      if (btnSolo) {
-        btnSolo.className = mode === 'solo' ? 'btn btn-sm btn-primary' : 'btn btn-sm btn-blue';
-        btnSolo.style.opacity = mode === 'solo' ? '1' : '0.7';
-      }
-      if (btnDuo) {
-        btnDuo.className = mode === 'duo' ? 'btn btn-sm btn-primary' : 'btn btn-sm btn-blue';
-        btnDuo.style.opacity = mode === 'duo' ? '1' : '0.7';
-      }
-      if (btnTrio) {
-        btnTrio.className = mode === 'trio' ? 'btn btn-sm btn-primary' : 'btn btn-sm btn-blue';
-        btnTrio.style.opacity = mode === 'trio' ? '1' : '0.7';
-      }
-
-      if (mode === 'solo') {
-        if (g1Label) g1Label.style.display = 'none';
-        if (g2) g2.style.display = 'none';
-        if (g3) g3.style.display = 'none';
-      } else if (mode === 'duo') {
-        if (g1Label) g1Label.style.display = 'block';
-        if (g2) g2.style.display = 'flex';
-        if (g3) g3.style.display = 'none';
-      } else if (mode === 'trio') {
-        if (g1Label) g1Label.style.display = 'block';
-        if (g2) g2.style.display = 'flex';
-        if (g3) g3.style.display = 'flex';
-      }
+      modalTeamMode = 'solo';
       updateModalTeamCharValue();
     }
 
@@ -1916,42 +2240,17 @@
 
     function updateModalTeamCharValue() {
       const c1 = document.getElementById('modal-char-input-1') ? document.getElementById('modal-char-input-1').value.trim() : '';
-      const c2 = document.getElementById('modal-char-input-2') ? document.getElementById('modal-char-input-2').value.trim() : '';
-      const c3 = document.getElementById('modal-char-input-3') ? document.getElementById('modal-char-input-3').value.trim() : '';
-
-      let combined = '';
-      if (modalTeamMode === 'solo') {
-        combined = c1;
-      } else if (modalTeamMode === 'duo') {
-        const arr = [c1, c2].filter(Boolean);
-        combined = arr.join(' / ');
-      } else if (modalTeamMode === 'trio') {
-        const arr = [c1, c2, c3].filter(Boolean);
-        combined = arr.join(' / ');
-      }
-
       const hiddenInput = document.getElementById('modal-char-input');
-      if (hiddenInput) hiddenInput.value = combined;
-
-      const previewBox = document.getElementById('modal-preview-team-char');
-      const previewText = document.getElementById('modal-preview-team-char-text');
-      if (previewBox && previewText) {
-        if (combined) {
-          previewBox.style.display = 'block';
-          previewText.innerText = combined;
-        } else {
-          previewBox.style.display = 'none';
-        }
-      }
+      if (hiddenInput) hiddenInput.value = c1;
     }
 
     // === SISTEM USER TERDAFTAR SEBELUMNYA (RIWAYAT USERNAME) ===
     function getRegisteredUsersSorted() {
       const set = new Set();
 
-      // 1. Dari state.registeredUsers (bisa format string murni atau object nama)
-      if (Array.isArray(state.registeredUsers)) {
-        state.registeredUsers.forEach(u => {
+      // 1. Dari appData.registeredUsers (bisa format string murni atau object nama)
+      if (Array.isArray(appData.registeredUsers)) {
+        appData.registeredUsers.forEach(u => {
           const rawName = (typeof u === 'string') ? u : (u && u.name);
           if (rawName && typeof rawName === 'string' && rawName.trim() && rawName.trim() !== '-' && rawName.trim() !== 'Menunggu...') {
             set.add(rawName.trim());
@@ -1980,23 +2279,23 @@
     function registerUserHistory(name) {
       if (!name || !name.trim() || name.trim() === '-' || name.trim() === 'Menunggu...') return;
       const cleanName = name.trim();
-      if (!Array.isArray(state.registeredUsers)) {
-        state.registeredUsers = [];
+      if (!Array.isArray(appData.registeredUsers)) {
+        appData.registeredUsers = [];
       }
-      const exists = state.registeredUsers.some(u => {
+      const exists = appData.registeredUsers.some(u => {
         const n = (typeof u === 'string') ? u : (u && u.name);
         return n && n.toLowerCase() === cleanName.toLowerCase();
       });
       if (!exists) {
-        state.registeredUsers.push(cleanName);
+        appData.registeredUsers.push(cleanName);
       }
-      state.registeredUsers.sort((a, b) => {
+      appData.registeredUsers.sort((a, b) => {
         const na = (typeof a === 'string') ? a : (a && a.name) || '';
         const nb = (typeof b === 'string') ? b : (b && b.name) || '';
         return na.localeCompare(nb, undefined, { sensitivity: 'base', numeric: true });
       });
       try {
-        localStorage.setItem('koth_registered_users', JSON.stringify(state.registeredUsers));
+        localStorage.setItem('koth_registered_users', JSON.stringify(appData.registeredUsers));
       } catch (e) { }
     }
 
@@ -2135,6 +2434,7 @@
     }
 
     let editingTarget = null; // for modal
+    let freeStatusModalMode = null;
 
     let cloudMqttClient = null;
     const urlParams = new URLSearchParams(window.location.search);
@@ -2160,99 +2460,163 @@
     }
 
     function getStatusLabel(status) {
+      if (status === 'TUTUP_SEMENTARA') return 'TUTUP SEMENTARA';
+      if (status === 'TUTUP') return 'TUTUP';
       if (status === 'CLOSED' || status === 'PENUH') return 'PENUH';
       return 'AKTIF';
     }
 
-    function getStatusCls(status) {
-      if (status === 'CLOSED' || status === 'PENUH') return 'closed';
-      return 'open';
+    function isTierStatusClosed(status) {
+      return status === 'CLOSED' || status === 'PENUH' || status === 'TUTUP' || status === 'TUTUP_SEMENTARA';
     }
 
-    // Sanitize State: pastikan tier SROBOT/VIP/FREE valid dan migrasikan FAST/SROBOT++/VVIP/SB
+    function getStatusCls(status) {
+      return isTierStatusClosed(status) ? 'closed' : 'open';
+    }
+
+    // Sanitize State: menormalkan appData (mode aktif + kedua mode + global).
+    // Menerima format baru (appData) maupun format lama (flat) -> dikonversi otomatis.
     function sanitizeState(st) {
       if (!st || typeof st !== 'object') return false;
       let changed = false;
-      const fixP = (p) => {
-        if (!p) return;
-        if (p.type === 'VVIP' || p.type === 'FAST' || p.type === 'SROBOT++' || p.type === 'SB') { p.type = 'SROBOT'; changed = true; }
-        if (!p.type || p.type === 'SAVE' || (p.type !== 'SROBOT' && p.type !== 'VIP' && p.type !== 'FREE')) {
-          p.type = 'FREE';
-          changed = true;
-        }
-      };
-      fixP(st.p1);
-      fixP(st.p2);
-      if (Array.isArray(st.queue)) st.queue.forEach(fixP);
-      if (Array.isArray(st.saved)) {
-        st.saved.forEach(p => {
-          fixP(p);
-          if (!p.savedAt) {
-            const numId = Number(p.id);
-            if (!isNaN(numId) && numId > 1600000000000 && numId < 2500000000000) {
-              p.savedAt = numId;
-              changed = true;
-            } else {
-              p.savedAt = Date.now();
-              changed = true;
-            }
+
+      // Konversi format lama (flat) -> appData
+      if (!st.solo && !st.tim) {
+        const legacy = st;
+        const solo = makeEmptyModeData();
+        ['p1', 'p2', 'queue', 'saved', 'topRecords', 'topRecord', 'vipConsecutiveCount', 'tierStatus'].forEach(k => {
+          if (legacy[k] !== undefined) solo[k] = legacy[k];
+        });
+        const gAnnouncement = legacy.announcement !== undefined ? legacy.announcement : '';
+        const gOverlayListMode = legacy.overlayListMode || 'queue';
+        const gCustomCharacters = Array.isArray(legacy.customCharacters) ? legacy.customCharacters : [];
+        const gRegisteredUsers = Array.isArray(legacy.registeredUsers) ? legacy.registeredUsers : [];
+        ['p1', 'p2', 'queue', 'saved', 'topRecords', 'topRecord', 'vipConsecutiveCount', 'tierStatus',
+         'announcement', 'overlayListMode', 'customCharacters', 'registeredUsers', 'mode'].forEach(k => { delete legacy[k]; });
+        st.solo = solo;
+        st.tim = makeEmptyModeData();
+        st.mode = 'solo';
+        st.announcement = gAnnouncement;
+        st.overlayListMode = gOverlayListMode;
+        st.customCharacters = gCustomCharacters;
+        st.registeredUsers = gRegisteredUsers;
+        changed = true;
+      }
+
+      if (st.mode !== 'solo' && st.mode !== 'tim') { st.mode = 'solo'; changed = true; }
+      if (!st.solo || typeof st.solo !== 'object') { st.solo = makeEmptyModeData(); changed = true; }
+      if (!st.tim || typeof st.tim !== 'object') { st.tim = makeEmptyModeData(); changed = true; }
+      if (typeof st.announcement !== 'string') { st.announcement = st.announcement || ''; }
+      if (!st.overlayListMode) { st.overlayListMode = 'queue'; changed = true; }
+      if (!Array.isArray(st.customCharacters)) { st.customCharacters = []; changed = true; }
+      if (!Array.isArray(st.registeredUsers)) { st.registeredUsers = []; changed = true; }
+      if (!st.tournament || typeof st.tournament !== 'object') {
+        st.tournament = makeEmptyTournamentData();
+        changed = true;
+      }
+      if (!['solo', 'tim'].includes(st.tournament.mode)) { st.tournament.mode = 'solo'; changed = true; }
+      if (typeof st.tournament.name !== 'string' || !st.tournament.name.trim()) { st.tournament.name = 'Turnamen 1'; changed = true; }
+      if (!Array.isArray(st.tournament.participants)) { st.tournament.participants = []; changed = true; }
+      if (!['setup', 'drawing', 'running', 'finished'].includes(st.tournament.status)) { st.tournament.status = 'setup'; changed = true; }
+      if (typeof st.tournament.live !== 'boolean') { st.tournament.live = false; changed = true; }
+      if (!Array.isArray(st.tournamentWinners)) { st.tournamentWinners = []; changed = true; }
+
+      const fixMode = (m) => {
+        let ch = false;
+        const fixP = (p) => {
+          if (!p) return;
+          if (p.type === 'VVIP' || p.type === 'FAST' || p.type === 'SROBOT++' || p.type === 'SB') { p.type = 'SROBOT'; ch = true; }
+          if (!p.type || p.type === 'SAVE' || (p.type !== 'SROBOT' && p.type !== 'VIP' && p.type !== 'FREE')) {
+            p.type = 'FREE';
+            ch = true;
           }
-        });
-      }
+        };
+        fixP(m.p1);
+        fixP(m.p2);
+        if (Array.isArray(m.queue)) {
+          m.queue.forEach(fixP);
+          const queueOrderBase = Date.now();
+          m.queue.forEach((p, index) => {
+            if (p && !Number.isFinite(p.queueOrder)) {
+              p.queueOrder = queueOrderBase + index;
+              ch = true;
+            }
+          });
+        }
+        if (Array.isArray(m.saved)) {
+          m.saved.forEach(p => {
+            fixP(p);
+            if (!p.savedAt) {
+              const numId = Number(p.id);
+              if (!isNaN(numId) && numId > 1600000000000 && numId < 2500000000000) {
+                p.savedAt = numId;
+              } else {
+                p.savedAt = Date.now();
+              }
+              ch = true;
+            }
+          });
+        }
 
-      if (!st.tierStatus || typeof st.tierStatus !== 'object') {
-        st.tierStatus = { 'SROBOT': 'AKTIF', 'VIP': 'AKTIF', 'FREE': 'AKTIF' };
-        changed = true;
-      } else {
-        if (st.tierStatus['SROBOT++'] || st.tierStatus.FAST || st.tierStatus.VVIP) {
-          if (!st.tierStatus['SROBOT']) st.tierStatus['SROBOT'] = st.tierStatus['SROBOT++'] || st.tierStatus.FAST || st.tierStatus.VVIP;
-          delete st.tierStatus['SROBOT++'];
-          delete st.tierStatus.FAST;
-          delete st.tierStatus.VVIP;
-          changed = true;
+        if (!m.tierStatus || typeof m.tierStatus !== 'object') {
+          m.tierStatus = { 'SROBOT': 'AKTIF', 'VIP': 'AKTIF', 'FREE': 'AKTIF' };
+          ch = true;
+        } else {
+          if (m.tierStatus['SROBOT++'] || m.tierStatus.FAST || m.tierStatus.VVIP) {
+            if (!m.tierStatus['SROBOT']) m.tierStatus['SROBOT'] = m.tierStatus['SROBOT++'] || m.tierStatus.FAST || m.tierStatus.VVIP;
+            delete m.tierStatus['SROBOT++'];
+            delete m.tierStatus.FAST;
+            delete m.tierStatus.VVIP;
+            ch = true;
+          }
+          ['SROBOT', 'VIP', 'FREE'].forEach(k => {
+            if (m.tierStatus[k] === 'OPEN') { m.tierStatus[k] = 'AKTIF'; ch = true; }
+            if (m.tierStatus[k] === 'CLOSED') { m.tierStatus[k] = 'PENUH'; ch = true; }
+            if (!m.tierStatus[k]) { m.tierStatus[k] = 'AKTIF'; ch = true; }
+          });
         }
-        if (!st.tierStatus.VIP) { st.tierStatus.VIP = 'AKTIF'; changed = true; }
-        if (!st.tierStatus.FREE) { st.tierStatus.FREE = 'AKTIF'; changed = true; }
-        ['SROBOT', 'VIP', 'FREE'].forEach(k => {
-          if (st.tierStatus[k] === 'OPEN') { st.tierStatus[k] = 'AKTIF'; changed = true; }
-          if (st.tierStatus[k] === 'CLOSED') { st.tierStatus[k] = 'PENUH'; changed = true; }
-          if (!st.tierStatus[k]) { st.tierStatus[k] = 'AKTIF'; changed = true; }
-        });
-      }
-      if (!st.topRecord || typeof st.topRecord !== 'object') {
-        st.topRecord = { name: '-', char: '-', ws: 0 };
-        changed = true;
-      }
-      if (!Array.isArray(st.topRecords) || st.topRecords.length < 3) {
-        const existing = Array.isArray(st.topRecords) ? st.topRecords.slice() : [];
-        if (existing.length === 0 && st.topRecord && st.topRecord.name && st.topRecord.name !== '-') {
-          existing.push({ rank: 1, name: st.topRecord.name, char: formatChar(st.topRecord.char), ws: Number(st.topRecord.ws) || 0 });
+        if (!m.topRecord || typeof m.topRecord !== 'object') {
+          m.topRecord = { name: '-', char: '-', ws: 0 };
+          ch = true;
         }
-        while (existing.length < 3) {
-          existing.push({ rank: existing.length + 1, name: '-', char: '-', ws: 0 });
+        if (!Array.isArray(m.topRecords) || m.topRecords.length < 3) {
+          const existing = Array.isArray(m.topRecords) ? m.topRecords.slice() : [];
+          if (existing.length === 0 && m.topRecord && m.topRecord.name && m.topRecord.name !== '-') {
+            existing.push({ rank: 1, name: m.topRecord.name, char: formatChar(m.topRecord.char), ws: Number(m.topRecord.ws) || 0 });
+          }
+          while (existing.length < 3) {
+            existing.push({ rank: existing.length + 1, name: '-', char: '-', ws: 0 });
+          }
+          m.topRecords = existing.slice(0, 3).map((r, i) => ({
+            rank: i + 1,
+            name: r.name || '-',
+            char: formatChar(r.char),
+            ws: Number(r.ws) || 0
+          }));
+          ch = true;
         }
-        st.topRecords = existing.slice(0, 3).map((r, i) => ({
-          rank: i + 1,
-          name: r.name || '-',
-          char: formatChar(r.char),
-          ws: Number(r.ws) || 0
-        }));
-        changed = true;
-      }
-      st.topRecord = st.topRecords[0];
+        m.topRecord = m.topRecords[0];
 
-      if (!Array.isArray(st.registeredUsers)) {
-        st.registeredUsers = [];
-        changed = true;
-      }
+        if (typeof m.vipConsecutiveCount !== 'number' || isNaN(m.vipConsecutiveCount) || m.vipConsecutiveCount < 0) {
+          m.vipConsecutiveCount = 0;
+          ch = true;
+        } else if (m.vipConsecutiveCount > 3) {
+          m.vipConsecutiveCount = 3;
+          ch = true;
+        }
+        return ch;
+      };
+
+      const c1 = fixMode(st.solo);
+      const c2 = fixMode(st.tim);
+
+      // Normalisasi registeredUsers (global) dari kedua mode
       const normalizedUsers = [];
       st.registeredUsers.forEach(u => {
         const rawName = (typeof u === 'string') ? u : (u && u.name);
         if (rawName && typeof rawName === 'string' && rawName.trim() && rawName.trim() !== '-' && rawName.trim() !== 'Menunggu...') {
           const clean = rawName.trim();
-          if (!normalizedUsers.some(x => x.toLowerCase() === clean.toLowerCase())) {
-            normalizedUsers.push(clean);
-          }
+          if (!normalizedUsers.some(x => x.toLowerCase() === clean.toLowerCase())) normalizedUsers.push(clean);
         }
       });
       const harvestUser = (p) => {
@@ -2263,23 +2627,31 @@
           changed = true;
         }
       };
-      harvestUser(st.p1);
-      harvestUser(st.p2);
-      if (Array.isArray(st.queue)) st.queue.forEach(harvestUser);
-      if (Array.isArray(st.saved)) st.saved.forEach(harvestUser);
-      if (Array.isArray(st.topRecords)) st.topRecords.forEach(harvestUser);
+      [st.solo, st.tim].forEach(m => {
+        harvestUser(m.p1);
+        harvestUser(m.p2);
+        if (Array.isArray(m.queue)) m.queue.forEach(harvestUser);
+        if (Array.isArray(m.saved)) m.saved.forEach(harvestUser);
+        if (Array.isArray(m.topRecords)) m.topRecords.forEach(harvestUser);
+      });
       normalizedUsers.sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base', numeric: true }));
       if (JSON.stringify(normalizedUsers) !== JSON.stringify(st.registeredUsers)) {
         st.registeredUsers = normalizedUsers;
         changed = true;
       }
 
-      if (typeof st.vipConsecutiveCount !== 'number' || isNaN(st.vipConsecutiveCount) || st.vipConsecutiveCount < 0) {
-        st.vipConsecutiveCount = 0;
-        changed = true;
-      } else if (st.vipConsecutiveCount > 3) {
-        st.vipConsecutiveCount = 3;
-        changed = true;
+      return changed || c1 || c2;
+    }
+
+    function sanitizeIncomingState(incoming) {
+      const isLegacyState = incoming && typeof incoming === 'object' && !incoming.solo && !incoming.tim;
+      const currentMode = appData.mode;
+      const currentTim = appData.tim;
+      const changed = sanitizeState(incoming);
+
+      if (isLegacyState) {
+        incoming.mode = currentMode;
+        incoming.tim = currentTim;
       }
 
       return changed;
@@ -2287,15 +2659,21 @@
 
     // Load Data & Server Sync
     function loadState() {
+      const tournamentAdminLink = document.querySelector('a[href="tournament.html"]');
+      if (tournamentAdminLink && (window.location.search.includes('room=') || window.location.search.includes('key='))) {
+        tournamentAdminLink.href = `tournament.html${window.location.search}`;
+      }
       const data = localStorage.getItem('koth_naruto_state');
       if (data) {
         try {
-          state = JSON.parse(data);
+          appData = JSON.parse(data);
         } catch (e) { }
       }
-      const wasMigrated = sanitizeState(state);
+      const wasMigrated = sanitizeState(appData);
+      applyModeAlias();
+      savedListMode = appData.mode;
 
-      lastSavedStateJson = JSON.stringify(state);
+      lastSavedStateJson = JSON.stringify(appData);
       renderAll();
       setupSync();
       if (wasMigrated) {
@@ -2308,11 +2686,12 @@
           .then(res => res.json())
           .then(serverState => {
             if (serverState && typeof serverState === 'object') {
-              const serverMigrated = sanitizeState(serverState);
-              if (JSON.stringify(serverState) !== JSON.stringify(state) || serverMigrated) {
-                state = serverState;
-                lastSavedStateJson = JSON.stringify(state);
-                localStorage.setItem('koth_naruto_state', JSON.stringify(state));
+              const serverMigrated = sanitizeIncomingState(serverState);
+              if (JSON.stringify(serverState) !== JSON.stringify(appData) || serverMigrated) {
+                appData = serverState;
+                applyModeAlias();
+                lastSavedStateJson = JSON.stringify(appData);
+                localStorage.setItem('koth_naruto_state', JSON.stringify(appData));
                 renderAll();
                 if (serverMigrated) saveState();
               }
@@ -2322,19 +2701,71 @@
       }
     }
 
-    function toggleTierStatus(tierKey) {
-      if (!state.tierStatus) {
-        state.tierStatus = { 'SROBOT': 'AKTIF', 'VIP': 'AKTIF', 'FREE': 'AKTIF' };
+    function toggleTierStatus(tierKey, mode = appData.mode) {
+      const modeData = appData[mode];
+      if (!modeData.tierStatus) {
+        modeData.tierStatus = { 'SROBOT': 'AKTIF', 'VIP': 'AKTIF', 'FREE': 'AKTIF' };
       }
-      const cur = state.tierStatus[tierKey] || 'AKTIF';
-      const next = (cur === 'CLOSED' || cur === 'PENUH') ? 'AKTIF' : 'PENUH';
+      const cur = modeData.tierStatus[tierKey] || 'AKTIF';
+      const next = isTierStatusClosed(cur) ? 'AKTIF' : 'PENUH';
       if (!confirm(`Ubah status tier ${tierKey} menjadi ${next}?`)) return;
-      state.tierStatus[tierKey] = next;
+      modeData.tierStatus[tierKey] = next;
       saveState();
     }
 
+    function openFreeStatusModal(mode = appData.mode) {
+      const modeData = appData[mode];
+      if (!modeData) {
+        showToast('Mode sesi tidak ditemukan.');
+        return;
+      }
+
+      freeStatusModalMode = mode;
+      const currentStatus = (modeData.tierStatus && modeData.tierStatus.FREE) || 'AKTIF';
+      const reopenButton = document.getElementById('free-status-reopen-btn');
+      if (reopenButton) reopenButton.style.display = isTierStatusClosed(currentStatus) ? 'inline-flex' : 'none';
+
+      document.getElementById('free-status-modal').classList.add('active');
+    }
+
+    function closeFreeStatusModal() {
+      document.getElementById('free-status-modal').classList.remove('active');
+      freeStatusModalMode = null;
+    }
+
+    function setFreeTierStatus(status) {
+      if (!['AKTIF', 'TUTUP', 'TUTUP_SEMENTARA'].includes(status)) {
+        showToast('Pilihan status FREE tidak valid.');
+        return;
+      }
+      if (!freeStatusModalMode) {
+        showToast('Buka pilihan status FREE terlebih dahulu.');
+        return;
+      }
+
+      const mode = freeStatusModalMode;
+      const modeData = appData[mode];
+      if (!modeData) {
+        closeFreeStatusModal();
+        return;
+      }
+
+      if (!modeData.tierStatus) {
+        modeData.tierStatus = { 'SROBOT': 'AKTIF', 'VIP': 'AKTIF', 'FREE': 'AKTIF' };
+      }
+      if (modeData.tierStatus.FREE === status) {
+        closeFreeStatusModal();
+        return;
+      }
+
+      modeData.tierStatus.FREE = status;
+      closeFreeStatusModal();
+      saveState();
+      showToast(`Status FREE: ${getStatusLabel(status)} (${mode.toUpperCase()})`);
+    }
+
     function saveState(isUndoRedo = false) {
-      const currentStateJson = JSON.stringify(state);
+      const currentStateJson = JSON.stringify(appData);
 
       if (!isUndoRedo) {
         if (lastSavedStateJson && lastSavedStateJson !== currentStateJson) {
@@ -2372,19 +2803,20 @@
     function undo() {
       if (undoStack.length === 0) return;
       const previousStateJson = undoStack.pop();
-      redoStack.push(JSON.stringify(state));
+      redoStack.push(JSON.stringify(appData));
       if (redoStack.length > MAX_HISTORY_STACK) {
         redoStack.shift();
       }
 
       try {
-        state = JSON.parse(previousStateJson);
+        appData = JSON.parse(previousStateJson);
       } catch (e) {
         console.error('Gagal undo:', e);
         return;
       }
 
-      sanitizeState(state);
+      sanitizeState(appData);
+      applyModeAlias();
 
       saveState(true);
       showToast('↩ Perubahan dibatalkan (Undo)');
@@ -2393,19 +2825,20 @@
     function redo() {
       if (redoStack.length === 0) return;
       const nextStateJson = redoStack.pop();
-      undoStack.push(JSON.stringify(state));
+      undoStack.push(JSON.stringify(appData));
       if (undoStack.length > MAX_HISTORY_STACK) {
         undoStack.shift();
       }
 
       try {
-        state = JSON.parse(nextStateJson);
+        appData = JSON.parse(nextStateJson);
       } catch (e) {
         console.error('Gagal redo:', e);
         return;
       }
 
-      sanitizeState(state);
+      sanitizeState(appData);
+      applyModeAlias();
 
       saveState(true);
       showToast('↪ Perubahan dipulihkan (Redo)');
@@ -2463,23 +2896,6 @@
 
     function setupSync() {
       const isOnline = window.location.hostname.includes('github.io');
-      let overlayUrl = '';
-      let adminUrl = '';
-
-      if (isOnline) {
-        overlayUrl = `https://hervandisipada.github.io/naruto-koth/overlay.html`;
-        adminUrl = `https://hervandisipada.github.io/naruto-koth/`;
-      } else {
-        const currentHost = window.location.hostname || 'localhost';
-        const currentPort = window.location.port ? `:${window.location.port}` : ':8000';
-        overlayUrl = `http://${currentHost === '' ? 'localhost' : currentHost}${currentPort}/overlay.html`;
-        adminUrl = `http://${currentHost === '' ? 'localhost' : currentHost}${currentPort}`;
-      }
-
-      const linkEl = document.getElementById('tiktok-link-display');
-      if (linkEl) linkEl.innerText = overlayUrl;
-      const hpEl = document.getElementById('hp-link-display');
-      if (hpEl) hpEl.innerText = adminUrl;
 
       // 1. MQTT Cloud Realtime Sync
       if (typeof mqtt !== 'undefined') {
@@ -2492,35 +2908,24 @@
 
           cloudMqttClient.on('connect', () => {
             console.log('Connected to Cloud Realtime Sync!');
-            const badge = document.getElementById('cloud-sync-badge');
-            if (badge) {
-              badge.innerHTML = 'Cloud Sync: <b>Aktif</b>';
-              badge.style.color = '#22c55e';
-            }
             cloudMqttClient.subscribe(MQTT_TOPIC, { qos: 0 });
           });
 
           cloudMqttClient.on('message', (topic, payload) => {
             try {
               const remoteData = JSON.parse(payload.toString());
-              const hadMigration = sanitizeState(remoteData);
-              if (JSON.stringify(remoteData) !== JSON.stringify(state) || hadMigration) {
-                state = remoteData;
-                lastSavedStateJson = JSON.stringify(state);
-                localStorage.setItem('koth_naruto_state', JSON.stringify(state));
+              const hadMigration = sanitizeIncomingState(remoteData);
+              if (JSON.stringify(remoteData) !== JSON.stringify(appData) || hadMigration) {
+                appData = remoteData;
+                applyModeAlias();
+                lastSavedStateJson = JSON.stringify(appData);
+                localStorage.setItem('koth_naruto_state', JSON.stringify(appData));
                 renderAll();
                 if (hadMigration) saveState();
               }
             } catch (e) { }
           });
 
-          cloudMqttClient.on('close', () => {
-            const badge = document.getElementById('cloud-sync-badge');
-            if (badge) {
-              badge.innerHTML = 'Cloud Sync: <b>Menghubungkan...</b>';
-              badge.style.color = '#eab308';
-            }
-          });
         } catch (e) {
           console.warn('MQTT init failed:', e);
         }
@@ -2532,11 +2937,12 @@
         evtSource.onmessage = (e) => {
           try {
             const data = JSON.parse(e.data);
-            const hadMigration = sanitizeState(data);
-            if (JSON.stringify(data) !== JSON.stringify(state) || hadMigration) {
-              state = data;
-              lastSavedStateJson = JSON.stringify(state);
-              localStorage.setItem('koth_naruto_state', JSON.stringify(state));
+            const hadMigration = sanitizeIncomingState(data);
+            if (JSON.stringify(data) !== JSON.stringify(appData) || hadMigration) {
+              appData = data;
+              applyModeAlias();
+              lastSavedStateJson = JSON.stringify(appData);
+              localStorage.setItem('koth_naruto_state', JSON.stringify(appData));
               renderAll();
               if (hadMigration) saveState();
             }
@@ -2546,24 +2952,16 @@
         window.addEventListener('storage', (e) => {
           if (e.key === 'koth_naruto_state' && e.newValue) {
             try {
-              state = JSON.parse(e.newValue);
-              sanitizeState(state);
-              lastSavedStateJson = JSON.stringify(state);
+              const incoming = JSON.parse(e.newValue);
+              sanitizeIncomingState(incoming);
+              appData = incoming;
+              applyModeAlias();
+              lastSavedStateJson = JSON.stringify(appData);
               renderAll();
             } catch (err) { }
           }
         });
       }
-    }
-
-    function copyOverlayLink() {
-      const linkEl = document.getElementById('tiktok-link-display');
-      const text = linkEl ? linkEl.innerText : 'http://localhost:8000/overlay.html';
-      navigator.clipboard.writeText(text).then(() => {
-        alert('Link Overlay berhasil disalin!\nTempelkan (Paste) ke Browser Source di TikTok Live Studio:\n' + text + '\n\nResolusi Rekomendasi di TT Studio:\nLebar: 400 | Tinggi: 720 (atau 420 x 740)');
-      }).catch(() => {
-        prompt('Salin link ini secara manual:', text);
-      });
     }
 
     // Switch View Tab
@@ -2616,50 +3014,70 @@
       const result = [];
       let vIdx = 0;
       let fIdx = 0;
-
-      // Jatah VIP ronde pertama sebelum giliran 1x FREE (maksimal 3x VIP berturut-turut)
-      const firstBlockVipCount = Math.max(0, 3 - (currentVipStreak || 0));
-      if (firstBlockVipCount > 0) {
-        for (let i = 0; i < firstBlockVipCount && vIdx < vipList.length; i++) {
-          result.push(vipList[vIdx++]);
-        }
-      }
+      let vipStreak = Math.min(3, Math.max(0, Number(currentVipStreak) || 0));
 
       while (vIdx < vipList.length || fIdx < freeList.length) {
-        // Giliran 1x FREE
-        for (let i = 0; i < 1 && fIdx < freeList.length; i++) {
+        const nextVip = vipList[vIdx];
+        const nextFree = freeList[fIdx];
+        // A later FREE cannot jump ahead of VIPs already waiting.
+        const vipIsAlreadyWaiting = nextVip && nextFree &&
+          Number(nextVip.queueOrder) < Number(nextFree.queueOrder);
+
+        if (nextVip && (!nextFree || vipStreak < 3 || vipIsAlreadyWaiting)) {
+          result.push(nextVip);
+          vIdx++;
+          vipStreak = Math.min(3, vipStreak + 1);
+        } else if (nextFree) {
           result.push(freeList[fIdx++]);
-        }
-        // Giliran 3x VIP
-        for (let i = 0; i < 3 && vIdx < vipList.length; i++) {
-          result.push(vipList[vIdx++]);
+          vipStreak = 0;
         }
       }
 
       return result;
     }
 
-    function sortQueue() {
-      if (!Array.isArray(state.queue)) state.queue = [];
+    function ensureQueueOrder(modeData = state) {
+      if (!Array.isArray(modeData.queue)) modeData.queue = [];
+      const base = Date.now();
+      modeData.queue.forEach((player, index) => {
+        if (player && !Number.isFinite(player.queueOrder)) player.queueOrder = base + index;
+      });
+    }
+
+    function enqueueAtQueueEnd(modeData, player) {
+      ensureQueueOrder(modeData);
+      const latestOrder = modeData.queue.reduce((latest, queuedPlayer) => {
+        return Math.max(latest, queuedPlayer.queueOrder);
+      }, Date.now() - 1);
+      player.queueOrder = latestOrder + 1;
+      modeData.queue.push(player);
+    }
+
+    function sortQueue(modeData = state) {
+      if (!Array.isArray(modeData.queue)) modeData.queue = [];
+      ensureQueueOrder(modeData);
       const fastPlayers = [];
       const vipPlayers = [];
       const freePlayers = [];
 
-      state.queue.forEach(p => {
+      modeData.queue.forEach(p => {
         const pTier = getTierLabel(p.type);
         if (pTier === 'SB') fastPlayers.push(p);
         else if (pTier === 'VIP') vipPlayers.push(p);
         else freePlayers.push(p);
       });
 
-      const interleaved = interleaveVipFree(vipPlayers, freePlayers, state.vipConsecutiveCount || 0);
-      state.queue = [...fastPlayers, ...interleaved];
+      fastPlayers.sort((a, b) => a.queueOrder - b.queueOrder);
+      vipPlayers.sort((a, b) => a.queueOrder - b.queueOrder);
+      freePlayers.sort((a, b) => a.queueOrder - b.queueOrder);
+      const interleaved = interleaveVipFree(vipPlayers, freePlayers, modeData.vipConsecutiveCount || 0);
+      modeData.queue = [...fastPlayers, ...interleaved];
     }
 
-    function sortSaved() {
-      if (!Array.isArray(state.saved)) state.saved = [];
+    function sortSaved(modeData = state) {
+      if (!Array.isArray(modeData.saved)) modeData.saved = [];
       // Urutkan daftar Saved sesuai abjad username (A-Z)
-      state.saved.sort((a, b) => {
+      modeData.saved.sort((a, b) => {
         return (a.name || '').localeCompare(b.name || '', undefined, { sensitivity: 'base', numeric: true });
       });
     }
@@ -2679,9 +3097,6 @@
       const name = document.getElementById('input-username').value.trim();
       const rawChar = document.getElementById('input-char').value.trim();
       const char = rawChar || 'TBA';
-      if (rawChar) {
-        registerCharacter(rawChar);
-      }
       const matchesLeft = parseInt(document.getElementById('input-matches').value) || 1;
       let type = document.getElementById('input-type').value || 'FREE';
       if (type === 'SAVE') type = 'FREE';
@@ -2714,7 +3129,7 @@
         state.saved.push(newPlayer);
         sortSaved();
       } else {
-        state.queue.push(newPlayer);
+        enqueueAtQueueEnd(state, newPlayer);
         sortQueue();
         checkAutoFillArena();
       }
@@ -2743,25 +3158,26 @@
     }
 
     // Move Saved to Active Queue: MEMPERTAHANKAN TIER (SROBOT / VIP / FREE)
-    function moveSavedToQueue(id, overrideType) {
-      const index = state.saved.findIndex(p => String(p.id) === String(id));
+    function moveSavedToQueue(id, overrideType, mode = appData.mode) {
+      const modeData = appData[mode];
+      const index = modeData.saved.findIndex(p => String(p.id) === String(id));
       if (index !== -1) {
-        const player = state.saved[index];
-        const existingInQueue = state.queue.find(p => p.name && p.name.trim().toLowerCase() === player.name.trim().toLowerCase());
+        const player = modeData.saved[index];
+        const existingInQueue = modeData.queue.find(p => p.name && p.name.trim().toLowerCase() === player.name.trim().toLowerCase());
         if (existingInQueue) {
           alert(`❌ Gagal Menaikkan Pemain!\n\nPemain "${player.name}" sudah ada di Match Queue.`);
           return;
         }
         if (!confirm(`Naikkan [ ${player.name} ] (${getTierLabel(player.type)}) dari Tabungan ke Match Queue?`)) return;
-        state.saved.splice(index, 1);
+        modeData.saved.splice(index, 1);
         if (overrideType) {
           player.type = overrideType;
         } else if (!player.type || player.type === 'SAVE') {
           player.type = 'FREE';
         }
         delete player.savedAt;
-        state.queue.push(player);
-        sortQueue();
+        enqueueAtQueueEnd(modeData, player);
+        sortQueue(modeData);
         saveState();
       }
     }
@@ -2797,8 +3213,9 @@
     }
 
     // Dropdown Ganti Tier Pemain
-    function changePlayerTier(id, listType, newTier) {
-      const list = listType === 'queue' ? state.queue : state.saved;
+    function changePlayerTier(id, listType, newTier, mode = appData.mode) {
+      const modeData = appData[mode];
+      const list = listType === 'queue' ? modeData.queue : modeData.saved;
       const player = list.find(p => String(p.id) === String(id));
       if (!player) return;
       if (!confirm(`Ubah tier [ ${player.name} ] menjadi ${newTier}?`)) {
@@ -2807,16 +3224,17 @@
       }
       player.type = newTier;
       if (listType === 'queue') {
-        sortQueue();
+        sortQueue(modeData);
       } else {
-        sortSaved();
+        sortSaved(modeData);
       }
       saveState();
     }
 
     // Dropdown Ubah Urutan Pemain Dalam Tier (Tidak Mengganggu Tier Lain)
-    function reorderPlayerWithinTier(id, listType, newPosInTier) {
-      const list = listType === 'queue' ? state.queue : state.saved;
+    function reorderPlayerWithinTier(id, listType, newPosInTier, mode = appData.mode) {
+      const modeData = appData[mode];
+      const list = listType === 'queue' ? modeData.queue : modeData.saved;
       const player = list.find(p => String(p.id) === String(id));
       if (!player) return;
 
@@ -2840,10 +3258,15 @@
       targetList.splice(newPosInTier - 1, 0, player);
 
       if (listType === 'queue') {
-        const interleaved = interleaveVipFree(vipList, freeList, state.vipConsecutiveCount || 0);
-        state.queue = [...fastList, ...interleaved];
+        ensureQueueOrder(modeData);
+        const orderSlots = targetList.map(p => p.queueOrder).sort((a, b) => a - b);
+        targetList.forEach((p, index) => {
+          p.queueOrder = orderSlots[index];
+        });
+        const interleaved = interleaveVipFree(vipList, freeList, modeData.vipConsecutiveCount || 0);
+        modeData.queue = [...fastList, ...interleaved];
       } else {
-        state.saved = [...fastList, ...vipList, ...freeList];
+        modeData.saved = [...fastList, ...vipList, ...freeList];
       }
       saveState();
     }
@@ -2872,28 +3295,29 @@
       saveState();
     }
 
-    function deletePlayer(listType, id) {
-      const list = listType === 'queue' ? state.queue : state.saved;
+    function deletePlayer(listType, id, mode = appData.mode) {
+      const modeData = appData[mode];
+      const list = listType === 'queue' ? modeData.queue : modeData.saved;
       const p = list.find(x => String(x.id) === String(id));
       const pName = p ? p.name : 'pemain ini';
       if (!confirm(`Hapus [ ${pName} ] dari ${listType === 'queue' ? 'Match Queue' : 'List Tabungan'}?`)) return;
       if (listType === 'queue') {
-        state.queue = state.queue.filter(x => String(x.id) !== String(id));
+        modeData.queue = modeData.queue.filter(x => String(x.id) !== String(id));
       } else if (listType === 'saved') {
-        state.saved = state.saved.filter(x => String(x.id) !== String(id));
+        modeData.saved = modeData.saved.filter(x => String(x.id) !== String(id));
       }
       saveState();
     }
 
     // Mode Tampilan Live Overlay (Antrean vs Saved)
     function setOverlayListMode(mode) {
-      state.overlayListMode = mode;
+      appData.overlayListMode = mode;
       saveState();
       updateModeButtons();
     }
 
     function updateModeButtons() {
-      const mode = state.overlayListMode || 'queue';
+      const mode = appData.overlayListMode || 'queue';
       const qBtn = document.getElementById('mode-queue-btn');
       const sBtn = document.getElementById('mode-saved-btn');
       if (qBtn && sBtn) {
@@ -2936,6 +3360,7 @@
         qContent.style.display = 'block';
         sContent.style.display = 'none';
       } else {
+        savedListMode = appData.mode;
         sBtn.className = 'btn btn-sm btn-primary';
         sBtn.style.background = 'var(--c-dark)';
         sBtn.style.color = 'var(--c-white)';
@@ -2944,7 +3369,16 @@
         qBtn.style.color = 'var(--c-dark)';
         sContent.style.display = 'block';
         qContent.style.display = 'none';
+        renderSaved();
+        renderSavedModeTabs();
       }
+    }
+
+    function switchSavedMode(mode) {
+      if (mode !== 'solo' && mode !== 'tim') return;
+      savedListMode = mode;
+      renderSaved();
+      renderSavedModeTabs();
     }
 
     // Helper deteksi peran King vs Penantang
@@ -3011,19 +3445,18 @@
 
     // Assign Player Manual ke Arena
     function assignToArena(playerId, targetSlot) {
+      sortQueue();
       const index = state.queue.findIndex(p => String(p.id) === String(playerId));
       if (index === -1) return;
 
+      if (index !== 0) {
+        const nextPlayer = state.queue[0];
+        alert(`Harus mengikuti urutan antrean. Giliran berikutnya: [ ${nextPlayer.name} ] (${getTierLabel(nextPlayer.type)}).`);
+        return;
+      }
+
       const playerCandidate = state.queue[index];
       const pTier = getTierLabel(playerCandidate.type);
-
-      // Validasi Aturan Mutlak: Maksimal 3x VIP berturut-turut, lalu 1x FREE
-      const hasFreeInQueue = state.queue.some(p => getTierLabel(p.type) === 'FREE');
-      if (pTier === 'VIP' && (state.vipConsecutiveCount || 0) >= 3 && hasFreeInQueue) {
-        if (!confirm(`⚠️ ATURAN MUTLAK:\nSudah 3x pemain VIP naik ke arena berturut-turut!\nGiliran saat ini seharusnya adalah pemain FREE (1x).\n\nTetap paksa naikkan [ ${playerCandidate.name} ] (VIP)?`)) {
-          return;
-        }
-      }
 
       if (!confirm(`Naikkan [ ${playerCandidate.name} ] (${pTier}, ${playerCandidate.matchesLeft} match) ke arena ${targetSlot.toUpperCase()}?`)) {
         return;
@@ -3078,7 +3511,7 @@
         } else if (pTier === 'FREE') {
           state.vipConsecutiveCount = 3;
         }
-        state.queue.push(player);
+        enqueueAtQueueEnd(state, player);
         sortQueue();
         if (slot === 'p1') state.p1 = null;
         else state.p2 = null;
@@ -3222,7 +3655,7 @@
 
         if (backToQueue) {
           delete loser.savedAt;
-          state.queue.push(loser);
+          enqueueAtQueueEnd(state, loser);
           sortQueue();
         } else {
           const saveDulu = confirm(`Simpan [ ${loser.name} ] ke LIST TABUNGAN?`);
@@ -3265,35 +3698,196 @@
       }
     }
 
-    function clearSaved() {
-      if (confirm("Hapus semua daftar pemain yang disimpan di List Tabungan?")) {
-        state.saved = [];
+    function clearSaved(mode = savedListMode) {
+      if (confirm(`Hapus semua daftar pemain yang disimpan di mode ${mode.toUpperCase()}?`)) {
+        appData[mode].saved = [];
         saveState();
       }
     }
 
     function resetAllData() {
       if (confirm("PERINGATAN: Yakin ingin mereset SEMUA data (Arena, Match Queue, dan List Tabungan) untuk memulai sesi streaming baru?")) {
-        state = {
-          p1: null,
-          p2: null,
-          queue: [],
-          saved: [],
-          announcement: '',
-          topRecord: { name: '-', char: '-', ws: 0 },
-          overlayListMode: state.overlayListMode || 'queue',
-          customCharacters: state.customCharacters || [],
-          registeredUsers: state.registeredUsers || [],
-          vipConsecutiveCount: 0,
-          tierStatus: state.tierStatus || { SROBOT: 'AKTIF', VIP: 'AKTIF', FREE: 'AKTIF' }
+        const keepMode = appData.mode;
+        const keepOverlayListMode = appData.overlayListMode || 'queue';
+        const keepCustom = appData.customCharacters || [];
+        const keepUsers = appData.registeredUsers || [];
+        const keepAnnouncement = appData.announcement || '';
+        appData = {
+          mode: keepMode,
+          solo: makeEmptyModeData(),
+          tim: makeEmptyModeData(),
+          announcement: keepAnnouncement,
+          overlayListMode: keepOverlayListMode,
+          customCharacters: keepCustom,
+          registeredUsers: keepUsers,
+          tournament: appData.tournament || makeEmptyTournamentData(),
+          tournamentWinners: Array.isArray(appData.tournamentWinners) ? appData.tournamentWinners : []
         };
+        applyModeAlias();
         saveState();
       }
     }
 
+    // === SISTEM PENUKARAN MATCH TABUNGAN ===
+    // Rasio: 2 match SOLO -> 1 TIM; 3 VIP -> 1 SROBOT; arah sebaliknya mengikuti kebalikan rasio.
+    function renderSavedModeTabs() {
+      const soloTab = document.getElementById('saved-mode-solo-btn');
+      const timTab = document.getElementById('saved-mode-tim-btn');
+      if (soloTab) {
+        soloTab.innerText = `Tabungan SOLO (${appData.solo.saved.length})`;
+        soloTab.classList.toggle('btn-primary', savedListMode === 'solo');
+        soloTab.classList.toggle('btn-danger', savedListMode !== 'solo');
+      }
+      if (timTab) {
+        timTab.innerText = `Tabungan TIM (${appData.tim.saved.length})`;
+        timTab.classList.toggle('btn-primary', savedListMode === 'tim');
+        timTab.classList.toggle('btn-danger', savedListMode !== 'tim');
+      }
+    }
+
+    function exchangeTickets(fromMode, toMode, tier, selectedPlayerId) {
+      if (!['solo', 'tim'].includes(fromMode) || !['solo', 'tim'].includes(toMode) || fromMode === toMode || !['VIP', 'SROBOT'].includes(tier)) return;
+      const src = appData[fromMode];
+      const label = (tier === 'SROBOT') ? 'SB' : tier;
+      const selectedIndex = src.saved.findIndex(p => String(p.id) === String(selectedPlayerId) && getTierLabel(p.type) === label);
+      const selectedPlayer = src.saved[selectedIndex];
+      if (!selectedPlayer) {
+        alert('Pemain yang dipilih sudah tidak tersedia pada tier ini.');
+        return;
+      }
+      const availableMatches = Number(selectedPlayer.matchesLeft);
+      const soloToTim = fromMode === 'solo' && toMode === 'tim';
+      const minimumAmount = soloToTim ? 2 : 1;
+      const maxExchangeable = soloToTim ? availableMatches - (availableMatches % 2) : availableMatches;
+      if (!Number.isSafeInteger(availableMatches) || maxExchangeable < minimumAmount) {
+        alert(`Match ${tier} milik ${selectedPlayer.name} tidak cukup untuk ditukar.`);
+        return;
+      }
+
+      const rawAmount = prompt(`Masukkan jumlah match ${tier} milik ${selectedPlayer.name} yang ingin ditukar dari ${fromMode.toUpperCase()} ke ${toMode.toUpperCase()} (tersedia ${availableMatches}${soloToTim ? `; harus genap, maksimal ${maxExchangeable}` : ''}):`, String(minimumAmount));
+      if (rawAmount === null) return;
+
+      const amount = Number(rawAmount.trim());
+      if (!Number.isSafeInteger(amount) || amount <= 0) {
+        alert('Jumlah match yang ditukar harus berupa bilangan bulat lebih besar dari 0.');
+        return;
+      }
+      if (soloToTim && amount % 2 !== 0) {
+        alert('Jumlah match SOLO yang ditukar harus genap. Setiap 2 match SOLO menjadi 1 match TIM.');
+        return;
+      }
+      if (amount > availableMatches) {
+        alert(`Jumlah melebihi match ${tier} milik ${selectedPlayer.name} (tersedia ${availableMatches}).`);
+        return;
+      }
+
+      const convertedMatches = soloToTim ? amount / 2 : amount * 2;
+      if (!Number.isSafeInteger(convertedMatches)) {
+        alert('Jumlah hasil penukaran terlalu besar.');
+        return;
+      }
+      if (!confirm(`Tukar ${amount} match ${tier} milik ${selectedPlayer.name} dari ${fromMode.toUpperCase()} ke ${toMode.toUpperCase()}?\n${amount} match ${fromMode.toUpperCase()} → ${convertedMatches} match ${toMode.toUpperCase()}`)) return;
+
+      if (applySavedMatchExchange(src, appData[toMode], selectedIndex, selectedPlayer, amount, convertedMatches, tier)) {
+        showToast(`🔁 ${selectedPlayer.name}: ${amount} match ${fromMode.toUpperCase()} → ${convertedMatches} match ${toMode.toUpperCase()}`);
+      }
+    }
+
+    function exchangeSavedTierMatches(mode, selectedPlayerId) {
+      if (!['solo', 'tim'].includes(mode)) return;
+      const source = appData[mode];
+      const selectedIndex = source.saved.findIndex(p => String(p.id) === String(selectedPlayerId));
+      const selectedPlayer = source.saved[selectedIndex];
+      if (!selectedPlayer) {
+        alert('Pemain yang dipilih sudah tidak tersedia di tabungan.');
+        return;
+      }
+
+      const sourceTierLabel = getTierLabel(selectedPlayer.type);
+      if (sourceTierLabel !== 'VIP' && sourceTierLabel !== 'SB') return;
+      const sourceTier = sourceTierLabel === 'SB' ? 'SROBOT' : 'VIP';
+      const targetTier = sourceTierLabel === 'SB' ? 'VIP' : 'SROBOT';
+      const vipToSrobot = sourceTier === 'VIP';
+      const availableMatches = Number(selectedPlayer.matchesLeft);
+      const minimumAmount = vipToSrobot ? 3 : 1;
+      const maxExchangeable = vipToSrobot ? availableMatches - (availableMatches % 3) : availableMatches;
+      if (!Number.isSafeInteger(availableMatches) || maxExchangeable < minimumAmount) {
+        alert(`Match ${sourceTier} milik ${selectedPlayer.name} tidak cukup untuk ditukar.`);
+        return;
+      }
+
+      const rule = vipToSrobot ? 'harus kelipatan 3' : '1 match SROBOT menjadi 3 match VIP';
+      const rawAmount = prompt(`Masukkan jumlah match ${sourceTier} milik ${selectedPlayer.name} untuk ditukar ke ${targetTier} di mode ${mode.toUpperCase()} (tersedia ${availableMatches}; ${rule}${vipToSrobot ? `, maksimal ${maxExchangeable}` : ''}):`, String(minimumAmount));
+      if (rawAmount === null) return;
+
+      const amount = Number(rawAmount.trim());
+      if (!Number.isSafeInteger(amount) || amount <= 0) {
+        alert('Jumlah match yang ditukar harus berupa bilangan bulat lebih besar dari 0.');
+        return;
+      }
+      if (vipToSrobot && amount % 3 !== 0) {
+        alert('Jumlah match VIP yang ditukar harus kelipatan 3. Setiap 3 match VIP menjadi 1 match SROBOT.');
+        return;
+      }
+      if (amount > availableMatches) {
+        alert(`Jumlah melebihi match ${sourceTier} milik ${selectedPlayer.name} (tersedia ${availableMatches}).`);
+        return;
+      }
+
+      const convertedMatches = vipToSrobot ? amount / 3 : amount * 3;
+      if (!Number.isSafeInteger(convertedMatches)) {
+        alert('Jumlah hasil penukaran terlalu besar.');
+        return;
+      }
+      if (!confirm(`Tukar ${amount} match ${sourceTier} milik ${selectedPlayer.name} di mode ${mode.toUpperCase()}?\n${amount} match ${sourceTier} → ${convertedMatches} match ${targetTier}`)) return;
+
+      if (applySavedMatchExchange(source, source, selectedIndex, selectedPlayer, amount, convertedMatches, targetTier)) {
+        showToast(`🔁 ${selectedPlayer.name}: ${amount} match ${sourceTier} → ${convertedMatches} match ${targetTier} (${mode.toUpperCase()})`);
+      }
+    }
+
+    function applySavedMatchExchange(source, destination, selectedIndex, selectedPlayer, amount, convertedMatches, targetTier) {
+      const targetLabel = targetTier === 'SROBOT' ? 'SB' : targetTier;
+      const normalizedName = name => String(name || '').toLocaleLowerCase();
+      const existingTarget = destination.saved.find(p =>
+        normalizedName(p.name) === normalizedName(selectedPlayer.name) &&
+        getTierLabel(p.type) === targetLabel
+      );
+      const existingTargetMatches = existingTarget ? Number(existingTarget.matchesLeft || 0) : 0;
+      if (existingTarget && (!Number.isSafeInteger(existingTargetMatches) || !Number.isSafeInteger(existingTargetMatches + convertedMatches))) {
+        alert('Jumlah match di tujuan tidak valid atau terlalu besar.');
+        return false;
+      }
+
+      const remainingMatches = Number(selectedPlayer.matchesLeft) - amount;
+      if (remainingMatches === 0) {
+        source.saved.splice(selectedIndex, 1);
+      } else {
+        selectedPlayer.matchesLeft = remainingMatches;
+      }
+
+      const exchangedAt = Date.now();
+      if (existingTarget) {
+        existingTarget.matchesLeft = existingTargetMatches + convertedMatches;
+      } else {
+        destination.saved.push({
+          ...selectedPlayer,
+          id: `${exchangedAt}-${selectedPlayer.id}`,
+          matchesLeft: convertedMatches,
+          type: targetTier,
+          savedAt: exchangedAt
+        });
+      }
+      destination.saved.sort((a, b) => (a.name || '').localeCompare(b.name || '', undefined, { sensitivity: 'base', numeric: true }));
+
+      saveState();
+      renderSavedModeTabs();
+      return true;
+    }
+
     // Backup & Restore Functions
     function exportDataBackup() {
-      const dataStr = JSON.stringify(state, null, 2);
+      const dataStr = JSON.stringify(appData, null, 2);
       const blob = new Blob([dataStr], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -3315,9 +3909,9 @@
         try {
           const imported = JSON.parse(e.target.result);
           if (imported && typeof imported === 'object') {
-            state = imported;
-            const allPlayers = [state.p1, state.p2, ...(state.queue || []), ...(state.saved || [])];
-            allPlayers.forEach(p => { if (p && p.char) registerCharacter(p.char); });
+            appData = imported;
+            sanitizeState(appData);
+            applyModeAlias();
             saveState();
             alert("Data berhasil dipulihkan dari file backup!");
           } else {
@@ -3344,27 +3938,15 @@
       document.getElementById('modal-target-label').innerText = `Ubah Karakter [ ${name} ]:`;
 
       let cleanChar = (curChar === 'Belum Pilih / TBA' || curChar === 'TBA' || curChar === '-') ? '' : curChar;
-      const parts = cleanChar ? cleanChar.split('/').map(s => s.trim()).filter(Boolean) : [];
-
-      let detectedMode = 'solo';
-      if (parts.length >= 3) detectedMode = 'trio';
-      else if (parts.length === 2) detectedMode = 'duo';
 
       const in1 = document.getElementById('modal-char-input-1');
-      const in2 = document.getElementById('modal-char-input-2');
-      const in3 = document.getElementById('modal-char-input-3');
       const sel1 = document.getElementById('modal-char-select-1');
-      const sel2 = document.getElementById('modal-char-select-2');
-      const sel3 = document.getElementById('modal-char-select-3');
 
-      if (in1) in1.value = parts[0] || '';
-      if (in2) in2.value = parts[1] || '';
-      if (in3) in3.value = parts[2] || '';
-      if (sel1) sel1.value = parts[0] || '';
-      if (sel2) sel2.value = parts[1] || '';
-      if (sel3) sel3.value = parts[2] || '';
+      if (in1) in1.value = cleanChar || '';
+      if (sel1) sel1.value = cleanChar || '';
 
-      setModalTeamMode(detectedMode);
+      setModalTeamMode('solo');
+      updateMasterModeUI();
       document.getElementById('modal-char').classList.add('active');
     }
 
@@ -3374,10 +3956,6 @@
       const val = rawVal || 'Belum Pilih / TBA';
 
       if (!confirm(`Simpan karakter "${val}"?`)) return;
-
-      if (rawVal) {
-        registerCharacter(rawVal);
-      }
 
       let updatedPlayer = null;
       if (editingTarget === 'p1' && state.p1) {
@@ -3393,14 +3971,18 @@
         updatedPlayer = editingTarget;
       }
 
-      if (updatedPlayer && Array.isArray(state.topRecords)) {
-        state.topRecords.forEach(r => {
+      const targetMode = typeof editingTarget === 'object'
+        ? (appData.tim.saved.includes(editingTarget) ? 'tim' : appData.solo.saved.includes(editingTarget) ? 'solo' : appData.mode)
+        : appData.mode;
+      const targetModeData = appData[targetMode];
+      if (updatedPlayer && Array.isArray(targetModeData.topRecords)) {
+        targetModeData.topRecords.forEach(r => {
           if (r.name && r.name === updatedPlayer.name && r.ws === updatedPlayer.ws && r.ws > 0) {
             r.char = formatChar(val);
           }
         });
-        if (state.topRecord && state.topRecord.name === updatedPlayer.name && state.topRecord.ws === updatedPlayer.ws && state.topRecord.ws > 0) {
-          state.topRecord.char = formatChar(val);
+        if (targetModeData.topRecord && targetModeData.topRecord.name === updatedPlayer.name && targetModeData.topRecord.ws === updatedPlayer.ws && targetModeData.topRecord.ws > 0) {
+          targetModeData.topRecord.char = formatChar(val);
         }
       }
 
@@ -3428,8 +4010,9 @@
       }
     }
 
-    function promptEditPlayerTickets(id) {
-      const p = state.queue.find(x => String(x.id) === String(id)) || state.saved.find(x => String(x.id) === String(id));
+    function promptEditPlayerTickets(id, mode = appData.mode) {
+      const modeData = appData[mode];
+      const p = modeData.queue.find(x => String(x.id) === String(id)) || modeData.saved.find(x => String(x.id) === String(id));
       if (!p) return;
       const val = prompt(`Ubah Jumlah Match untuk [ ${p.name} ]:`, p.matchesLeft);
       if (val !== null) {
@@ -3442,6 +4025,29 @@
       }
     }
 
+    function promptEditPlayerName(id, listType, mode = appData.mode) {
+      const modeData = appData[mode];
+      if (!modeData || (listType !== 'queue' && listType !== 'saved')) return;
+
+      const list = listType === 'queue' ? modeData.queue : modeData.saved;
+      const player = list.find(item => String(item.id) === String(id));
+      if (!player) return;
+
+      const name = prompt(`Ganti nama pemain [ ${player.name} ]:`, player.name);
+      if (name === null) return;
+
+      const trimmedName = name.trim();
+      if (!trimmedName) {
+        showToast('Nama pemain tidak boleh kosong.');
+        return;
+      }
+      if (trimmedName === player.name) return;
+
+      player.name = trimmedName;
+      saveState();
+      showToast(`Nama pemain berhasil diubah menjadi "${trimmedName}".`);
+    }
+
     // RENDER FUNCTIONS
     function renderAll() {
       renderArena();
@@ -3449,16 +4055,18 @@
       renderSaved();
       renderOverlay();
       updateModeButtons();
+      updateMasterModeUI();
       renderCharacterDatalist();
       renderRegisteredUsersDropdown();
       renderTopRecordAdmin();
+      renderSavedModeTabs();
       updateUndoRedoUI();
       updatePlayerFormValidation();
 
       const annInput = document.getElementById('input-announcement');
-      if (annInput && state.announcement !== undefined) {
+      if (annInput && appData.announcement !== undefined) {
         if (document.activeElement !== annInput) {
-          annInput.value = state.announcement;
+          annInput.value = appData.announcement;
         }
       }
     }
@@ -3553,7 +4161,7 @@
     function saveAnnouncement() {
       const val = document.getElementById('input-announcement').value.trim();
       if (!confirm("Simpan teks pengumuman running text overlay?")) return;
-      state.announcement = val;
+      appData.announcement = val;
       saveState();
       alert("Pengumuman overlay berhasil diperbarui!");
     }
@@ -3722,15 +4330,16 @@
       sortQueue();
 
       const fastPlayers = [];
-      const vipFreePlayers = [];
+      const vipPlayers = [];
+      const freePlayers = [];
+      const queuePositions = new Map(state.queue.map((player, index) => [String(player.id), index + 1]));
 
       state.queue.forEach((p, idx) => {
         const pTier = getTierLabel(p.type);
-        if (pTier === 'SB') {
-          fastPlayers.push({ player: p, globalIdx: idx + 1, originalIdx: idx });
-        } else {
-          vipFreePlayers.push({ player: p, globalIdx: idx + 1, originalIdx: idx });
-        }
+        const row = { player: p, globalIdx: queuePositions.get(String(p.id)), originalIdx: idx };
+        if (pTier === 'SB') fastPlayers.push(row);
+        else if (pTier === 'VIP') vipPlayers.push(row);
+        else freePlayers.push(row);
       });
 
       const queueSections = [
@@ -3739,14 +4348,21 @@
           label: 'SROBOT',
           cls: 'fast',
           players: fastPlayers,
-          isFast: true
+          tier: 'SROBOT'
         },
         {
-          key: 'VIPFREE',
-          label: 'VIP & FREE',
-          cls: 'vipfree',
-          players: vipFreePlayers,
-          isFast: false
+          key: 'VIP',
+          label: 'VIP',
+          cls: 'vip',
+          players: vipPlayers,
+          tier: 'VIP'
+        },
+        {
+          key: 'FREE',
+          label: 'FREE',
+          cls: 'free',
+          players: freePlayers,
+          tier: 'FREE'
         }
       ];
 
@@ -3755,7 +4371,7 @@
         tierSec.className = `tier-section ${sec.cls}`;
 
         let headerControls = '';
-        if (sec.isFast) {
+        if (sec.tier === 'SROBOT') {
           const rawStatusFast = (state.tierStatus && (state.tierStatus['SROBOT'] || state.tierStatus['SROBOT++'] || state.tierStatus['FAST'] || state.tierStatus['VVIP'])) || 'AKTIF';
           const statusFastLabel = getStatusLabel(rawStatusFast);
           const statusClass = getStatusCls(rawStatusFast);
@@ -3767,20 +4383,33 @@
             </div>
             <span>${sec.players.length}</span>
           `;
-        } else {
+        } else if (sec.tier === 'VIP') {
           const rawStatusVip = (state.tierStatus && state.tierStatus['VIP']) || 'AKTIF';
-          const rawStatusFree = (state.tierStatus && state.tierStatus['FREE']) || 'AKTIF';
           const statusVipLabel = getStatusLabel(rawStatusVip);
-          const statusFreeLabel = getStatusLabel(rawStatusFree);
-          const scVip = getStatusCls(rawStatusVip);
-          const scFree = getStatusCls(rawStatusFree);
-          const streakText = (state.vipConsecutiveCount >= 3) ? '🔴 Giliran: 1x FREE' : `🟢 VIP: ${state.vipConsecutiveCount || 0}/3`;
+          const statusClassVip = getStatusCls(rawStatusVip);
+          const nextFree = state.queue.find(p => getTierLabel(p.type) === 'FREE');
+          const olderVipWaiting = nextFree && state.queue.some(p =>
+            getTierLabel(p.type) === 'VIP' && p.queueOrder < nextFree.queueOrder
+          );
+          const streakText = (state.vipConsecutiveCount >= 3)
+            ? (olderVipWaiting ? '⏳ VIP lama dulu' : '🔴 Giliran: 1x FREE')
+            : `🟢 VIP: ${state.vipConsecutiveCount || 0}/3`;
           headerControls = `
             <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
               <span>${sec.label}</span>
-              <button class="tier-status-btn open" onclick="promptSetVipStreak()" title="Atur/Reset Giliran VIP/FREE (Klik untuk ubah)">${streakText}</button>
-              <button class="tier-status-btn ${scVip}" onclick="toggleTierStatus('VIP')" title="Klik status VIP">VIP: ${statusVipLabel}</button>
-              <button class="tier-status-btn ${scFree}" onclick="toggleTierStatus('FREE')" title="Klik status FREE">FREE: ${statusFreeLabel}</button>
+              <button class="tier-status-btn open" onclick="promptSetVipStreak()" title="Rotasi 3 VIP : 1 FREE; FIFO dalam tier dan SROBOT selalu diprioritaskan">${streakText}</button>
+              <button class="tier-status-btn ${statusClassVip}" onclick="toggleTierStatus('VIP')" title="Klik status VIP">${statusVipLabel}</button>
+            </div>
+            <span>${sec.players.length}</span>
+          `;
+        } else {
+          const rawStatusFree = (state.tierStatus && state.tierStatus['FREE']) || 'AKTIF';
+          const statusFreeLabel = getStatusLabel(rawStatusFree);
+          const scFree = getStatusCls(rawStatusFree);
+          headerControls = `
+            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+              <span>${sec.label}</span>
+              <button class="tier-status-btn ${scFree}" onclick="openFreeStatusModal()" title="Pilih FREE TUTUP atau FREE TUTUP SEMENTARA">FREE: ${statusFreeLabel}</button>
             </div>
             <span>${sec.players.length}</span>
           `;
@@ -3819,14 +4448,14 @@
             item.className = `list-item ${itemCls}`;
 
             let arenaBtn = '';
-            if (!state.p1 && !state.p2) {
+            if (globalIdx === 1 && !state.p1 && !state.p2) {
               arenaBtn = `
                 <button class="btn btn-sm btn-success" onclick="assignToArena('${p.id}', 'p1')" title="Naikkan ke P1">⬆ P1</button>
                 <button class="btn btn-sm btn-primary" onclick="assignToArena('${p.id}', 'p2')" title="Naikkan ke P2">⬆ P2</button>
               `;
-            } else if (!state.p1 && state.p2) {
+            } else if (globalIdx === 1 && !state.p1 && state.p2) {
               arenaBtn = `<button class="btn btn-sm btn-success" onclick="assignToArena('${p.id}', 'p1')" title="Naikkan ke P1">⬆ P1</button>`;
-            } else if (state.p1 && !state.p2) {
+            } else if (globalIdx === 1 && state.p1 && !state.p2) {
               arenaBtn = `<button class="btn btn-sm btn-success" onclick="assignToArena('${p.id}', 'p2')" title="Naikkan ke P2">⬆ P2</button>`;
             }
 
@@ -3838,22 +4467,28 @@
                 <div class="item-char">Char: <b>${escapeHtml(formatChar(p.char))}</b> | Match: <b style="cursor:pointer;" onclick="promptEditPlayerTickets('${p.id}')" title="Klik untuk edit match">${p.matchesLeft}</b></div>
               </div>
               <div class="item-meta">
-                ${arenaBtn}
-                <div class="dropdown-icon-btn" title="Ubah Posisi Urutan (#${posInSec})">
-                  <button class="btn btn-sm btn-select-face" type="button" tabindex="-1">🔢 #${posInSec}</button>
-                  <select class="icon-select-overlay" onchange="reorderPlayerWithinTier('${p.id}', 'queue', parseInt(this.value))">
-                    ${posOptions}
-                  </select>
-                </div>
-                <div class="dropdown-icon-btn" title="Ganti Role (${pTierLabel})">
-                  <button class="btn btn-sm btn-select-face" type="button" tabindex="-1">🏷️ ${pTierLabel}</button>
-                  <select class="icon-select-overlay" onchange="changePlayerTier('${p.id}', 'queue', this.value)">
-                    ${tierOptions}
-                  </select>
-                </div>
                 <button class="btn btn-sm btn-blue" onclick="promptEditChar(state.queue[${originalIdx}])" title="Ubah Karakter">🥋 CHAR</button>
-                <button class="btn btn-sm btn-primary" onclick="moveQueueToSave('${p.id}')" title="Simpan ke List Tabungan">💾 TABUNG</button>
-                <button class="btn btn-sm btn-danger" onclick="deletePlayer('queue', '${p.id}')" title="Hapus Pemain">🗑️</button>
+                <details class="item-action-menu">
+                  <summary class="item-action-trigger" title="Aksi lainnya" aria-label="Aksi lainnya">⋮</summary>
+                  <div class="item-action-menu-content">
+                    ${arenaBtn}
+                    <button class="btn btn-sm btn-blue" onclick="promptEditPlayerName('${p.id}', 'queue')" title="Ganti nama pemain">✏️ GANTI NAMA</button>
+                    <div class="dropdown-icon-btn" title="Ubah Posisi Urutan (#${posInSec})">
+                      <button class="btn btn-sm btn-select-face" type="button" tabindex="-1">🔢 #${posInSec}</button>
+                      <select class="icon-select-overlay" onchange="reorderPlayerWithinTier('${p.id}', 'queue', parseInt(this.value))">
+                        ${posOptions}
+                      </select>
+                    </div>
+                    <div class="dropdown-icon-btn" title="Ganti Role (${pTierLabel})">
+                      <button class="btn btn-sm btn-select-face" type="button" tabindex="-1">🏷️ ${pTierLabel}</button>
+                      <select class="icon-select-overlay" onchange="changePlayerTier('${p.id}', 'queue', this.value)">
+                        ${tierOptions}
+                      </select>
+                    </div>
+                    <button class="btn btn-sm btn-primary" onclick="moveQueueToSave('${p.id}')" title="Simpan ke List Tabungan">💾 TABUNG</button>
+                    <button class="btn btn-sm btn-danger" onclick="deletePlayer('queue', '${p.id}')" title="Hapus Pemain">🗑️ HAPUS</button>
+                  </div>
+                </details>
               </div>
             `;
             tierSec.appendChild(item);
@@ -3867,20 +4502,22 @@
     function renderSaved() {
       const container = document.getElementById('saved-list-container');
       const sCountEl = document.getElementById('save-count');
-      if (sCountEl) sCountEl.innerText = `${state.saved.length}`;
+      const listMode = savedListMode;
+      const modeData = appData[listMode];
+      if (sCountEl) sCountEl.innerText = `${modeData.saved.length}`;
       container.innerHTML = '';
 
-      if (state.saved.length === 0) {
+      if (modeData.saved.length === 0) {
         container.innerHTML = '<div style="color:var(--text-muted); font-size:0.85rem; padding: 12px 0;">Tidak ada pemain di List Tabungan.</div>';
         return;
       }
 
-      sortSaved();
+      sortSaved(modeData);
 
       const fastSaved = [];
       const vipFreeSaved = [];
 
-      state.saved.forEach((p, idx) => {
+      modeData.saved.forEach((p, idx) => {
         const pTier = getTierLabel(p.type);
         if (pTier === 'SB') {
           fastSaved.push({ player: p, originalIdx: idx });
@@ -3915,14 +4552,14 @@
 
         let headerControls = '';
         if (sec.isFast) {
-          const rawStatusFast = (state.tierStatus && (state.tierStatus['SROBOT'] || state.tierStatus['SROBOT++'] || state.tierStatus['FAST'] || state.tierStatus['VVIP'])) || 'AKTIF';
+          const rawStatusFast = (modeData.tierStatus && (modeData.tierStatus['SROBOT'] || modeData.tierStatus['SROBOT++'] || modeData.tierStatus['FAST'] || modeData.tierStatus['VVIP'])) || 'AKTIF';
           const statusFastLabel = getStatusLabel(rawStatusFast);
           const statusClass = getStatusCls(rawStatusFast);
           const statusText = statusFastLabel === 'AKTIF' ? '🟢 AKTIF' : '🔴 PENUH';
           headerControls = `
             <div style="display:flex; align-items:center; gap:8px;">
               <span>${sec.label}</span>
-              <button class="tier-status-btn ${statusClass}" onclick="toggleTierStatus('SROBOT')" title="Klik untuk ubah status SROBOT">${statusText}</button>
+              <button class="tier-status-btn ${statusClass}" onclick="toggleTierStatus('SROBOT', '${listMode}')" title="Klik untuk ubah status SROBOT">${statusText}</button>
             </div>
             <span>${sec.players.length}</span>
           `;
@@ -3951,6 +4588,21 @@
             const posInSec = rankInSec + 1;
             const pTierLabel = getTierLabel(p.type);
             const itemCls = getTierCls(p.type);
+            const exchangeTier = pTierLabel === 'SB' ? 'SROBOT' : pTierLabel;
+            const canExchangePlayer = exchangeTier === 'VIP' || exchangeTier === 'SROBOT';
+            const availableMatches = Number(p.matchesLeft);
+            const minimumExchangeAmount = listMode === 'solo' ? 2 : 1;
+            const exchangeDisabled = !canExchangePlayer || !Number.isSafeInteger(availableMatches) || availableMatches < minimumExchangeAmount;
+            const exchangeTitle = canExchangePlayer ? `Tukar pemain ini ke ${listMode === 'solo' ? 'TIM' : 'SOLO'}` : 'Hanya pemain VIP/SROBOT yang dapat ditukar';
+            const canExchangeTier = pTierLabel === 'VIP' || pTierLabel === 'SB';
+            const minimumTierExchangeAmount = pTierLabel === 'VIP' ? 3 : 1;
+            const tierExchangeDisabled = !canExchangeTier || !Number.isSafeInteger(availableMatches) || availableMatches < minimumTierExchangeAmount;
+            const tierExchangeTitle = !canExchangeTier
+              ? 'Hanya pemain VIP/SROBOT yang dapat ditukar'
+              : pTierLabel === 'VIP'
+              ? 'Tukar match VIP ke SROBOT dengan rasio 3:1'
+              : 'Tukar match SROBOT ke VIP dengan rasio 1:3';
+            const tierExchangeButtonText = pTierLabel === 'VIP' ? '3 VIP → 1 SB' : pTierLabel === 'SB' ? '1 SB → 3 VIP' : 'VIP ↔ SB';
 
             let posOptions = '<option value="" disabled selected style="display:none;">Pilih Posisi</option>';
             for (let i = 1; i <= totalInSec; i++) {
@@ -3971,24 +4623,32 @@
             item.innerHTML = `
               <div class="item-info">
                 <div class="item-name">${escapeHtml(p.name)} <span class="badge badge-${itemCls}">${pTierLabel}</span>${wsBadge}</div>
-                <div class="item-char">Char: <b>${escapeHtml(formatChar(p.char))}</b> | Match: <b style="cursor:pointer;" onclick="promptEditPlayerTickets('${p.id}')" title="Klik untuk edit match">${p.matchesLeft}</b></div>
+                <div class="item-char">Char: <b>${escapeHtml(formatChar(p.char))}</b> | Match: <b style="cursor:pointer;" onclick="promptEditPlayerTickets('${p.id}', '${listMode}')" title="Klik untuk edit match">${p.matchesLeft}</b></div>
               </div>
               <div class="item-meta">
-                <button class="btn btn-sm btn-success" onclick="moveSavedToQueue('${p.id}')" title="Naikkan ke Match Queue">📋 QUEUE</button>
-                <div class="dropdown-icon-btn" title="Ubah Posisi Urutan (#${posInSec})">
-                  <button class="btn btn-sm btn-select-face" type="button" tabindex="-1">🔢 #${posInSec}</button>
-                  <select class="icon-select-overlay" onchange="reorderPlayerWithinTier('${p.id}', 'saved', parseInt(this.value))">
-                    ${posOptions}
-                  </select>
-                </div>
-                <div class="dropdown-icon-btn" title="Ganti Role (${pTierLabel})">
-                  <button class="btn btn-sm btn-select-face" type="button" tabindex="-1">🏷️ ${pTierLabel}</button>
-                  <select class="icon-select-overlay" onchange="changePlayerTier('${p.id}', 'saved', this.value)">
-                    ${tierOptions}
-                  </select>
-                </div>
-                <button class="btn btn-sm btn-blue" onclick="promptEditChar(state.saved[${originalIdx}])" title="Ubah Karakter">🥋 CHAR</button>
-                <button class="btn btn-sm btn-danger" onclick="deletePlayer('saved', '${p.id}')" title="Hapus Pemain">🗑️</button>
+                <button class="btn btn-sm btn-success" onclick="moveSavedToQueue('${p.id}', null, '${listMode}')" title="Naikkan ke Match Queue">📋 QUEUE</button>
+                <details class="item-action-menu">
+                  <summary class="item-action-trigger" title="Aksi lainnya" aria-label="Aksi lainnya">⋮</summary>
+                  <div class="item-action-menu-content">
+                    <button class="btn btn-sm btn-primary" onclick="exchangeTickets('${listMode}', '${listMode === 'solo' ? 'tim' : 'solo'}', '${exchangeTier}', '${p.id}')" title="${exchangeTitle}" ${exchangeDisabled ? 'disabled' : ''}>🔁 TUKAR ${listMode === 'solo' ? 'TIM' : 'SOLO'}</button>
+                    <button class="btn btn-sm btn-blue" onclick="exchangeSavedTierMatches('${listMode}', '${p.id}')" title="${tierExchangeTitle}" ${tierExchangeDisabled ? 'disabled' : ''}>${tierExchangeButtonText}</button>
+                    <button class="btn btn-sm btn-blue" onclick="promptEditPlayerName('${p.id}', 'saved', '${listMode}')" title="Ganti nama pemain">✏️ GANTI NAMA</button>
+                    <div class="dropdown-icon-btn" title="Ubah Posisi Urutan (#${posInSec})">
+                      <button class="btn btn-sm btn-select-face" type="button" tabindex="-1">🔢 #${posInSec}</button>
+                      <select class="icon-select-overlay" onchange="reorderPlayerWithinTier('${p.id}', 'saved', parseInt(this.value), '${listMode}')">
+                        ${posOptions}
+                      </select>
+                    </div>
+                    <div class="dropdown-icon-btn" title="Ganti Role (${pTierLabel})">
+                      <button class="btn btn-sm btn-select-face" type="button" tabindex="-1">🏷️ ${pTierLabel}</button>
+                      <select class="icon-select-overlay" onchange="changePlayerTier('${p.id}', 'saved', this.value, '${listMode}')">
+                        ${tierOptions}
+                      </select>
+                    </div>
+                    <button class="btn btn-sm btn-blue" onclick="promptEditChar(appData['${listMode}'].saved[${originalIdx}])" title="Ubah Karakter">🥋 CHAR</button>
+                    <button class="btn btn-sm btn-danger" onclick="deletePlayer('saved', '${p.id}', '${listMode}')" title="Hapus Pemain">🗑️ HAPUS</button>
+                  </div>
+                </details>
               </div>
             `;
             tierSec.appendChild(item);
@@ -4067,7 +4727,7 @@
       // List Overlay (Queue vs Saved)
       const qContainer = document.getElementById('ov-queue-list');
       qContainer.innerHTML = '';
-      const isSaved = state.overlayListMode === 'saved';
+      const isSaved = appData.overlayListMode === 'saved';
 
       if (isSaved) {
         const sList = (state.saved || []).slice();
@@ -4123,6 +4783,7 @@
           });
         }
       } else {
+        sortQueue();
         const fastPlayers = [];
         const vipPlayers = [];
         const freePlayers = [];
@@ -4136,12 +4797,11 @@
 
         const interleavedVipFree = interleaveVipFree(vipPlayers, freePlayers, state.vipConsecutiveCount || 0);
         const qList = [...fastPlayers, ...interleavedVipFree];
+        const queuePositions = new Map(qList.map((player, index) => [String(player.id), index + 1]));
 
         if (qList.length === 0) {
           qContainer.innerHTML = '<div style="font-size:0.8rem; color:#aaa; padding:10px 0;">(Match Queue Kosong)</div>';
         } else {
-          let globalIdx = 0;
-
           // 1. SROBOT Section
           if (fastPlayers.length > 0 || state.queue.length > 0) {
             const tierSection = document.createElement('div');
@@ -4165,7 +4825,7 @@
             tierSection.appendChild(tierHeader);
 
             fastPlayers.slice(0, 4).forEach(p => {
-              globalIdx++;
+              const globalIdx = queuePositions.get(String(p.id));
               const qEl = document.createElement('div');
               qEl.className = 'overlay-qitem';
               qEl.innerHTML = `
@@ -4180,25 +4840,31 @@
             qContainer.appendChild(tierSection);
           }
 
-          // 2. VIP & FREE Section
-          if (interleavedVipFree.length > 0) {
+          const appendTierSection = (players, label, cls) => {
             const tierSection = document.createElement('div');
-            tierSection.className = 'tier-section vipfree';
+            tierSection.className = `tier-section ${cls}`;
 
             const tierHeader = document.createElement('div');
-            tierHeader.className = 'tier-header vipfree';
+            tierHeader.className = `tier-header ${cls}`;
             tierHeader.style.cssText = 'margin-top:6px; margin-bottom:3px; padding:3px 8px; font-size:0.78rem; font-weight:900;';
             tierHeader.innerHTML = `
               <div style="display:flex; align-items:center; gap:6px;">
-                <span>VIP & FREE</span>
-                <span>(${interleavedVipFree.length})</span>
+                <span>${label}</span>
+                <span>(${players.length})</span>
               </div>
               <span style="letter-spacing:0.8px;">MATCH</span>
             `;
             tierSection.appendChild(tierHeader);
 
-            interleavedVipFree.slice(0, 4).forEach(p => {
-              globalIdx++;
+            if (players.length === 0) {
+              const emptyDiv = document.createElement('div');
+              emptyDiv.className = 'tier-empty';
+              emptyDiv.innerText = '(Kosong)';
+              tierSection.appendChild(emptyDiv);
+            }
+
+            players.slice(0, 4).forEach(p => {
+              const globalIdx = queuePositions.get(String(p.id));
               const pTierLabel = getTierLabel(p.type);
               const itemCls = getTierCls(p.type);
               const qEl = document.createElement('div');
@@ -4213,16 +4879,20 @@
               tierSection.appendChild(qEl);
             });
             qContainer.appendChild(tierSection);
-          }
+          };
+
+          appendTierSection(vipPlayers, 'VIP', 'vip');
+          appendTierSection(freePlayers, 'FREE', 'free');
         }
       }
 
       // Tampilkan banner FREE TUTUP jika status tier FREE tutup/penuh
       const rawStatusFree = (state.tierStatus && state.tierStatus['FREE']) || 'AKTIF';
-      const isFreeClosed = (rawStatusFree === 'CLOSED' || rawStatusFree === 'PENUH' || rawStatusFree === 'TUTUP');
+      const isFreeClosed = isTierStatusClosed(rawStatusFree);
       const ovFreeBanner = document.getElementById('ov-free-closed-banner');
       if (ovFreeBanner) {
         ovFreeBanner.style.display = isFreeClosed ? 'block' : 'none';
+        ovFreeBanner.innerText = rawStatusFree === 'TUTUP_SEMENTARA' ? 'FREE TUTUP SEMENTARA' : 'FREE TUTUP';
       }
     }
 
