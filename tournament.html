@@ -70,6 +70,7 @@
     .muted { color: var(--muted); font-size: .88rem; }
     .status-line { margin-top: 6px; color: var(--muted); font-size: .82rem; }
     .field { display: grid; gap: 5px; margin: 12px 0; }
+    #participant-char-warning { color: #ff8585; font-size: .8rem; }
     input, select {
       width: 100%;
       min-width: 0;
@@ -227,6 +228,7 @@
             Karakter / komposisi tim
             <input id="participant-char" type="text" maxlength="100" list="tournament-characters" autocomplete="off" placeholder="Pilih atau ketik karakter">
             <datalist id="tournament-characters"></datalist>
+            <span id="participant-char-warning" role="status" hidden></span>
           </label>
           <div class="actions">
             <button id="add-participant-button" class="primary" type="submit">+ Tambah Peserta</button>

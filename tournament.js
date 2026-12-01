@@ -320,6 +320,7 @@
       });
       tierInput.disabled = tournament.status !== 'setup' || tournament.participants.length >= MAX_PARTICIPANTS;
     }
+    updateTournamentCharacterOptions();
     const drawButton = document.getElementById('draw-button');
     if (drawButton) {
       drawButton.disabled = tournament.status !== 'setup' || tournament.participants.length !== MAX_PARTICIPANTS;
@@ -574,6 +575,7 @@
   function selectTournamentCharacter(value) {
     const characterInput = document.getElementById('participant-char');
     if (characterInput) characterInput.value = value;
+    updateTournamentCharacterAvailability();
   }
 
   function selectTournamentSavedPlayer(id) {
@@ -624,6 +626,15 @@
       showToast('Nama pemain/tim wajib diisi.');
       nameInput.focus();
       return;
+    }
+    if (tournament.mode === 'solo' && character) {
+      const availability = window.NARUTO_CHARACTER_RULES.getAvailability(character, tier);
+      if (!availability.allowed) {
+        showToast(availability.message);
+        updateTournamentCharacterAvailability();
+        charInput.focus();
+        return;
+      }
     }
     const savedPlayer = savedPlayerSelect.value
       ? getSavedPlayer(tournament.mode, savedPlayerSelect.value)
@@ -850,13 +861,68 @@
   }
 
   function populateCharacterInputs() {
-    const chars = Array.isArray(window.NARUTO_CHARACTERS) ? window.NARUTO_CHARACTERS : [];
+    updateTournamentCharacterOptions();
+  }
+
+  function updateTournamentCharacterOptions() {
     const select = document.getElementById('participant-char-select');
     const datalist = document.getElementById('tournament-characters');
     if (!select || !datalist) return;
-    const options = chars.map(character => `<option value="${escapeHtml(character)}">${escapeHtml(character)}</option>`).join('');
-    select.innerHTML = '<option value="">Pilih dari daftar karakter...</option>' + options;
+
+    const chars = window.NARUTO_CHARACTER_RULES.getOptions();
+    const tierInput = document.getElementById('participant-tier');
+    const tier = tierInput && tierInput.value === 'FREE' ? 'FREE' : 'VIP';
+    const characterInput = document.getElementById('participant-char');
+    const currentValue = characterInput ? characterInput.value.trim() : select.value;
+    select.innerHTML = '<option value="">Pilih dari daftar karakter...</option>';
+    chars.forEach(character => {
+      const availability = window.NARUTO_CHARACTER_RULES.getAvailability(character, tier);
+      const option = document.createElement('option');
+      option.value = character;
+      option.textContent = availability.allowed ? character : `${character} [${availability.reason}]`;
+      option.disabled = !availability.allowed;
+      select.appendChild(option);
+    });
+    select.value = chars.find(character =>
+      window.NARUTO_CHARACTER_RULES.normalizeName(character) ===
+      window.NARUTO_CHARACTER_RULES.normalizeName(currentValue)
+    ) || '';
     datalist.innerHTML = chars.map(character => `<option value="${escapeHtml(character)}">`).join('');
+    updateTournamentCharacterAvailability();
+  }
+
+  function updateTournamentCharacterAvailability() {
+    const warning = document.getElementById('participant-char-warning');
+    const characterInput = document.getElementById('participant-char');
+    if (!warning || !characterInput) return true;
+
+    const character = characterInput.value.trim();
+    if (getTournament().mode !== 'solo') {
+      warning.hidden = true;
+      warning.textContent = '';
+      return true;
+    }
+
+    const select = document.getElementById('participant-char-select');
+    if (select) {
+      const normalized = window.NARUTO_CHARACTER_RULES.normalizeName(character);
+      const matchingOption = Array.from(select.options).find(option =>
+        option.value && window.NARUTO_CHARACTER_RULES.normalizeName(option.value) === normalized
+      );
+      select.value = matchingOption ? matchingOption.value : '';
+    }
+    if (!character) {
+      warning.hidden = true;
+      warning.textContent = '';
+      return true;
+    }
+
+    const tierInput = document.getElementById('participant-tier');
+    const tier = tierInput && tierInput.value === 'FREE' ? 'FREE' : 'VIP';
+    const availability = window.NARUTO_CHARACTER_RULES.getAvailability(character, tier);
+    warning.textContent = availability.allowed ? '' : availability.message;
+    warning.hidden = availability.allowed;
+    return availability.allowed;
   }
 
   function preserveRoomLinks() {
@@ -941,6 +1007,10 @@
     if (isAdminPage) {
       const nameInput = document.getElementById('tournament-name');
       nameInput.addEventListener('change', () => updateTournamentName(nameInput.value));
+      const tierInput = document.getElementById('participant-tier');
+      if (tierInput) tierInput.addEventListener('change', updateTournamentCharacterOptions);
+      const characterInput = document.getElementById('participant-char');
+      if (characterInput) characterInput.addEventListener('input', updateTournamentCharacterAvailability);
     }
     render();
     window.setInterval(() => {

@@ -183,3 +183,77 @@ window.NARUTO_VIP_SROBOT_CHARACTERS = [
 
 window.NARUTO_VIP_SROBOT_FREE_LOCKED_CHARACTERS = ["Sarada"];
 window.NARUTO_BANNED_CHARACTERS = ["Konohamaru"];
+
+window.NARUTO_CHARACTER_RULES = (() => {
+  const normalizeName = character => String(character || '').trim().toLocaleLowerCase().replace(/\s+/g, ' ');
+  const getStandardCharacters = provided => Array.isArray(provided)
+    ? provided
+    : Array.isArray(window.NARUTO_CHARACTERS) ? window.NARUTO_CHARACTERS : [];
+  const getVipSrobotCharacters = () => window.NARUTO_VIP_SROBOT_CHARACTERS || [];
+  const getOptions = standardCharacters => [...new Set([
+    ...getStandardCharacters(standardCharacters),
+    ...getVipSrobotCharacters()
+  ])].sort((a, b) => a.localeCompare(b, 'id', { sensitivity: 'base' }));
+  const isBanned = character => {
+    const normalized = normalizeName(character);
+    const baseName = normalized.split(' (')[0];
+    return (window.NARUTO_BANNED_CHARACTERS || []).some(banned => {
+      const bannedName = normalizeName(banned);
+      return normalized === bannedName || baseName === bannedName;
+    });
+  };
+  const isVipSrobotFamilyCharacter = character => {
+    const normalized = normalizeName(character);
+    const familySuffix = ' (semua)';
+    return getVipSrobotCharacters().some(option => {
+      const specialCharacter = normalizeName(option);
+      if (!specialCharacter.endsWith(familySuffix)) return false;
+      const familyName = specialCharacter.slice(0, -familySuffix.length);
+      return normalized === familyName || normalized.startsWith(`${familyName} (`);
+    });
+  };
+  const getAvailability = (character, type, standardCharacters) => {
+    if (isBanned(character)) {
+      return { allowed: false, reason: 'DILARANG', message: `Karakter ${character} dilarang dipilih.` };
+    }
+
+    const selectedType = type || 'FREE';
+    const normalized = normalizeName(character);
+    const vipCharacters = getVipSrobotCharacters();
+    const isExactVipSrobotCharacter = vipCharacters.some(
+      option => normalizeName(option) === normalized
+    );
+    const standards = getStandardCharacters(standardCharacters);
+    const isKnownCharacter = getOptions(standards).some(
+      option => normalizeName(option) === normalized
+    );
+    const isStandardCharacter = standards.some(
+      option => normalizeName(option) === normalized
+    );
+    const isFreeRestrictedCharacter = (window.NARUTO_VIP_SROBOT_FREE_LOCKED_CHARACTERS || [])
+      .some(option => normalizeName(option) === normalized);
+
+    if ((selectedType === 'VIP' || selectedType === 'SROBOT') && !isKnownCharacter) {
+      return {
+        allowed: false,
+        reason: 'TIDAK TERDAFTAR',
+        message: 'Karakter tidak ada di daftar karakter.'
+      };
+    }
+    if (selectedType === 'FREE' && (
+      isVipSrobotFamilyCharacter(character) ||
+      isFreeRestrictedCharacter ||
+      (isExactVipSrobotCharacter && !isStandardCharacter)
+    )) {
+      return {
+        allowed: false,
+        reason: 'KHUSUS VIP/SROBOT',
+        message: 'Karakter ini hanya tersedia untuk tier VIP/SROBOT.'
+      };
+    }
+
+    return { allowed: true, reason: '', message: '' };
+  };
+
+  return { getOptions, getAvailability, normalizeName };
+})();
