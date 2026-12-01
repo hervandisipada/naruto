@@ -5,6 +5,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>KotH Live Overlay</title>
+  <script>
+    if (new URLSearchParams(window.location.search).get('layout') === 'landscape') {
+      document.documentElement.classList.add('landscape');
+    }
+  </script>
   <!-- MQTT.js for Realtime Cloud Sync on GitHub Pages -->
   <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
   <style>
@@ -892,6 +897,131 @@
         box-shadow: 0 6px 24px rgba(239, 68, 68, 0.9);
       }
     }
+
+    html.landscape {
+      padding: 0;
+      font-size: clamp(20.8px, 2.2vw, 36.8px);
+    }
+    html.landscape body { padding: 0; }
+    html.landscape .mobile-frame {
+      width: min(100vw, calc(100vh * 16 / 9));
+      height: auto;
+      max-width: 1920px;
+      max-height: 1080px;
+      aspect-ratio: 16 / 9;
+      display: grid;
+      grid-template-rows: auto minmax(160px, .4fr) minmax(0, 1.6fr);
+      gap: clamp(6px, .8vw, 14px);
+      padding: clamp(8px, 1vw, 18px);
+    }
+    html.landscape .overlay-header-stack {
+      display: grid;
+      grid-template-columns: minmax(0, .65fr) minmax(0, 1.35fr);
+      gap: clamp(6px, .8vw, 14px);
+      margin: 0;
+    }
+    html.landscape .overlay-active-mode { grid-column: 1; grid-row: 1; }
+    html.landscape #overlay-top-record { grid-column: 2; grid-row: 1; }
+    html.landscape #overlay-ticker { grid-column: 1 / -1; grid-row: 2; }
+    html.landscape .match-box {
+      min-width: 0;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      grid-template-rows: minmax(0, 1fr);
+      align-items: stretch;
+      gap: clamp(4px, .5vw, 9px);
+      padding: clamp(4px, .5vw, 9px);
+      margin: 0;
+    }
+    html.landscape .player-slot {
+      min-width: 0;
+      min-height: 0;
+      padding: clamp(3px, .3vw, 6px);
+    }
+    html.landscape #slot-p1,
+    html.landscape #slot-p2 {
+      flex-direction: row-reverse;
+    }
+    html.landscape #slot-p1 .p-info-p1 {
+      text-align: right;
+    }
+    html.landscape #slot-p1 .p-header-line {
+      flex-direction: column;
+      align-items: flex-end;
+      justify-content: flex-end;
+    }
+    html.landscape #slot-p1 .p-name {
+      width: 100%;
+      text-align: right;
+    }
+    html.landscape #slot-p1 .p-right {
+      align-items: flex-start;
+      margin-right: 8px;
+      margin-left: 0;
+      text-align: left;
+    }
+    html.landscape #slot-p2 .p-info-p2 {
+      align-items: stretch;
+      text-align: left;
+    }
+    html.landscape #slot-p2 .p-header-line-p2 {
+      flex-direction: column-reverse;
+      align-items: flex-start;
+      justify-content: flex-start;
+    }
+    html.landscape #slot-p2 .p-name {
+      width: 100%;
+      text-align: left;
+    }
+    html.landscape #slot-p2 .p-left-p2 {
+      align-items: flex-end;
+      margin-right: 0;
+      margin-left: 8px;
+      text-align: right;
+    }
+    html.landscape .vs-tag {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      align-self: start;
+      margin-top: clamp(61px, 3.2vw, 62px);
+      padding: clamp(4px, .5vw, 9px) clamp(6px, .8vw, 14px);
+      border: 1px solid rgba(255, 255, 255, .3);
+      border-radius: 6px;
+      background: rgba(0, 0, 0, .45);
+    }
+    html.landscape .queue-section { min-height: 0; }
+    html.landscape .queue-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: minmax(0, 1fr);
+      align-content: stretch;
+      gap: clamp(6px, .8vw, 14px);
+      overflow: hidden;
+    }
+    html.landscape .queue-scroll-column {
+      min-width: 0;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+    html.landscape .queue-scroll-column > .tier-section { flex: 0 0 auto; }
+    html.landscape .queue-scroll-column::-webkit-scrollbar { width: 4px; }
+    html.landscape .queue-scroll-column::-webkit-scrollbar-track {
+      background: rgba(0, 0, 0, 0.2);
+      border-radius: 2px;
+    }
+    html.landscape .queue-scroll-column::-webkit-scrollbar-thumb {
+      background: var(--c-slate);
+      border-radius: 2px;
+    }
+    html.landscape .queue-list > .queue-scroll-column-left { grid-column: 1; grid-row: 1; }
+    html.landscape .queue-list > .queue-scroll-column-right { grid-column: 2; grid-row: 1; }
+    html.landscape .queue-list > .empty-queue { grid-column: 1 / -1; }
   </style>
 </head>
 
@@ -1610,6 +1740,15 @@
       const qSectionTitle = document.getElementById('queue-section-title');
       const qContainer = document.getElementById('queue-list');
       const qTotal = document.getElementById('queue-total-count');
+      const landscapeLayout = document.documentElement.classList.contains('landscape');
+      const createQueueColumns = () => {
+        const left = document.createElement('div');
+        left.className = 'queue-scroll-column queue-scroll-column-left';
+        const right = document.createElement('div');
+        right.className = 'queue-scroll-column queue-scroll-column-right';
+        qContainer.append(left, right);
+        return { left, right };
+      };
 
       if (isSavedMode) {
         if (qSectionTitle) qSectionTitle.innerText = 'LIST TABUNGAN';
@@ -1623,6 +1762,7 @@
           qContainer.innerHTML = '<div class="empty-queue">(Tabungan Kosong)</div>';
         } else {
           qContainer.innerHTML = '';
+          const queueColumns = landscapeLayout ? createQueueColumns() : null;
           let globalSavedIdx = 0;
 
           // SROBOT (SB) tetap dipisahkan section-nya jika ada
@@ -1638,12 +1778,27 @@
               players: fastSaved
             });
           }
-          savedSections.push({
-            key: 'VIPFREE',
-            label: 'VIP & FREE',
-            cls: 'vipfree',
-            players: vipFreeSaved
-          });
+          if (landscapeLayout) {
+            savedSections.push({
+              key: 'VIP',
+              label: 'VIP',
+              cls: 'vip',
+              players: vipFreeSaved.filter(p => getTierLabel(p.type) === 'VIP')
+            });
+            savedSections.push({
+              key: 'FREE',
+              label: 'FREE',
+              cls: 'free',
+              players: vipFreeSaved.filter(p => getTierLabel(p.type) === 'FREE')
+            });
+          } else {
+            savedSections.push({
+              key: 'VIPFREE',
+              label: 'VIP & FREE',
+              cls: 'vipfree',
+              players: vipFreeSaved
+            });
+          }
 
           savedSections.forEach(sec => {
             if (sec.players.length === 0 && sec.key === 'SROBOT') return;
@@ -1690,7 +1845,10 @@
               });
             }
 
-            qContainer.appendChild(tierDiv);
+            const target = queueColumns
+              ? (sec.key === 'FREE' ? queueColumns.right : queueColumns.left)
+              : qContainer;
+            target.appendChild(tierDiv);
           });
         }
       } else {
@@ -1721,6 +1879,7 @@
           qContainer.innerHTML = '<div class="empty-queue">(Match Queue Kosong)</div>';
         } else {
           qContainer.innerHTML = '';
+          const queueColumns = landscapeLayout ? createQueueColumns() : null;
 
           // 1. Section SROBOT (SB)
           const rawStatusFast = (state.tierStatus && (state.tierStatus['SROBOT'] || state.tierStatus['SROBOT++'] || state.tierStatus['FAST'] || state.tierStatus['VVIP'])) || 'AKTIF';
@@ -1767,7 +1926,7 @@
               fastSec.appendChild(row);
             });
           }
-          qContainer.appendChild(fastSec);
+          (queueColumns ? queueColumns.left : qContainer).appendChild(fastSec);
 
           const appendTierSection = (players, label, cls, tier) => {
             const tierSection = document.createElement('div');
@@ -1816,7 +1975,10 @@
               `;
               tierSection.appendChild(row);
             });
-            qContainer.appendChild(tierSection);
+            const target = queueColumns
+              ? (cls === 'free' ? queueColumns.right : queueColumns.left)
+              : qContainer;
+            target.appendChild(tierSection);
           };
 
           appendTierSection(vipPlayers, 'VIP', 'vip', 'VIP');
@@ -1866,65 +2028,69 @@
     }
 
     // Auto-scroll vertikal berulang dengan jeda sebelum kembali ke atas.
-    let autoScrollFrame = null;
-    let isUserInteracting = false;
+    const autoScrollFrames = new Map();
 
     function startSmartAutoScroll() {
-      const container = document.getElementById('queue-list');
-      if (!container) return;
+      const queueList = document.getElementById('queue-list');
+      if (!queueList) return;
 
-      if (autoScrollFrame !== null) {
-        cancelAnimationFrame(autoScrollFrame);
-        autoScrollFrame = null;
-      }
-      container.scrollTop = 0;
-      isUserInteracting = false;
-      let currentScrollY = container.scrollTop || 0;
+      autoScrollFrames.forEach(frame => cancelAnimationFrame(frame));
+      autoScrollFrames.clear();
 
-      container.onmouseenter = () => { isUserInteracting = true; };
-      container.onmouseleave = () => { isUserInteracting = false; currentScrollY = container.scrollTop; };
-      container.ontouchstart = () => { isUserInteracting = true; };
-      container.ontouchend = () => {
-        setTimeout(() => {
-          isUserInteracting = false;
-          currentScrollY = container.scrollTop;
-        }, 2000);
-      };
+      const containers = document.documentElement.classList.contains('landscape')
+        ? Array.from(queueList.children).filter(container => container.classList.contains('queue-scroll-column'))
+        : [queueList];
 
-      const originalHeight = container.scrollHeight;
-      if (originalHeight <= container.clientHeight + 4) return;
+      containers.forEach(container => {
+        container.scrollTop = 0;
+        let isUserInteracting = false;
+        let currentScrollY = container.scrollTop || 0;
 
-      const maxScroll = container.scrollHeight - container.clientHeight;
-      let pauseUntil = performance.now() + 3000;
-      let pauseAtBottom = false;
+        container.onmouseenter = () => { isUserInteracting = true; };
+        container.onmouseleave = () => { isUserInteracting = false; currentScrollY = container.scrollTop; };
+        container.ontouchstart = () => { isUserInteracting = true; };
+        container.ontouchend = () => {
+          setTimeout(() => {
+            isUserInteracting = false;
+            currentScrollY = container.scrollTop;
+          }, 2000);
+        };
 
-      let lastFrameTime = 0;
-      const scrollContinuously = time => {
-        if (lastFrameTime === 0) lastFrameTime = time;
-        const delta = Math.min(time - lastFrameTime, 50);
-        lastFrameTime = time;
+        const originalHeight = container.scrollHeight;
+        if (originalHeight <= container.clientHeight + 4) return;
 
-        if (!isUserInteracting) {
-          if (time >= pauseUntil && pauseAtBottom) {
-            currentScrollY = 0;
-            container.scrollTop = currentScrollY;
-            pauseAtBottom = false;
-            pauseUntil = time + 3000;
-          } else if (time >= pauseUntil) {
-            currentScrollY = Math.min(currentScrollY + delta * 0.02, maxScroll);
-            container.scrollTop = currentScrollY;
-            if (currentScrollY >= maxScroll) {
-              pauseAtBottom = true;
+        const maxScroll = container.scrollHeight - container.clientHeight;
+        let pauseUntil = performance.now() + 3000;
+        let pauseAtBottom = false;
+        let lastFrameTime = 0;
+
+        const scrollContinuously = time => {
+          if (lastFrameTime === 0) lastFrameTime = time;
+          const delta = Math.min(time - lastFrameTime, 50);
+          lastFrameTime = time;
+
+          if (!isUserInteracting) {
+            if (time >= pauseUntil && pauseAtBottom) {
+              currentScrollY = 0;
+              container.scrollTop = currentScrollY;
+              pauseAtBottom = false;
               pauseUntil = time + 3000;
+            } else if (time >= pauseUntil) {
+              currentScrollY = Math.min(currentScrollY + delta * 0.02, maxScroll);
+              container.scrollTop = currentScrollY;
+              if (currentScrollY >= maxScroll) {
+                pauseAtBottom = true;
+                pauseUntil = time + 3000;
+              }
             }
+          } else {
+            currentScrollY = container.scrollTop;
           }
-        } else {
-          currentScrollY = container.scrollTop;
-        }
 
-        autoScrollFrame = requestAnimationFrame(scrollContinuously);
-      };
-      autoScrollFrame = requestAnimationFrame(scrollContinuously);
+          autoScrollFrames.set(container, requestAnimationFrame(scrollContinuously));
+        };
+        autoScrollFrames.set(container, requestAnimationFrame(scrollContinuously));
+      });
     }
 
     // Connect Local SSE

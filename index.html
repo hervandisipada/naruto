@@ -563,6 +563,14 @@
       outline: none;
     }
 
+    .character-suggestion-option:disabled,
+    .character-suggestion-option:disabled:hover {
+      background: transparent;
+      color: var(--text-muted);
+      cursor: not-allowed;
+      opacity: 0.65;
+    }
+
     .form-row {
       display: flex;
       gap: 10px;
@@ -1571,6 +1579,14 @@
         <div class="card-title">Tambah Pemain</div>
         <form id="add-player-form" onsubmit="handleAddPlayer(event)">
           <div class="form-group">
+            <label>Tier *</label>
+            <select id="input-type" class="form-control" required onchange="updateAddPlayerCharacterOptions()">
+              <option value="SROBOT">SROBOT (SB - Prioritas Tertinggi)</option>
+              <option value="VIP">VIP (Prioritas Menengah)</option>
+              <option value="FREE" selected>FREE (Normal)</option>
+            </select>
+          </div>
+          <div class="form-group">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
               <label style="margin: 0;">Username * (Pilih Terdaftar / Ketik Baru)</label>
               <span id="registered-user-count" style="font-size: 0.78rem; color: var(--text-muted); font-weight: 600;"></span>
@@ -1595,29 +1611,20 @@
                 <option value="">▼ PILIH DARI DAFTAR KARAKTER...</option>
               </select>
               <input type="text" id="input-char-1" class="form-control" placeholder="Atau ketik nama karakter di sini..."
-                autocomplete="off" oninput="updateTeamCharValue(); renderCharacterSuggestions('input-char-1', 'char-suggestions-solo', 'input-char')"
+                autocomplete="off" oninput="updateTeamCharValue(); validateAddPlayerCharacter(); renderCharacterSuggestions('input-char-1', 'char-suggestions-solo', 'input-char')"
                 onblur="hideCharacterSuggestions('char-suggestions-solo')" aria-autocomplete="list"
                 aria-controls="char-suggestions-solo" aria-expanded="false">
               <div id="char-suggestions-solo" class="character-suggestions" role="listbox"></div>
             </div>
+            <div id="add-player-char-warning" aria-live="polite" style="display:none; padding: 8px 10px; border-radius: 6px; font-size: 0.82rem; font-weight: 600; background: rgba(239, 68, 68, 0.15); border: 1px solid #ef4444; color: #fca5a5; line-height: 1.4;"></div>
 
             <!-- Hidden input kompatibilitas -->
             <input type="hidden" id="input-char" value="">
             <select id="select-char-picker" style="display: none;"></select>
           </div>
-          <div class="form-row">
-            <div class="form-group" style="flex: 1;">
-              <label>Jumlah Match *</label>
-              <input type="number" id="input-matches" class="form-control" value="1" min="1" required>
-            </div>
-            <div class="form-group" style="flex: 1;">
-              <label>Tier *</label>
-              <select id="input-type" class="form-control">
-                <option value="SROBOT">SROBOT (SB - Prioritas Tertinggi)</option>
-                <option value="VIP">VIP (Prioritas Menengah)</option>
-                <option value="FREE" selected>FREE (Normal)</option>
-              </select>
-            </div>
+          <div class="form-group">
+            <label>Jumlah Match *</label>
+            <input type="number" id="input-matches" class="form-control" value="1" min="1" required>
           </div>
           <div style="display: flex; gap: 8px;">
             <button type="submit" id="btn-add-queue" class="btn btn-primary" style="flex: 1;">+ Match Queue</button>
@@ -1988,6 +1995,7 @@
       "Chouji (Kecil)",
       "Danzo",
       "Darui",
+      "Darui (Boruto)",
       "Deidara",
       "Delta",
       "Gaara",
@@ -2138,6 +2146,115 @@
       return [...(window.NARUTO_CHARACTERS || DEFAULT_CHARACTERS)];
     }
 
+    function normalizeCharacterName(character) {
+      return String(character || '').trim().toLocaleLowerCase().replace(/\s+/g, ' ');
+    }
+
+    function isBannedCharacter(character) {
+      const normalized = normalizeCharacterName(character);
+      const baseName = normalized.split(' (')[0];
+      return window.NARUTO_BANNED_CHARACTERS.some(banned => {
+        const bannedName = normalizeCharacterName(banned);
+        return normalized === bannedName || baseName === bannedName;
+      });
+    }
+
+    function isVipSrobotFamilyCharacter(character) {
+      const normalized = normalizeCharacterName(character);
+      const familySuffix = ' (semua)';
+      return window.NARUTO_VIP_SROBOT_CHARACTERS.some(option => {
+        const specialCharacter = normalizeCharacterName(option);
+        if (!specialCharacter.endsWith(familySuffix)) return false;
+        const familyName = specialCharacter.slice(0, -familySuffix.length);
+        return normalized === familyName || normalized.startsWith(`${familyName} (`);
+      });
+    }
+
+    function getAddPlayerCharacterOptions() {
+      return [...new Set([...getCharacterOptions(), ...window.NARUTO_VIP_SROBOT_CHARACTERS])]
+        .sort((a, b) => a.localeCompare(b, 'id', { sensitivity: 'base' }));
+    }
+
+    function getCharacterAvailability(character, type) {
+      if (isBannedCharacter(character)) {
+        return { allowed: false, reason: 'DILARANG', message: `Karakter ${character} dilarang dipilih.` };
+      }
+
+      const selectedType = type || document.getElementById('input-type').value || 'FREE';
+      const normalized = normalizeCharacterName(character);
+      const isExactVipSrobotCharacter = window.NARUTO_VIP_SROBOT_CHARACTERS.some(
+        option => normalizeCharacterName(option) === normalized
+      );
+      const isKnownCharacter = getAddPlayerCharacterOptions().some(
+        option => normalizeCharacterName(option) === normalized
+      );
+      const isStandardCharacter = getCharacterOptions().some(
+        option => normalizeCharacterName(option) === normalized
+      );
+      const isFreeRestrictedCharacter = (window.NARUTO_VIP_SROBOT_FREE_LOCKED_CHARACTERS || [])
+        .some(option => normalizeCharacterName(option) === normalized);
+      if ((selectedType === 'VIP' || selectedType === 'SROBOT') && !isKnownCharacter) {
+        return {
+          allowed: false,
+          reason: 'TIDAK TERDAFTAR',
+          message: 'Karakter tidak ada di daftar karakter.'
+        };
+      }
+      if (selectedType === 'FREE' && (
+        isVipSrobotFamilyCharacter(character) ||
+        isFreeRestrictedCharacter ||
+        (isExactVipSrobotCharacter && !isStandardCharacter)
+      )) {
+        return {
+          allowed: false,
+          reason: 'KHUSUS VIP/SROBOT',
+          message: 'Karakter ini hanya tersedia untuk tier VIP/SROBOT.'
+        };
+      }
+
+      return { allowed: true, reason: '', message: '' };
+    }
+
+    function validateAddPlayerCharacter() {
+      const input = document.getElementById('input-char-1');
+      const typeSelect = document.getElementById('input-type');
+      const warning = document.getElementById('add-player-char-warning');
+      if (!input || !typeSelect || !warning) return true;
+
+      const character = input.value.trim();
+      const type = typeSelect.value;
+      const availability = character
+        ? getCharacterAvailability(character, type)
+        : { allowed: true, message: '' };
+
+      warning.textContent = availability.message;
+      warning.style.display = availability.message ? 'block' : 'none';
+      return availability.allowed;
+    }
+
+    function updateAddPlayerCharacterOptions() {
+      const select = document.getElementById('select-char-1');
+      const input = document.getElementById('input-char-1');
+      const type = document.getElementById('input-type').value;
+      if (!select) return;
+
+      const options = getAddPlayerCharacterOptions();
+      const currentValue = input && input.value.trim() ? input.value.trim() : select.value;
+      const tierName = type === 'VIP' || type === 'SROBOT' ? 'VIP/SROBOT' : 'FREE';
+      select.innerHTML = `<option value="">▼ PILIH KARAKTER ${tierName} (${options.length})...</option>`;
+      options.forEach(character => {
+        const availability = getCharacterAvailability(character, type);
+        const option = document.createElement('option');
+        option.value = character;
+        option.textContent = availability.allowed ? character : `${character} [${availability.reason}]`;
+        option.disabled = !availability.allowed;
+        select.appendChild(option);
+      });
+      const matchingOption = options.find(option => normalizeCharacterName(option) === normalizeCharacterName(currentValue));
+      select.value = matchingOption || '';
+      validateAddPlayerCharacter();
+    }
+
     function renderCharacterDatalist() {
       const all = getCharacterOptions();
       const datalist = document.getElementById('storm-characters');
@@ -2164,8 +2281,10 @@
       if (!input || !list) return;
 
       const query = input.value.trim().toLocaleLowerCase();
+      const isAddPlayerCharacter = inputId === 'input-char-1';
+      const characterOptions = isAddPlayerCharacter ? getAddPlayerCharacterOptions() : getCharacterOptions();
       const suggestions = appData.mode === 'solo' && query
-        ? getCharacterOptions().filter(character => character.toLocaleLowerCase().includes(query)).slice(0, 20)
+        ? characterOptions.filter(character => character.toLocaleLowerCase().includes(query)).slice(0, 20)
         : [];
       list.innerHTML = '';
       if (suggestions.length === 0) {
@@ -2179,14 +2298,22 @@
         option.type = 'button';
         option.className = 'character-suggestion-option';
         option.setAttribute('role', 'option');
-        option.textContent = character;
+        const availability = isAddPlayerCharacter
+          ? getCharacterAvailability(character, document.getElementById('input-type').value)
+          : { allowed: true, reason: '' };
+        option.textContent = availability.allowed ? character : `${character} [${availability.reason}]`;
+        option.disabled = !availability.allowed;
+        option.setAttribute('aria-disabled', String(!availability.allowed));
         option.addEventListener('mousedown', event => event.preventDefault());
-        option.addEventListener('click', () => {
-          input.value = character;
-          const hiddenInput = document.getElementById(hiddenInputId);
-          if (hiddenInput) hiddenInput.value = character;
-          hideCharacterSuggestions(listId);
-        });
+        if (availability.allowed) {
+          option.addEventListener('click', () => {
+            input.value = character;
+            const hiddenInput = document.getElementById(hiddenInputId);
+            if (hiddenInput) hiddenInput.value = character;
+            if (isAddPlayerCharacter) validateAddPlayerCharacter();
+            hideCharacterSuggestions(listId);
+          });
+        }
         list.appendChild(option);
       });
 
@@ -2217,6 +2344,7 @@
       if (inp) {
         inp.value = val;
         updateTeamCharValue();
+        if (slot === 1) validateAddPlayerCharacter();
       }
     }
 
@@ -3104,6 +3232,11 @@
       const matchesLeft = parseInt(document.getElementById('input-matches').value) || 1;
       let type = document.getElementById('input-type').value || 'FREE';
       if (type === 'SAVE') type = 'FREE';
+
+      if (!validateAddPlayerCharacter()) {
+        alert('Pilih karakter yang sesuai dengan tier dan pastikan karakter tersebut tidak dilarang.');
+        return;
+      }
 
       if (!name) {
         alert("Masukkan username pemain!");
@@ -4074,6 +4207,7 @@
       updateModeButtons();
       updateMasterModeUI();
       renderCharacterDatalist();
+      updateAddPlayerCharacterOptions();
       renderRegisteredUsersDropdown();
       renderTopRecordAdmin();
       renderSavedModeTabs();

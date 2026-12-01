@@ -12,6 +12,7 @@ window.NARUTO_CHARACTERS = [
   "Chouji (Kecil)",
   "Danzo",
   "Darui",
+  "Darui (Boruto)",
   "Deidara",
   "Delta",
   "Gaara",
@@ -157,3 +158,28 @@ window.NARUTO_CHARACTERS = [
   "Yugito",
   "Zabuza"
 ];
+
+window.NARUTO_VIP_SROBOT_CHARACTERS = [
+  "Darui (Semua)",
+  "Gaara (Boruto)",
+  "Guy Perang PDS",
+  "Hanzou",
+  "Hashirama (Edo Tensei)",
+  "Ino (Kecil)",
+  "Kabuto Enam Jalan",
+  "Kakashi DMS",
+  "Kiba (Semua)",
+  "Lee (Semua)",
+  "Minato (Edo Tensei)",
+  "Mitsuki",
+  "Raikage Ketiga",
+  "Rasa",
+  "Sai (Semua)",
+  "Sarada (Kanan)",
+  "Sasuke Kirin",
+  "Sasuke Mangekyo Sharingan",
+  "Shisui"
+];
+
+window.NARUTO_VIP_SROBOT_FREE_LOCKED_CHARACTERS = ["Sarada"];
+window.NARUTO_BANNED_CHARACTERS = ["Konohamaru"];

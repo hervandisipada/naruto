@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Info Pendaftaran — Landscape</title>
+  <style>
+    :root {
+      --panel: rgba(31, 36, 44, .96);
+      --panel-light: rgba(48, 55, 66, .96);
+      --border: #858f9e;
+      --text: #f7f7f7;
+      --muted: #c4cbd4;
+      --accent: #f2c94c;
+      --green: #86efac;
+      --blue: #7dd3fc;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background: transparent;
+      color: var(--text);
+      font-family: Consolas, "Courier New", monospace;
+    }
+    body { display: grid; place-items: center; }
+    .frame {
+      width: min(100vw, calc(100vh * 16 / 9));
+      max-width: 1920px;
+      max-height: 1080px;
+      aspect-ratio: 16 / 9;
+      font-size: clamp(1.3rem, 2.2vw, 2.3rem);
+      padding: clamp(6px, .7vw, 14px);
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      gap: clamp(4px, .5vw, 10px);
+      overflow: hidden;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      background: var(--panel);
+      box-shadow: 0 8px 30px #0008;
+    }
+    .ws-banner {
+      padding: clamp(4px, .5vw, 10px);
+      border: 1px solid #e8c65c;
+      border-radius: 8px;
+      background: #463b1c;
+      color: #ffe58a;
+      text-align: center;
+      font-weight: 900;
+    }
+    .content {
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: clamp(8px, 1vw, 18px);
+    }
+    .registration, .roster-panel {
+      min-width: 0;
+      min-height: 0;
+      padding: clamp(6px, .65vw, 12px);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: rgba(22, 26, 32, .9);
+    }
+    .registration {
+      display: flex;
+      flex-direction: column;
+      gap: clamp(4px, .5vw, 10px);
+    }
+    .section-label, .roster-heading {
+      flex: 0 0 auto;
+      color: var(--accent);
+      font-weight: 900;
+      letter-spacing: .06em;
+    }
+    .free-card, .paid-cards {
+      flex: 1 1 0;
+      min-height: 0;
+    }
+    .card {
+      min-width: 0;
+      padding: clamp(4px, .5vw, 8px);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--panel-light);
+      line-height: 1.05;
+    }
+    .free-card { flex: .85 1 0; border-left: 4px solid rgba(146, 154, 171, .6); }
+    .paid-cards {
+      flex: 1.15 1 0;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: repeat(2, minmax(0, 1fr));
+      gap: clamp(4px, .5vw, 10px);
+    }
+    .vip-card { border-left: 4px solid #FFD700; }
+    .srobot-card { border-left: 4px solid #a855f7; }
+    .tier {
+      display: block;
+      width: fit-content;
+      margin-bottom: 3px;
+      padding: 1px 8px;
+      border-radius: 4px;
+      font-weight: 900;
+    }
+    .free-card .tier {
+      border: 1px solid rgba(255, 255, 255, .35);
+      background: rgba(255, 255, 255, .15);
+      color: #fff;
+    }
+    .vip-card .tier {
+      border: 1px solid #FFD700;
+      background: rgba(255, 215, 0, .16);
+      color: #FFD700;
+    }
+    .srobot-card .tier {
+      border: 1px solid #d8b4fe;
+      background: linear-gradient(135deg, #581c87 0%, #7e22ce 60%, #9333ea 100%);
+      color: #fff;
+      text-shadow: 0 0 8px rgba(216, 180, 254, .7);
+    }
+    .gift { color: var(--muted); }
+    .example { display: block; margin-top: 2px; color: var(--text); font-weight: 800; }
+    .free-note { font-weight: 400; }
+    .donate-ticker {
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+      padding: clamp(4px, .5vw, 8px) clamp(8px, .8vw, 14px);
+      border: 1px solid rgba(255, 255, 255, .2);
+      border-left: 4px solid #fff;
+      border-radius: 8px;
+      background: rgba(0, 0, 0, .45);
+      font-weight: 800;
+      line-height: 1.15;
+    }
+    .donate-track {
+      display: flex;
+      width: max-content;
+      align-items: center;
+      will-change: transform;
+    }
+    .donate-message {
+      flex: 0 0 auto;
+      padding-right: clamp(64px, 6vw, 120px);
+      white-space: nowrap;
+    }
+    .donate-ticker.is-overflowing .donate-track { will-change: transform; }
+    .donate-ticker:not(.is-overflowing) .donate-track {
+      width: 100%;
+      justify-content: center;
+    }
+    .donate-ticker:not(.is-overflowing) .donate-message[aria-hidden="true"] { display: none; }
+    .roster-panel {
+      display: flex;
+      flex-direction: column;
+      gap: clamp(8px, .8vw, 14px);
+    }
+    .roster-window {
+      min-height: 0;
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      padding: clamp(8px, .8vw, 14px);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: rgba(18, 22, 28, .9);
+    }
+    .character-list {
+      min-height: 0;
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      overflow: hidden;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .character-list li {
+      padding: clamp(3px, .3vw, 6px);
+      border-bottom: 1px solid rgba(197, 203, 212, .16);
+      color: var(--text);
+      font-weight: 700;
+      line-height: 1.1;
+    }
+    .banned {
+      flex: 0 0 auto;
+      margin-top: clamp(4px, .5vw, 8px);
+      padding: clamp(8px, .8vw, 14px);
+      border-top: 2px solid #f87171;
+      border-radius: 0 0 5px 5px;
+      background: rgba(127, 29, 29, .55);
+      color: #fff1f2;
+      text-align: left;
+      font-weight: 400;
+      line-height: 1.25;
+      letter-spacing: .03em;
+      text-shadow: 0 1px 3px #000;
+      white-space: nowrap;
+    }
+    .banned strong { color: #fff; font-weight: 900; }
+    @media (max-width: 700px) {
+      .frame { padding: 8px; gap: 7px; }
+      .content { grid-template-columns: 1fr 1fr; gap: 7px; }
+      .registration, .roster-panel { padding: 8px; gap: 7px; }
+      .paid-cards { grid-template-columns: 1fr; }
+      .card { padding: 8px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="frame">
+    <div class="ws-banner">5 WS = DAPAT 1× VIP</div>
+    <div class="content">
+      <section class="registration" aria-label="Cara mendaftar">
+        <div class="section-label">CARA DAFTAR</div>
+        <section class="card free-card" aria-label="Pendaftaran FREE">
+          <strong class="tier">FREE</strong>
+          Follow + tap-tap, lalu ketik:
+          <span class="example">DAFTAR FREE NAMA CHAR</span>
+          <span class="example">Contoh: DAFTAR FREE NARUTO LINK KURAMA</span>
+          <span class="example free-note">FREE hanya bisa daftar 1x. Jika ingin daftar lagi, tunggu sampai antrean FREE kosong.</span>
+        </section>
+        <div class="paid-cards">
+          <section class="card vip-card" aria-label="Pendaftaran VIP">
+            <strong class="tier">VIP</strong>
+            <span class="gift">Gift 5 coin / 1k di Sociabuzz</span>
+            <span class="example">Ketik: VIP NAMA CHAR</span>
+            <span class="example">Contoh: VIP KIBA (KECIL)</span>
+          </section>
+          <section class="card srobot-card" aria-label="Pendaftaran SROBOT">
+            <strong class="tier">SROBOT</strong>
+            <span class="gift">Gift 30 coin / 5k di Sociabuzz</span>
+            <span class="example">Ketik: SROBOT NAMA CHAR</span>
+            <span class="example">Contoh: SROBOT GAARA (BORUTO)</span>
+          </section>
+        </div>
+      </section>
+      <section class="roster-panel" aria-label="Daftar karakter VIP dan SROBOT">
+        <div class="roster-heading">CHAR VIP / SROBOT</div>
+        <div class="roster-window">
+          <ul class="character-list">
+            <li>Darui (Semua)</li>
+            <li>Gaara (Boruto)</li>
+            <li>Guy Perang PDS</li>
+            <li>Hanzou</li>
+            <li>Hashirama (Edo Tensei)</li>
+            <li>Ino (Kecil)</li>
+            <li>Kabuto Enam Jalan</li>
+            <li>Kakashi DMS</li>
+            <li>Kiba (Semua)</li>
+            <li>Lee (Semua)</li>
+            <li>Minato (Edo Tensei)</li>
+            <li>Mitsuki</li>
+            <li>Raikage Ketiga</li>
+            <li>Rasa</li>
+            <li>Sai (Semua)</li>
+            <li>Sarada (Kanan)</li>
+            <li>Sasuke Kirin</li>
+            <li>Sasuke Mangekyo Sharingan</li>
+            <li>Shisui</li>
+          </ul>
+          <div class="banned">CHAR DILARANG: <strong>KONOHAMARU</strong></div>
+        </div>
+      </section>
+    </div>
+    <footer class="donate-ticker" aria-label="Link Sociabuzz atau donasi">
+      <div class="donate-track">
+        <span class="donate-message">Link Sociabuzz / Donate di postingan tersemat atau ketik "sociabuzz.com/herz1209" di browser kamu.</span>
+        <span class="donate-message" aria-hidden="true">Link Sociabuzz / Donate di postingan tersemat atau ketik "sociabuzz.com/herz1209" di browser kamu.</span>
+      </div>
+    </footer>
+  </main>
+  <script>
+    (() => {
+      const characterList = document.querySelector('.character-list');
+      const pauseDuration = 3000;
+      const speed = 24;
+      let phase = 'start-pause';
+      let phaseStartedAt = null;
+      let startTime = null;
+      let frameId = null;
+
+      const restart = () => {
+        characterList.scrollTop = 0;
+        phase = 'start-pause';
+        phaseStartedAt = null;
+        startTime = null;
+        if (frameId !== null) cancelAnimationFrame(frameId);
+        frameId = requestAnimationFrame(animate);
+      };
+
+      const animate = timestamp => {
+        const maxScroll = characterList.scrollHeight - characterList.clientHeight;
+        if (maxScroll <= 0) {
+          characterList.scrollTop = 0;
+          frameId = null;
+          return;
+        }
+
+        if (phaseStartedAt === null) phaseStartedAt = timestamp;
+
+        if (phase === 'start-pause') {
+          if (timestamp - phaseStartedAt >= pauseDuration) {
+            phase = 'scrolling';
+            phaseStartedAt = timestamp;
+            startTime = timestamp;
+          }
+        } else if (phase === 'scrolling') {
+          const distance = ((timestamp - startTime) / 1000) * speed;
+          if (distance >= maxScroll) {
+            characterList.scrollTop = maxScroll;
+            phase = 'bottom-pause';
+            phaseStartedAt = timestamp;
+          } else {
+            characterList.scrollTop = distance;
+          }
+        } else if (timestamp - phaseStartedAt >= pauseDuration) {
+          characterList.scrollTop = 0;
+          phase = 'start-pause';
+          phaseStartedAt = timestamp;
+        }
+
+        frameId = requestAnimationFrame(animate);
+      };
+
+      window.addEventListener('resize', restart);
+      restart();
+    })();
+  </script>
+  <script>
+    (() => {
+      const ticker = document.querySelector('.donate-ticker');
+      const track = ticker.querySelector('.donate-track');
+      const message = ticker.querySelector('.donate-message:not([aria-hidden])');
+      const pauseDuration = 3000;
+      const scrollSpeed = 60;
+      let cycleDistance = 0;
+      let phase = 'start-pause';
+      let phaseStartedAt = null;
+      let movementStartedAt = null;
+      let frameId = null;
+
+      const restart = () => {
+        if (frameId !== null) cancelAnimationFrame(frameId);
+        track.style.transform = 'translateX(0)';
+        phase = 'start-pause';
+        phaseStartedAt = null;
+        movementStartedAt = null;
+        frameId = requestAnimationFrame(animate);
+      };
+
+      const animate = timestamp => {
+        if (cycleDistance <= 0) {
+          track.style.transform = 'translateX(0)';
+          frameId = null;
+          return;
+        }
+
+        if (phaseStartedAt === null) phaseStartedAt = timestamp;
+
+        if (phase === 'start-pause') {
+          if (timestamp - phaseStartedAt >= pauseDuration) {
+            phase = 'scrolling-out';
+            movementStartedAt = timestamp;
+          }
+        } else if (phase === 'scrolling-out') {
+          const distance = ((timestamp - movementStartedAt) / 1000) * scrollSpeed;
+          if (distance >= cycleDistance) {
+            track.style.transform = `translateX(-${cycleDistance}px)`;
+            phase = 'end-pause';
+            phaseStartedAt = timestamp;
+          } else {
+            track.style.transform = `translateX(-${distance}px)`;
+          }
+        } else if (phase === 'end-pause') {
+          if (timestamp - phaseStartedAt >= pauseDuration) {
+            track.style.transform = 'translateX(0)';
+            phase = 'start-pause';
+            phaseStartedAt = timestamp;
+          }
+        }
+
+        frameId = requestAnimationFrame(animate);
+      };
+
+      const updateMarquee = () => {
+        const padding = parseFloat(getComputedStyle(message).paddingRight);
+        const messageWidth = message.scrollWidth - padding;
+        const isOverflowing = messageWidth > ticker.clientWidth;
+        ticker.classList.toggle('is-overflowing', isOverflowing);
+        if (isOverflowing) {
+          cycleDistance = message.getBoundingClientRect().width;
+          restart();
+        } else {
+          cycleDistance = 0;
+          if (frameId !== null) cancelAnimationFrame(frameId);
+          frameId = null;
+          track.style.transform = 'translateX(0)';
+        }
+      };
+
+      window.addEventListener('load', updateMarquee);
+      window.addEventListener('resize', updateMarquee);
+      updateMarquee();
+    })();
+  </script>
+</body>
+</html>

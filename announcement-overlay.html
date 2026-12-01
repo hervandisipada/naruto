@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Info Pendaftaran</title>
+  <style>
+    :root {
+      --panel: rgba(31, 36, 44, .96);
+      --panel-light: rgba(48, 55, 66, .96);
+      --border: #858f9e;
+      --text: #f7f7f7;
+      --muted: #c4cbd4;
+      --accent: #f2c94c;
+      --green: #86efac;
+      --blue: #7dd3fc;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background: transparent;
+      color: var(--text);
+      font-family: Consolas, "Courier New", monospace;
+    }
+    body { display: grid; place-items: center; }
+    .frame {
+      width: min(100vw, calc(100vh * 400 / 720));
+      height: min(100vh, calc(100vw * 720 / 400));
+      max-width: 400px;
+      max-height: 720px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      overflow: hidden;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      background: var(--panel);
+      box-shadow: 0 8px 30px #0008;
+    }
+    .ws-banner {
+      flex: 0 0 auto;
+      padding: 7px;
+      border: 1px solid #e8c65c;
+      border-radius: 7px;
+      background: #463b1c;
+      color: #ffe58a;
+      text-align: center;
+      font-size: clamp(.85rem, 4vw, 1rem);
+      font-weight: 900;
+    }
+    .section-label {
+      flex: 0 0 auto;
+      color: var(--muted);
+      font-size: .9rem;
+      font-weight: 900;
+      letter-spacing: .08em;
+    }
+    .card {
+      min-width: 0;
+      padding: 7px 8px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: var(--panel-light);
+      font-size: clamp(.67rem, 3.2vw, .79rem);
+      line-height: 1.35;
+    }
+    .free-card { flex: 0 0 auto; border-left: 4px solid var(--green); }
+    .paid-cards {
+      flex: 0 0 auto;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 7px;
+    }
+    .vip-card { border-left: 4px solid var(--blue); }
+    .srobot-card { border-left: 4px solid var(--accent); }
+    .tier {
+      display: block;
+      margin-bottom: 3px;
+      font-size: .84rem;
+      font-weight: 900;
+    }
+    .free-card .tier { color: var(--green); }
+    .vip-card .tier { color: var(--blue); }
+    .srobot-card .tier { color: var(--accent); }
+    .gift { color: var(--muted); }
+    .example { display: block; margin-top: 3px; color: var(--text); font-weight: 800; }
+    .roster-heading {
+      flex: 0 0 auto;
+      color: var(--accent);
+      font-size: .96rem;
+      font-weight: 900;
+    }
+    .roster-window {
+      min-height: 0;
+      flex: 1 1 auto;
+      overflow: hidden;
+      padding: 5px 9px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: rgba(18, 22, 28, .9);
+    }
+    .character-list {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      margin: 0;
+      padding: 0 0 5px;
+      list-style: none;
+    }
+    .character-list li {
+      padding: 3px 5px;
+      border-bottom: 1px solid rgba(197, 203, 212, .16);
+      color: var(--text);
+      font-size: clamp(.72rem, 3.4vw, .83rem);
+      font-weight: 700;
+      line-height: 1.2;
+    }
+    .banned {
+      flex: 0 0 auto;
+      padding: 7px;
+      border: 1px solid #f87171;
+      border-radius: 7px;
+      background: rgba(127, 29, 29, .45);
+      color: #fecaca;
+      text-align: center;
+      font-size: .78rem;
+      font-weight: 900;
+    }
+    .banned strong { color: #fff; }
+  </style>
+</head>
+<body>
+  <main class="frame">
+    <div class="ws-banner">5 WS = DAPAT 1× VIP</div>
+
+    <div class="section-label">CARA DAFTAR</div>
+    <section class="card free-card" aria-label="Pendaftaran FREE">
+      <strong class="tier">FREE</strong>
+      Follow + tap-tap, lalu ketik:
+      <span class="example">DAFTAR FREE NAMA CHAR</span>
+      <span class="example">Contoh: DAFTAR FREE NARUTO LINK KURAMA</span>
+    </section>
+
+    <div class="paid-cards">
+      <section class="card vip-card" aria-label="Pendaftaran VIP">
+        <strong class="tier">VIP</strong>
+        <span class="gift">Gift 5 coin / 1k di Sociabuzz</span>
+        <span class="example">Ketik: VIP NAMA CHAR</span>
+        <span class="example">Contoh: VIP KIBA (KECIL)</span>
+      </section>
+      <section class="card srobot-card" aria-label="Pendaftaran SROBOT">
+        <strong class="tier">SROBOT</strong>
+        <span class="gift">Gift 30 coin / 5k di Sociabuzz</span>
+        <span class="example">Ketik: SROBOT NAMA CHAR</span>
+        <span class="example">Contoh: SROBOT GAARA (BORUTO)</span>
+      </section>
+    </div>
+
+    <div class="roster-heading">CHAR VIP / SROBOT</div>
+    <section class="roster-window" aria-label="Daftar karakter VIP dan SROBOT">
+      <ul class="character-list" id="character-list">
+        <li>Darui (Semua)</li>
+        <li>Gaara (Boruto)</li>
+        <li>Guy Perang PDS</li>
+        <li>Hanzou</li>
+        <li>Hashirama (Edo Tensei)</li>
+        <li>Ino (Kecil)</li>
+        <li>Kabuto Enam Jalan</li>
+        <li>Kakashi DMS</li>
+        <li>Kiba (Semua)</li>
+        <li>Lee (Semua)</li>
+        <li>Minato (Edo Tensei)</li>
+        <li>Mitsuki</li>
+        <li>Raikage Ketiga</li>
+        <li>Rasa</li>
+        <li>Sai (Semua)</li>
+        <li>Sarada (Kanan)</li>
+        <li>Sasuke Kirin</li>
+        <li>Sasuke Mangekyo Sharingan</li>
+        <li>Shisui</li>
+      </ul>
+    </section>
+
+    <footer class="banned">CHAR DILARANG: <strong>KONOHAMARU</strong></footer>
+  </main>
+  <script>
+    (() => {
+      const windowElement = document.querySelector('.roster-window');
+      const pauseAtBottom = 3000;
+      const speed = 24;
+      let startTime = null;
+      let bottomReachedAt = null;
+      let frameId = null;
+
+      const restart = () => {
+        windowElement.scrollTop = 0;
+        startTime = null;
+        bottomReachedAt = null;
+        if (frameId !== null) cancelAnimationFrame(frameId);
+        frameId = requestAnimationFrame(animate);
+      };
+
+      const animate = timestamp => {
+        const maxScroll = windowElement.scrollHeight - windowElement.clientHeight;
+        if (maxScroll <= 0) {
+          windowElement.scrollTop = 0;
+          frameId = null;
+          return;
+        }
+
+        if (bottomReachedAt !== null) {
+          if (timestamp - bottomReachedAt >= pauseAtBottom) {
+            windowElement.scrollTop = 0;
+            bottomReachedAt = null;
+            startTime = timestamp;
+          }
+        } else {
+          if (startTime === null) startTime = timestamp;
+          const distance = ((timestamp - startTime) / 1000) * speed;
+          if (distance >= maxScroll) {
+            windowElement.scrollTop = maxScroll;
+            bottomReachedAt = timestamp;
+            startTime = null;
+          } else {
+            windowElement.scrollTop = distance;
+          }
+        }
+
+        frameId = requestAnimationFrame(animate);
+      };
+
+      window.addEventListener('load', restart);
+      window.addEventListener('resize', restart);
+      restart();
+    })();
+  </script>
+</body>
+</html>
