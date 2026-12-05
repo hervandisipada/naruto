@@ -46,11 +46,11 @@
       height: 536px;
       transform-origin: center center;
       transform: translate(-50%, -50%) scale(var(--frame-scale, 1));
-      font-size: 16px;
-      padding: .42em .62em;
+      font-size: 24px;
+      padding: 6px 10px;
       display: grid;
       grid-template-rows: auto minmax(0, 1fr) auto;
-      gap: .35em;
+      gap: 6px;
       overflow: hidden;
       border: 2px solid var(--border);
       border-radius: 10px;
@@ -62,28 +62,29 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: .24em .8em;
+      padding: 4px 14px;
       border: 1px solid rgba(250, 204, 21, .75);
       border-radius: 7px;
       background: linear-gradient(90deg, rgba(113, 63, 18, .8), rgba(161, 98, 7, .6), rgba(113, 63, 18, .8));
       color: #fef08a;
-      font-size: 1.28em;
+      font-size: 30px;
+      line-height: 1.15;
       font-weight: 900;
-      letter-spacing: .06em;
+      letter-spacing: .05em;
       text-shadow: 0 1px 2px rgba(0, 0, 0, .85);
     }
 
     .content {
       min-height: 0;
       display: grid;
-      grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr);
-      gap: .55em;
+      grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
+      gap: 8px;
     }
 
     .registration, .roster-panel {
       min-width: 0;
       min-height: 0;
-      padding: .42em .6em;
+      padding: 6px 10px;
       border: 1px solid var(--border);
       border-radius: 8px;
       background: var(--panel-bg);
@@ -91,8 +92,8 @@
 
     .registration {
       display: grid;
-      grid-template-rows: auto repeat(3, minmax(0, 1fr));
-      gap: .36em;
+      grid-template-rows: auto 1.14fr 1fr 1fr;
+      gap: 6px;
       overflow: hidden;
     }
 
@@ -100,33 +101,35 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: .5em;
-      padding-bottom: .15em;
+      gap: 8px;
+      padding-bottom: 3px;
       border-bottom: 1px solid rgba(148, 163, 184, .25);
     }
 
     .section-label, .roster-heading {
       color: var(--accent);
-      font-size: 1.08em;
+      font-size: 24px;
+      line-height: 1.1;
       font-weight: 900;
-      letter-spacing: .06em;
+      letter-spacing: .05em;
       white-space: nowrap;
     }
 
     .section-title-group {
       display: flex;
       align-items: center;
-      gap: .5em;
+      gap: 10px;
     }
 
     .mode-badge {
       display: inline-flex;
       align-items: center;
-      padding: .08em .5em;
+      padding: 2px 10px;
       border-radius: 5px;
-      font-size: .88em;
+      font-size: 20px;
+      line-height: 1.1;
       font-weight: 900;
-      letter-spacing: .05em;
+      letter-spacing: .04em;
       border: 1px solid rgba(56, 189, 248, .65);
       background: rgba(14, 116, 144, .45);
       color: #bae6fd;
@@ -140,7 +143,8 @@
 
     .section-sub {
       color: var(--muted);
-      font-size: .86em;
+      font-size: 19px;
+      line-height: 1.1;
       font-weight: 700;
       white-space: nowrap;
     }
@@ -152,12 +156,12 @@
       display: flex;
       flex-direction: column;
       justify-content: center;
-      gap: .22em;
-      padding: .34em .65em;
+      gap: 4px;
+      padding: 5px 10px;
       border: 1px solid var(--border);
       border-radius: 7px;
       background: var(--card-bg);
-      line-height: 1.18;
+      line-height: 1.12;
     }
 
     .free-card { border-left: 6px solid var(--green); }
@@ -167,18 +171,21 @@
     .card-top {
       display: flex;
       align-items: center;
-      flex-wrap: wrap;
-      gap: .55em;
+      flex-wrap: nowrap;
+      gap: 10px;
+      min-width: 0;
     }
 
     .tier {
+      flex: 0 0 auto;
       display: inline-flex;
       align-items: center;
-      padding: .12em .62em;
+      padding: 2px 10px;
       border-radius: 5px;
-      font-size: 1.12em;
+      font-size: 22px;
+      line-height: 1.1;
       font-weight: 900;
-      letter-spacing: .05em;
+      letter-spacing: .04em;
     }
 
     .free-card .tier {
@@ -198,8 +205,10 @@
 
     .card-desc, .gift {
       color: #ffffff;
-      font-size: 1.12em;
+      font-size: 23px;
+      line-height: 1.12;
       font-weight: 800;
+      white-space: nowrap;
     }
 
     .vip-card .gift { color: #fef08a; }
@@ -208,23 +217,27 @@
     .cmd-row {
       display: flex;
       align-items: center;
-      flex-wrap: wrap;
-      gap: .6em;
+      flex-wrap: nowrap;
+      gap: 10px;
+      min-width: 0;
     }
 
     .cmd-box {
+      flex: 0 0 auto;
       display: inline-block;
       width: fit-content;
       max-width: 100%;
-      padding: .16em .58em;
+      padding: 2px 10px;
       border: 1px solid rgba(255, 255, 255, .24);
       border-radius: 5px;
       background: var(--code-bg);
       color: #ffffff;
       font-family: Consolas, "Courier New", monospace;
-      font-size: 1.3em;
+      font-size: 25px;
+      line-height: 1.15;
       font-weight: 900;
-      letter-spacing: .02em;
+      letter-spacing: .01em;
+      white-space: nowrap;
     }
 
     .free-card .cmd-box { color: #bbf7d0; border-color: rgba(74, 222, 128, .55); }
@@ -232,9 +245,14 @@
     .srobot-card .cmd-box { color: #e9d5ff; border-color: rgba(192, 132, 252, .6); }
 
     .example {
+      min-width: 0;
       color: #e2e8f0;
-      font-size: 1.08em;
+      font-size: 21px;
+      line-height: 1.12;
       font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .example strong {
@@ -245,15 +263,18 @@
 
     .free-note {
       color: #fde68a;
-      font-size: .95em;
+      font-size: 19px;
       font-weight: 700;
-      line-height: 1.15;
+      line-height: 1.12;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .roster-panel {
       display: flex;
       flex-direction: column;
-      gap: .36em;
+      gap: 6px;
     }
 
     .roster-window {
@@ -261,7 +282,7 @@
       flex: 1 1 auto;
       display: flex;
       flex-direction: column;
-      gap: .36em;
+      gap: 6px;
       overflow: hidden;
     }
 
@@ -270,10 +291,10 @@
       flex: 1 1 auto;
       display: flex;
       flex-direction: column;
-      gap: .28em;
+      gap: 5px;
       overflow: hidden;
       margin: 0;
-      padding: .35em .45em;
+      padding: 6px 8px;
       border: 1px solid rgba(148, 163, 184, .3);
       border-radius: 6px;
       background: rgba(10, 14, 20, .88);
@@ -283,14 +304,14 @@
     .character-list li {
       flex: 0 0 auto;
       min-width: 0;
-      padding: .28em .55em;
+      padding: 5px 10px;
       border-radius: 5px;
       background: rgba(255, 255, 255, .06);
-      border-left: 4px solid rgba(250, 204, 21, .7);
+      border-left: 5px solid rgba(250, 204, 21, .7);
       color: #ffffff;
-      font-size: 1.18em;
+      font-size: 26px;
       font-weight: 800;
-      line-height: 1.18;
+      line-height: 1.15;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -301,16 +322,17 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: .45em;
-      padding: .28em .55em;
+      gap: 8px;
+      padding: 5px 10px;
       border: 1px solid rgba(248, 113, 113, .8);
       border-left: 5px solid #ef4444;
       border-radius: 6px;
       background: rgba(127, 29, 29, .82);
       color: #fee2e2;
-      font-size: 1.02em;
+      font-size: 22px;
+      line-height: 1.15;
       font-weight: 800;
-      letter-spacing: .04em;
+      letter-spacing: .03em;
       white-space: nowrap;
     }
 
@@ -326,15 +348,15 @@
       display: flex;
       align-items: center;
       overflow: hidden;
-      padding: .28em .8em;
+      padding: 5px 14px;
       border: 1px solid rgba(148, 163, 184, .45);
       border-left: 5px solid #38bdf8;
       border-radius: 7px;
       background: rgba(10, 14, 20, .9);
       color: #ffffff;
-      font-size: 1.06em;
+      font-size: 26px;
       font-weight: 800;
-      line-height: 1.2;
+      line-height: 1.15;
     }
 
     .donate-track {
@@ -375,13 +397,13 @@
         <section class="card free-card" aria-label="Pendaftaran FREE">
           <div class="card-top">
             <strong class="tier">FREE</strong>
-            <span class="card-desc">Follow + tap-tap, lalu ketik:</span>
+            <span class="card-desc">Follow + tap-tap:</span>
+            <span class="cmd-box" id="free-cmd">DAFTAR FREE NAMA CHAR</span>
           </div>
           <div class="cmd-row">
-            <span class="cmd-box" id="free-cmd">DAFTAR FREE NAMA CHAR</span>
             <span class="example" id="free-example">Contoh: <strong>DAFTAR FREE NARUTO LINK KURAMA</strong></span>
           </div>
-          <div class="free-note">FREE hanya bisa daftar 1x. Jika ingin daftar lagi, tunggu sampai antrean FREE kosong.</div>
+          <div class="free-note">FREE hanya bisa daftar 1x. Tunggu antrean FREE kosong untuk daftar lagi.</div>
         </section>
 
         <section class="card vip-card" aria-label="Pendaftaran VIP">

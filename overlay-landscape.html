@@ -53,11 +53,11 @@
       height: 536px;
       transform-origin: center center;
       transform: translate(-50%, -50%) scale(var(--frame-scale, 1));
-      font-size: 16px;
-      padding: .4em .58em;
+      font-size: 24px;
+      padding: 6px 8px;
       display: grid;
       grid-template-rows: auto auto minmax(0, 1fr);
-      gap: .36em;
+      gap: 5px;
       overflow: hidden;
       border: 2px solid var(--border);
       border-radius: 10px;
@@ -69,14 +69,14 @@
     .top-header {
       display: flex;
       flex-direction: column;
-      gap: .3em;
+      gap: 4px;
       min-width: 0;
     }
 
     .top-ws-row {
       display: flex;
       align-items: center;
-      gap: .55em;
+      gap: 8px;
       min-width: 0;
     }
 
@@ -84,15 +84,16 @@
       flex: 0 0 auto;
       display: inline-flex;
       align-items: center;
-      gap: .4em;
-      padding: .24em .65em;
+      gap: 6px;
+      padding: 4px 10px;
       border: 1px solid var(--border);
       border-left: 5px solid var(--green);
       border-radius: 7px;
       background: var(--bar-bg);
-      font-size: .95em;
+      font-size: 21px;
+      line-height: 1.1;
       font-weight: 900;
-      letter-spacing: .04em;
+      letter-spacing: .03em;
       white-space: nowrap;
     }
 
@@ -101,9 +102,10 @@
     }
 
     .mode-badge {
-      padding: .08em .52em;
+      padding: 2px 10px;
       border-radius: 999px;
-      font-size: .92em;
+      font-size: 20px;
+      line-height: 1.1;
       font-weight: 900;
     }
 
@@ -122,8 +124,8 @@
       min-width: 0;
       display: flex;
       align-items: center;
-      gap: .55em;
-      padding: .24em .7em;
+      gap: 10px;
+      padding: 4px 10px;
       border: 1px solid var(--border);
       border-radius: 7px;
       background: var(--bar-bg);
@@ -142,11 +144,12 @@
     .record-label,
     .ticker-label {
       flex: 0 0 auto;
-      padding: .08em .45em;
+      padding: 2px 8px;
       border-radius: 4px;
-      font-size: .88em;
+      font-size: 20px;
+      line-height: 1.1;
       font-weight: 900;
-      letter-spacing: .05em;
+      letter-spacing: .04em;
       white-space: nowrap;
     }
 
@@ -173,8 +176,9 @@
     .record-content {
       display: inline-flex;
       align-items: center;
-      gap: .45em;
-      font-size: .96em;
+      gap: 10px;
+      font-size: 23px;
+      line-height: 1.15;
       font-weight: 800;
       color: #ffffff;
       white-space: nowrap;
@@ -183,7 +187,8 @@
 
     .ticker-content {
       display: inline-block;
-      font-size: .98em;
+      font-size: 23px;
+      line-height: 1.15;
       font-weight: 800;
       color: #ffffff;
       white-space: nowrap;
@@ -193,12 +198,12 @@
     .rec-item {
       display: inline-flex;
       align-items: center;
-      gap: .32em;
+      gap: 6px;
       white-space: nowrap;
     }
 
     .rec-ws {
-      padding: .04em .42em;
+      padding: 1px 8px;
       border: 1px solid rgba(250, 204, 21, .55);
       border-radius: 4px;
       background: rgba(250, 204, 21, .18);
@@ -210,7 +215,7 @@
     .rec-username { color: #ffffff; font-weight: 900; }
     .rec-sep { color: var(--muted); opacity: .75; }
     .rec-char { color: #e2e8f0; font-weight: 700; }
-    .rec-divider { color: rgba(255, 255, 255, .45); margin: 0 .25em; }
+    .rec-divider { color: rgba(255, 255, 255, .45); margin: 0 4px; }
 
     /* 2. ARENA FULL WIDTH */
     .match-box {
@@ -218,8 +223,8 @@
       display: grid;
       grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
       align-items: stretch;
-      gap: .55em;
-      padding: .34em .42em;
+      gap: 8px;
+      padding: 5px 6px;
       border: 1px solid var(--border);
       border-radius: 8px;
       background: var(--panel-bg);
@@ -230,8 +235,8 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: .6em;
-      padding: .36em .68em;
+      gap: 10px;
+      padding: 6px 12px;
       border: 1px solid rgba(148, 163, 184, .32);
       border-left: 6px solid #64748b;
       border-radius: 7px;
@@ -280,7 +285,7 @@
       display: flex;
       flex-direction: column;
       justify-content: center;
-      gap: .14em;
+      gap: 3px;
     }
 
     .p-info-p2 {
@@ -292,7 +297,7 @@
     .p-header-line-p2 {
       display: flex;
       align-items: center;
-      gap: .45em;
+      gap: 8px;
       min-width: 0;
       max-width: 100%;
     }
@@ -303,16 +308,16 @@
 
     .p-role-tag {
       flex: 0 0 auto;
-      padding: .1em .5em;
+      padding: 2px 9px;
       border-radius: 5px;
       background: rgba(255, 255, 255, .16);
       border: 1px solid rgba(255, 255, 255, .32);
       color: #ffffff;
-      font-size: .84em;
+      font-size: 20px;
       font-weight: 900;
-      letter-spacing: .05em;
+      letter-spacing: .04em;
       text-transform: uppercase;
-      line-height: 1.2;
+      line-height: 1.1;
     }
 
     .p-role-tag.fast,
@@ -336,10 +341,10 @@
 
     .p-name {
       min-width: 0;
-      font-size: 1.48em;
+      font-size: 35px;
       font-weight: 900;
       color: #ffffff;
-      line-height: 1.1;
+      line-height: 1.08;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -348,10 +353,10 @@
     .p-char {
       min-width: 0;
       max-width: 100%;
-      font-size: 1.06em;
+      font-size: 24px;
       font-weight: 700;
       color: #e2e8f0;
-      line-height: 1.15;
+      line-height: 1.12;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -361,7 +366,7 @@
       flex: 0 0 auto;
       display: flex;
       flex-direction: column;
-      gap: .22em;
+      gap: 4px;
     }
 
     .p-stats-p1 { align-items: flex-end; }
@@ -371,25 +376,25 @@
     .p-ticket {
       display: inline-flex;
       align-items: center;
-      gap: .32em;
-      padding: .12em .52em;
+      gap: 6px;
+      padding: 3px 10px;
       border-radius: 5px;
       background: rgba(9, 13, 19, .75);
       border: 1px solid rgba(148, 163, 184, .32);
       font-family: Consolas, "Courier New", monospace;
       font-weight: 900;
       white-space: nowrap;
-      line-height: 1.15;
+      line-height: 1.1;
     }
 
     .p-ws {
-      font-size: 1.05em;
+      font-size: 25px;
       color: #fef08a;
       border-color: rgba(250, 204, 21, .45);
     }
 
     .p-ticket {
-      font-size: .96em;
+      font-size: 23px;
       color: #e2e8f0;
     }
 
@@ -399,24 +404,24 @@
     }
 
     .bonus-badge {
-      padding: .05em .35em;
+      padding: 2px 6px;
       border-radius: 4px;
       background: #16a34a;
       color: #ffffff;
-      font-size: .78em;
+      font-size: 16px;
       font-weight: 900;
     }
 
     .vs-tag {
       align-self: center;
-      padding: .34em .68em;
+      padding: 6px 12px;
       border: 2px solid rgba(250, 204, 21, .7);
       border-radius: 7px;
       background: rgba(10, 14, 20, .9);
       color: var(--gold);
-      font-size: 1.1em;
+      font-size: 26px;
       font-weight: 900;
-      letter-spacing: .08em;
+      letter-spacing: .06em;
     }
 
     /* 3. QUEUE SECTION: LEFT 50% VIP/SROBOT, RIGHT 50% FREE */
@@ -425,8 +430,8 @@
       min-height: 0;
       display: flex;
       flex-direction: column;
-      gap: .3em;
-      padding: .38em .5em;
+      gap: 5px;
+      padding: 6px 8px;
       border: 1px solid var(--border);
       border-radius: 8px;
       background: var(--panel-bg);
@@ -438,17 +443,18 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding-bottom: .18em;
+      padding-bottom: 3px;
       border-bottom: 1px solid rgba(148, 163, 184, .28);
-      font-size: .98em;
+      font-size: 22px;
+      line-height: 1.1;
       font-weight: 900;
-      letter-spacing: .05em;
+      letter-spacing: .04em;
       color: var(--gold);
     }
 
     #queue-total-count {
       color: #ffffff;
-      font-size: .94em;
+      font-size: 21px;
       font-weight: 800;
     }
 
@@ -459,7 +465,7 @@
       display: grid;
       grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
       grid-template-rows: minmax(0, 1fr);
-      gap: .55em;
+      gap: 8px;
       overflow: hidden;
     }
 
@@ -468,7 +474,7 @@
       min-height: 0;
       display: flex;
       flex-direction: column;
-      gap: .32em;
+      gap: 5px;
       overflow: hidden;
     }
 
@@ -478,7 +484,7 @@
       flex: 1 1 auto;
       display: flex;
       flex-direction: column;
-      gap: .36em;
+      gap: 6px;
       overflow-x: hidden;
       overflow-y: auto;
       padding-right: 2px;
@@ -498,18 +504,19 @@
       flex: 0 0 auto;
       display: flex;
       flex-direction: column;
-      gap: .24em;
+      gap: 4px;
     }
 
     .tier-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: .24em .55em;
+      padding: 4px 10px;
       border-radius: 5px;
-      font-size: .94em;
+      font-size: 21px;
+      line-height: 1.15;
       font-weight: 900;
-      letter-spacing: .05em;
+      letter-spacing: .04em;
       text-transform: uppercase;
       color: #ffffff;
     }
@@ -517,31 +524,32 @@
     .tier-header-left {
       display: flex;
       align-items: center;
-      gap: .45em;
+      gap: 8px;
     }
 
     .tier-header.fast,
     .tier-header.vvip {
       background: linear-gradient(135deg, #581c87, #7e22ce);
-      border-left: 4px solid #d8b4fe;
+      border-left: 5px solid #d8b4fe;
     }
 
     .tier-header.vip {
       background: rgba(234, 179, 8, .22);
-      border-left: 4px solid var(--gold);
+      border-left: 5px solid var(--gold);
       color: #fef08a;
     }
 
     .tier-header.free {
       background: rgba(148, 163, 184, .2);
-      border-left: 4px solid #cbd5e1;
+      border-left: 5px solid #cbd5e1;
       color: #f8fafc;
     }
 
     .tier-status-tag {
-      padding: .06em .42em;
+      padding: 1px 7px;
       border-radius: 4px;
-      font-size: .78em;
+      font-size: 17px;
+      line-height: 1.1;
       font-weight: 900;
       color: #ffffff;
     }
@@ -557,18 +565,18 @@
     }
 
     .th-ticket {
-      font-size: .82em;
+      font-size: 18px;
       font-weight: 900;
-      letter-spacing: .06em;
+      letter-spacing: .05em;
       color: #ffffff;
-      min-width: 3em;
+      min-width: 56px;
       text-align: center;
     }
 
     .tier-empty {
-      padding: .28em .55em;
+      padding: 4px 10px;
       color: var(--muted);
-      font-size: .9em;
+      font-size: 21px;
       font-style: italic;
     }
 
@@ -576,8 +584,8 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: .45em;
-      padding: .28em .52em;
+      gap: 8px;
+      padding: 5px 9px;
       border-radius: 6px;
       background: var(--card-bg);
       border: 1px solid rgba(148, 163, 184, .22);
@@ -621,12 +629,13 @@
 
     .q-idx {
       flex: 0 0 auto;
-      padding: .08em .4em;
+      padding: 2px 7px;
       border-radius: 4px;
       background: rgba(9, 13, 19, .85);
       color: #ffffff;
       font-family: Consolas, "Courier New", monospace;
-      font-size: .96em;
+      font-size: 23px;
+      line-height: 1.1;
       font-weight: 900;
     }
 
@@ -637,7 +646,7 @@
     .q-text-wrap {
       display: inline-flex;
       align-items: center;
-      gap: .36em;
+      gap: 6px;
       flex-shrink: 0;
       white-space: nowrap;
       will-change: transform;
@@ -652,18 +661,21 @@
 
     .q-name {
       color: #ffffff;
-      font-size: 1.08em;
+      font-size: 26px;
+      line-height: 1.15;
       font-weight: 900;
     }
 
     .q-sep {
       color: var(--muted);
+      font-size: 23px;
       font-weight: 800;
     }
 
     .q-char {
       color: #e2e8f0;
-      font-size: .98em;
+      font-size: 23px;
+      line-height: 1.15;
       font-weight: 700;
     }
 
@@ -671,15 +683,16 @@
       flex: 0 0 auto;
       display: flex;
       align-items: center;
-      gap: .38em;
+      gap: 7px;
     }
 
     .q-badge {
-      padding: .08em .42em;
+      padding: 2px 8px;
       border-radius: 4px;
-      font-size: .8em;
+      font-size: 19px;
+      line-height: 1.1;
       font-weight: 900;
-      letter-spacing: .04em;
+      letter-spacing: .03em;
     }
 
     .q-badge.fast,
@@ -702,14 +715,15 @@
     }
 
     .q-ticket {
-      min-width: 2.1em;
-      padding: .08em .44em;
+      min-width: 44px;
+      padding: 2px 8px;
       border: 1px solid rgba(255, 255, 255, .38);
       border-radius: 4px;
       background: rgba(9, 13, 19, .82);
       color: #ffffff;
       font-family: Consolas, "Courier New", monospace;
-      font-size: .98em;
+      font-size: 24px;
+      line-height: 1.1;
       font-weight: 900;
       text-align: center;
     }
@@ -719,20 +733,21 @@
       display: grid;
       place-items: center;
       color: var(--muted);
-      font-size: 1.05em;
+      font-size: 26px;
       font-weight: 700;
     }
 
     .free-closed-banner {
       flex: 0 0 auto;
-      padding: .32em .6em;
+      padding: 6px 12px;
       border: 2px solid #f87171;
       border-radius: 6px;
       background: linear-gradient(135deg, #dc2626, #991b1b);
       color: #ffffff;
-      font-size: 1.02em;
+      font-size: 26px;
+      line-height: 1.15;
       font-weight: 900;
-      letter-spacing: .1em;
+      letter-spacing: .08em;
       text-align: center;
       text-transform: uppercase;
     }
