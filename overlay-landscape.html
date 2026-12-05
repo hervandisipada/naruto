@@ -606,6 +606,15 @@
       white-space: nowrap;
     }
 
+    .q-marquee-box {
+      flex: 1 1 auto;
+      min-width: 0;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      white-space: nowrap;
+    }
+
     .q-idx {
       flex: 0 0 auto;
       padding: .08em .4em;
@@ -1008,7 +1017,7 @@
       if (diff <= 3) return;
 
       const computedGap = getComputedStyle(wrap).gap;
-      const loopGap = 48;
+      const loopGap = Math.max(48, Math.ceil(availableWidth));
       const segment = document.createElement('span');
       segment.className = 'marquee-segment';
       segment.style.gap = computedGap === 'normal' ? '0px' : computedGap;
@@ -1293,10 +1302,12 @@
       row.innerHTML = `
         <div class="q-left">
           <span class="q-idx">#${indexNumber}</span>
-          <div class="q-text-wrap">
-            <span class="q-name">${escapeHtml(player.name)}</span>
-            <span class="q-sep">|</span>
-            <span class="q-char">${escapeHtml(formatChar(player.char))}</span>
+          <div class="q-marquee-box">
+            <div class="q-text-wrap">
+              <span class="q-name">${escapeHtml(player.name)}</span>
+              <span class="q-sep">|</span>
+              <span class="q-char">${escapeHtml(formatChar(player.char))}</span>
+            </div>
           </div>
         </div>
         <div class="q-right">
@@ -1493,7 +1504,7 @@
           applyMarquee(tickerText, tickerWrap);
         }
 
-        document.querySelectorAll('.q-left').forEach(el => {
+        document.querySelectorAll('.q-marquee-box').forEach(el => {
           const wrap = el.querySelector('.q-text-wrap');
           if (wrap) applyMarquee(wrap, el);
         });

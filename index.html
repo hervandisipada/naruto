@@ -1980,8 +1980,15 @@
       document.querySelectorAll('.char-dropdown-el').forEach(el => {
         el.style.display = (appData.mode === 'tim') ? 'none' : '';
       });
+      const charInput = document.getElementById('input-char-1');
+      if (charInput) {
+        charInput.placeholder = appData.mode === 'tim'
+          ? 'Ketik bebas komposisi karakter tim (misal: Naruto / Sasuke / Sakura)...'
+          : 'Atau ketik nama karakter di sini...';
+      }
       hideCharacterSuggestions('char-suggestions-solo');
       hideCharacterSuggestions('modal-char-suggestions-solo');
+      validateAddPlayerCharacter();
     }
 
     // Daftar karakter bawaan untuk dropdown SOLO
@@ -2169,6 +2176,12 @@
       const typeSelect = document.getElementById('input-type');
       const warning = document.getElementById('add-player-char-warning');
       if (!input || !typeSelect || !warning) return true;
+
+      if (appData.mode === 'tim') {
+        warning.textContent = '';
+        warning.style.display = 'none';
+        return true;
+      }
 
       const character = input.value.trim();
       const type = typeSelect.value;
@@ -2847,7 +2860,10 @@
       showToast(`Status FREE: ${getStatusLabel(status)} (${mode.toUpperCase()})`);
     }
 
+    let pendingMqttPublish = false;
+
     function saveState(isUndoRedo = false) {
+      appData._ts = Date.now();
       const currentStateJson = JSON.stringify(appData);
 
       if (!isUndoRedo) {
@@ -2868,9 +2884,13 @@
       if (cloudMqttClient && cloudMqttClient.connected) {
         try {
           cloudMqttClient.publish(MQTT_TOPIC, currentStateJson, { retain: true, qos: 0 });
+          pendingMqttPublish = false;
         } catch (e) {
+          pendingMqttPublish = true;
           console.warn('MQTT publish error', e);
         }
+      } else {
+        pendingMqttPublish = true;
       }
 
       // Local Python Server Sync (If running via start.bat / local server)
@@ -2991,12 +3011,28 @@
 
           cloudMqttClient.on('connect', () => {
             console.log('Connected to Cloud Realtime Sync!');
+            if (pendingMqttPublish) {
+              try {
+                cloudMqttClient.publish(MQTT_TOPIC, JSON.stringify(appData), { retain: true, qos: 0 });
+                pendingMqttPublish = false;
+              } catch (e) {
+                console.warn('MQTT pending publish error:', e);
+              }
+            }
             cloudMqttClient.subscribe(MQTT_TOPIC, { qos: 0 });
           });
 
           cloudMqttClient.on('message', (topic, payload) => {
             try {
               const remoteData = JSON.parse(payload.toString());
+              const remoteTs = Number(remoteData && remoteData._ts) || 0;
+              const localTs = Number(appData && appData._ts) || 0;
+              if (localTs && (!remoteTs || remoteTs < localTs)) {
+                if (cloudMqttClient && cloudMqttClient.connected) {
+                  cloudMqttClient.publish(MQTT_TOPIC, JSON.stringify(appData), { retain: true, qos: 0 });
+                }
+                return;
+              }
               const hadMigration = sanitizeIncomingState(remoteData);
               if (JSON.stringify(remoteData) !== JSON.stringify(appData) || hadMigration) {
                 appData = remoteData;
@@ -3989,31 +4025,41 @@
     // Backup & Restore Functions
     function exportDataBackup() {
       const dataStr = JSON.stringify(appData, null, 2);
-      const blob = new Blob([dataStr], { type: "application/json" });
+      const blob = new Blob([dataStr], { type: "application/json;charset=utf-8" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       const dateStr = new Date().toISOString().slice(0, 10);
       a.href = url;
       a.download = `naruto_koth_backup_${dateStr}.json`;
+      a.style.display = 'none';
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
-      URL.revokeObjectURL(url);
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+      showToast('💾 Backup berhasil diunduh!');
     }
 
     function importDataBackup(event) {
-      const file = event.target.files[0];
+      const input = event && event.target;
+      const file = input && input.files && input.files[0];
       if (!file) return;
 
       const reader = new FileReader();
       reader.onload = function (e) {
         try {
           const imported = JSON.parse(e.target.result);
-          if (imported && typeof imported === 'object') {
+          const isValidBackup = imported && typeof imported === 'object' && !Array.isArray(imported) && (
+            Boolean(imported.solo) || Boolean(imported.tim) ||
+            Array.isArray(imported.queue) || Array.isArray(imported.saved) ||
+            imported.p1 !== undefined || imported.p2 !== undefined
+          );
+          if (isValidBackup) {
             appData = imported;
             sanitizeState(appData);
+            appData._ts = Date.now();
             applyModeAlias();
             saveState();
+            showToast('✅ Data berhasil dipulihkan!');
             alert("Data berhasil dipulihkan dari file backup!");
           } else {
             alert("Format file backup tidak valid!");
@@ -4022,8 +4068,11 @@
           alert("Gagal membaca file backup: " + err.message);
         }
       };
+      reader.onerror = function () {
+        alert("Gagal membaca file backup dari perangkat.");
+      };
       reader.readAsText(file);
-      event.target.value = '';
+      input.value = '';
     }
 
     // Modal Character Editor
