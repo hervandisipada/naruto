@@ -6,11 +6,11 @@
   <title>Info Pendaftaran — Landscape 1280×536</title>
   <style>
     :root {
-      --frame-bg: rgba(17, 21, 28, .96);
-      --panel-bg: rgba(25, 31, 41, .96);
-      --card-bg: rgba(34, 42, 55, .98);
-      --code-bg: rgba(10, 14, 20, .82);
-      --border: rgba(148, 163, 184, .42);
+      --frame-bg: rgba(15, 19, 26, .97);
+      --panel-bg: rgba(24, 30, 40, .96);
+      --card-bg: rgba(34, 42, 56, .98);
+      --code-bg: rgba(9, 13, 19, .86);
+      --border: rgba(148, 163, 184, .45);
       --text: #f8fafc;
       --muted: #cbd5e1;
       --accent: #facc15;
@@ -42,10 +42,10 @@
       container-type: size;
       font-size: 16px;
       font-size: clamp(10px, 3cqh, 16px);
-      padding: .55em .75em;
+      padding: .42em .62em;
       display: grid;
       grid-template-rows: auto minmax(0, 1fr) auto;
-      gap: .45em;
+      gap: .35em;
       overflow: hidden;
       border: 2px solid var(--border);
       border-radius: 10px;
@@ -57,60 +57,58 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: .5em;
-      padding: .34em .8em;
-      border: 1px solid rgba(250, 204, 21, .65);
+      padding: .24em .8em;
+      border: 1px solid rgba(250, 204, 21, .75);
       border-radius: 7px;
-      background: linear-gradient(90deg, rgba(113, 63, 18, .75), rgba(161, 98, 7, .55), rgba(113, 63, 18, .75));
+      background: linear-gradient(90deg, rgba(113, 63, 18, .8), rgba(161, 98, 7, .6), rgba(113, 63, 18, .8));
       color: #fef08a;
-      font-size: 1.12em;
+      font-size: 1.28em;
       font-weight: 900;
       letter-spacing: .06em;
-      text-shadow: 0 1px 2px rgba(0, 0, 0, .8);
+      text-shadow: 0 1px 2px rgba(0, 0, 0, .85);
     }
 
     .content {
       min-height: 0;
       display: grid;
-      grid-template-columns: minmax(0, 1.48fr) minmax(0, 1fr);
-      gap: .6em;
+      grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr);
+      gap: .55em;
     }
 
     .registration, .roster-panel {
       min-width: 0;
       min-height: 0;
-      padding: .55em .65em;
+      padding: .42em .6em;
       border: 1px solid var(--border);
       border-radius: 8px;
       background: var(--panel-bg);
     }
 
     .registration {
-      display: flex;
-      flex-direction: column;
-      gap: .45em;
+      display: grid;
+      grid-template-rows: auto repeat(3, minmax(0, 1fr));
+      gap: .36em;
     }
 
     .section-head {
-      flex: 0 0 auto;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: .5em;
-      padding-bottom: .2em;
-      border-bottom: 1px solid rgba(148, 163, 184, .24);
+      padding-bottom: .15em;
+      border-bottom: 1px solid rgba(148, 163, 184, .25);
     }
 
     .section-label, .roster-heading {
       color: var(--accent);
-      font-size: .95em;
+      font-size: 1.08em;
       font-weight: 900;
-      letter-spacing: .07em;
+      letter-spacing: .06em;
     }
 
     .section-sub {
       color: var(--muted);
-      font-size: .78em;
+      font-size: .86em;
       font-weight: 700;
     }
 
@@ -120,43 +118,31 @@
       display: flex;
       flex-direction: column;
       justify-content: center;
-      gap: .3em;
-      padding: .5em .68em;
+      gap: .22em;
+      padding: .34em .65em;
       border: 1px solid var(--border);
       border-radius: 7px;
       background: var(--card-bg);
-      line-height: 1.25;
+      line-height: 1.18;
     }
 
-    .free-card {
-      flex: 0 0 auto;
-      border-left: 5px solid var(--green);
-    }
-
-    .paid-cards {
-      flex: 1 1 0;
-      min-height: 0;
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: .5em;
-    }
-
-    .vip-card { border-left: 5px solid var(--accent); }
-    .srobot-card { border-left: 5px solid var(--purple); }
+    .free-card { border-left: 6px solid var(--green); }
+    .vip-card { border-left: 6px solid var(--accent); }
+    .srobot-card { border-left: 6px solid var(--purple); }
 
     .card-top {
       display: flex;
       align-items: center;
       flex-wrap: wrap;
-      gap: .5em;
+      gap: .55em;
     }
 
     .tier {
       display: inline-flex;
       align-items: center;
-      padding: .12em .55em;
+      padding: .12em .62em;
       border-radius: 5px;
-      font-size: .88em;
+      font-size: 1.12em;
       font-weight: 900;
       letter-spacing: .05em;
     }
@@ -177,42 +163,43 @@
     }
 
     .card-desc, .gift {
-      color: var(--text);
-      font-size: .86em;
-      font-weight: 700;
+      color: #ffffff;
+      font-size: 1.12em;
+      font-weight: 800;
     }
 
-    .gift { color: #e2e8f0; }
+    .vip-card .gift { color: #fef08a; }
+    .srobot-card .gift { color: #e9d5ff; }
 
     .cmd-row {
       display: flex;
       align-items: center;
       flex-wrap: wrap;
-      gap: .45em;
+      gap: .6em;
     }
 
     .cmd-box {
       display: inline-block;
       width: fit-content;
       max-width: 100%;
-      padding: .24em .58em;
-      border: 1px solid rgba(255, 255, 255, .22);
+      padding: .16em .58em;
+      border: 1px solid rgba(255, 255, 255, .24);
       border-radius: 5px;
       background: var(--code-bg);
       color: #ffffff;
       font-family: Consolas, "Courier New", monospace;
-      font-size: .98em;
+      font-size: 1.3em;
       font-weight: 900;
       letter-spacing: .02em;
     }
 
-    .free-card .cmd-box { color: #bbf7d0; border-color: rgba(74, 222, 128, .45); }
-    .vip-card .cmd-box { color: #fef08a; border-color: rgba(250, 204, 21, .45); }
-    .srobot-card .cmd-box { color: #e9d5ff; border-color: rgba(192, 132, 252, .5); }
+    .free-card .cmd-box { color: #bbf7d0; border-color: rgba(74, 222, 128, .55); }
+    .vip-card .cmd-box { color: #fef08a; border-color: rgba(250, 204, 21, .55); }
+    .srobot-card .cmd-box { color: #e9d5ff; border-color: rgba(192, 132, 252, .6); }
 
     .example {
       color: #e2e8f0;
-      font-size: .84em;
+      font-size: 1.08em;
       font-weight: 700;
     }
 
@@ -224,15 +211,15 @@
 
     .free-note {
       color: #fde68a;
-      font-size: .78em;
+      font-size: .95em;
       font-weight: 700;
-      line-height: 1.2;
+      line-height: 1.15;
     }
 
     .roster-panel {
       display: flex;
       flex-direction: column;
-      gap: .4em;
+      gap: .36em;
     }
 
     .roster-window {
@@ -240,36 +227,36 @@
       flex: 1 1 auto;
       display: flex;
       flex-direction: column;
-      gap: .4em;
+      gap: .36em;
       overflow: hidden;
     }
 
     .character-list {
       min-height: 0;
       flex: 1 1 auto;
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      align-content: start;
-      gap: .22em .45em;
+      display: flex;
+      flex-direction: column;
+      gap: .28em;
       overflow: hidden;
       margin: 0;
       padding: .35em .45em;
-      border: 1px solid rgba(148, 163, 184, .28);
+      border: 1px solid rgba(148, 163, 184, .3);
       border-radius: 6px;
-      background: rgba(11, 15, 21, .86);
+      background: rgba(10, 14, 20, .88);
       list-style: none;
     }
 
     .character-list li {
+      flex: 0 0 auto;
       min-width: 0;
-      padding: .28em .46em;
-      border-radius: 4px;
-      background: rgba(255, 255, 255, .05);
-      border-left: 3px solid rgba(250, 204, 21, .55);
-      color: #f8fafc;
-      font-size: .86em;
-      font-weight: 700;
-      line-height: 1.15;
+      padding: .28em .55em;
+      border-radius: 5px;
+      background: rgba(255, 255, 255, .06);
+      border-left: 4px solid rgba(250, 204, 21, .7);
+      color: #ffffff;
+      font-size: 1.18em;
+      font-weight: 800;
+      line-height: 1.18;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -281,13 +268,13 @@
       align-items: center;
       justify-content: center;
       gap: .45em;
-      padding: .34em .6em;
-      border: 1px solid rgba(248, 113, 113, .75);
+      padding: .28em .55em;
+      border: 1px solid rgba(248, 113, 113, .8);
       border-left: 5px solid #ef4444;
       border-radius: 6px;
-      background: rgba(127, 29, 29, .78);
+      background: rgba(127, 29, 29, .82);
       color: #fee2e2;
-      font-size: .88em;
+      font-size: 1.02em;
       font-weight: 800;
       letter-spacing: .04em;
       white-space: nowrap;
@@ -305,13 +292,13 @@
       display: flex;
       align-items: center;
       overflow: hidden;
-      padding: .34em .8em;
-      border: 1px solid rgba(148, 163, 184, .4);
+      padding: .28em .8em;
+      border: 1px solid rgba(148, 163, 184, .45);
       border-left: 5px solid #38bdf8;
       border-radius: 7px;
-      background: rgba(10, 14, 20, .88);
-      color: #f8fafc;
-      font-size: .92em;
+      background: rgba(10, 14, 20, .9);
+      color: #ffffff;
+      font-size: 1.06em;
       font-weight: 800;
       line-height: 1.2;
     }
@@ -360,33 +347,33 @@
           <div class="free-note">FREE hanya bisa daftar 1x. Jika ingin daftar lagi, tunggu sampai antrean FREE kosong.</div>
         </section>
 
-        <div class="paid-cards">
-          <section class="card vip-card" aria-label="Pendaftaran VIP">
-            <div class="card-top">
-              <strong class="tier">VIP</strong>
-              <span class="gift">Gift 5 coin / 1k di Sociabuzz</span>
-            </div>
-            <span class="card-desc">Ketik di chat:</span>
+        <section class="card vip-card" aria-label="Pendaftaran VIP">
+          <div class="card-top">
+            <strong class="tier">VIP</strong>
+            <span class="gift">SOLO: 5 coin / 1k · TIM: 10 coin / 2k (Sociabuzz)</span>
+          </div>
+          <div class="cmd-row">
             <span class="cmd-box">VIP NAMA CHAR</span>
             <span class="example">Contoh: <strong>VIP KIBA (KECIL)</strong></span>
-          </section>
+          </div>
+        </section>
 
-          <section class="card srobot-card" aria-label="Pendaftaran SROBOT">
-            <div class="card-top">
-              <strong class="tier">SROBOT</strong>
-              <span class="gift">Gift 30 coin / 5k di Sociabuzz</span>
-            </div>
-            <span class="card-desc">Ketik di chat:</span>
+        <section class="card srobot-card" aria-label="Pendaftaran SROBOT">
+          <div class="card-top">
+            <strong class="tier">SROBOT</strong>
+            <span class="gift">SOLO: 30 coin / 5k · TIM: 60 coin / 10k (Sociabuzz)</span>
+          </div>
+          <div class="cmd-row">
             <span class="cmd-box">SROBOT NAMA CHAR</span>
             <span class="example">Contoh: <strong>SROBOT GAARA (BORUTO)</strong></span>
-          </section>
-        </div>
+          </div>
+        </section>
       </section>
 
       <section class="roster-panel" aria-label="Daftar karakter VIP dan SROBOT">
         <div class="section-head">
           <div class="roster-heading">CHAR VIP / SROBOT</div>
-          <div class="section-sub">19 Karakter Khusus</div>
+          <div class="section-sub">19 Karakter</div>
         </div>
         <div class="roster-window">
           <ul class="character-list">
@@ -417,8 +404,8 @@
 
     <footer class="donate-ticker" aria-label="Link Sociabuzz atau donasi">
       <div class="donate-track">
-        <span class="donate-message">Link Sociabuzz / Donate di postingan tersemat atau ketik "sociabuzz.com/herz1209" di browser kamu.</span>
-        <span class="donate-message" aria-hidden="true">Link Sociabuzz / Donate di postingan tersemat atau ketik "sociabuzz.com/herz1209" di browser kamu.</span>
+        <span class="donate-message">Link Sociabuzz / Donate di postingan tersemat atau ketik "https://sociabuzz.com/herzg/tribe" di browser kamu.</span>
+        <span class="donate-message" aria-hidden="true">Link Sociabuzz / Donate di postingan tersemat atau ketik "https://sociabuzz.com/herzg/tribe" di browser kamu.</span>
       </div>
     </footer>
   </main>
@@ -427,7 +414,7 @@
     (() => {
       const characterList = document.querySelector('.character-list');
       const pauseDuration = 3000;
-      const speed = 24;
+      const speed = 28;
       let phase = 'start-pause';
       let phaseStartedAt = null;
       let startTime = null;
@@ -476,6 +463,7 @@
         frameId = requestAnimationFrame(animate);
       };
 
+      window.addEventListener('load', restart);
       window.addEventListener('resize', restart);
       restart();
     })();

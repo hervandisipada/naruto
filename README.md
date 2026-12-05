@@ -87,7 +87,7 @@ Sistem Antrean & Overlay Interaktif untuk Live Streaming TikTok / YouTube / Twit
 
 1. Tambahkan browser source baru dengan URL: `http://localhost:8000/announcement-overlay-landscape.html`.
 2. Atur ukuran source ke **1280 × 536** agar sesuai ukuran optimal overlay.
-3. Versi landscape menampilkan cara daftar (FREE di atas, VIP dan SROBOT berdampingan di bawah), daftar karakter VIP/SROBOT 2 kolom yang ringkas dan mudah dibaca, banner `CHAR DILARANG` tetap di bagian bawah daftar karakter, serta ticker Sociabuzz/Donate selebar overlay di bagian bawah.
+3. Versi landscape menampilkan cara daftar 3 baris 1 kolom (`FREE`, `VIP`, `SROBOT` dengan tarif `SOLO` dan `TIM`), daftar karakter VIP/SROBOT 1 kolom dengan auto-scroll vertikal (tahan 3 detik di awal, 3 detik di akhir, dan 3 detik setelah kembali ke awal), banner `CHAR DILARANG` tetap di bawah, serta ticker Sociabuzz/Donate selebar overlay di bagian bawah.
 
 ### Overlay Turnamen (Lanskap 16:9)
 

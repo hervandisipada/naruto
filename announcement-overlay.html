@@ -149,13 +149,13 @@
     <div class="paid-cards">
       <section class="card vip-card" aria-label="Pendaftaran VIP">
         <strong class="tier">VIP</strong>
-        <span class="gift">Gift 5 coin / 1k di Sociabuzz</span>
+        <span class="gift">SOLO: 5 coin / 1k · TIM: 10 coin / 2k</span>
         <span class="example">Ketik: VIP NAMA CHAR</span>
         <span class="example">Contoh: VIP KIBA (KECIL)</span>
       </section>
       <section class="card srobot-card" aria-label="Pendaftaran SROBOT">
         <strong class="tier">SROBOT</strong>
-        <span class="gift">Gift 30 coin / 5k di Sociabuzz</span>
+        <span class="gift">SOLO: 30 coin / 5k · TIM: 60 coin / 10k</span>
         <span class="example">Ketik: SROBOT NAMA CHAR</span>
         <span class="example">Contoh: SROBOT GAARA (BORUTO)</span>
       </section>
@@ -191,16 +191,18 @@
   <script>
     (() => {
       const windowElement = document.querySelector('.roster-window');
-      const pauseAtBottom = 3000;
+      const pauseDuration = 3000;
       const speed = 24;
+      let phase = 'start-pause';
+      let phaseStartedAt = null;
       let startTime = null;
-      let bottomReachedAt = null;
       let frameId = null;
 
       const restart = () => {
         windowElement.scrollTop = 0;
+        phase = 'start-pause';
+        phaseStartedAt = null;
         startTime = null;
-        bottomReachedAt = null;
         if (frameId !== null) cancelAnimationFrame(frameId);
         frameId = requestAnimationFrame(animate);
       };
@@ -213,22 +215,27 @@
           return;
         }
 
-        if (bottomReachedAt !== null) {
-          if (timestamp - bottomReachedAt >= pauseAtBottom) {
-            windowElement.scrollTop = 0;
-            bottomReachedAt = null;
+        if (phaseStartedAt === null) phaseStartedAt = timestamp;
+
+        if (phase === 'start-pause') {
+          if (timestamp - phaseStartedAt >= pauseDuration) {
+            phase = 'scrolling';
+            phaseStartedAt = timestamp;
             startTime = timestamp;
           }
-        } else {
-          if (startTime === null) startTime = timestamp;
+        } else if (phase === 'scrolling') {
           const distance = ((timestamp - startTime) / 1000) * speed;
           if (distance >= maxScroll) {
             windowElement.scrollTop = maxScroll;
-            bottomReachedAt = timestamp;
-            startTime = null;
+            phase = 'bottom-pause';
+            phaseStartedAt = timestamp;
           } else {
             windowElement.scrollTop = distance;
           }
+        } else if (timestamp - phaseStartedAt >= pauseDuration) {
+          windowElement.scrollTop = 0;
+          phase = 'start-pause';
+          phaseStartedAt = timestamp;
         }
 
         frameId = requestAnimationFrame(animate);
