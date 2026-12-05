@@ -191,7 +191,8 @@
       color: var(--c-white);
       text-align: left;
       text-decoration: none;
-      white-space: nowrap;
+      white-space: normal;
+      line-height: 1.25;
     }
 
     .header-dropdown .tab-btn:hover,
@@ -1451,8 +1452,10 @@
         aria-expanded="false" aria-controls="header-dropdown" onclick="toggleHeaderMenu()">☰</button>
       <nav id="header-dropdown" class="header-dropdown" aria-label="Menu navigasi" hidden>
         <button class="tab-btn active" type="button" onclick="switchTab('admin'); closeHeaderMenu()">Panel Admin</button>
-        <a href="overlay.html" target="_blank" onclick="closeHeaderMenu()">Overlay ↗</a>
-        <a href="tournament.html" target="_blank" onclick="closeHeaderMenu()">TOUR Admin ↗</a>
+        <a href="overlay.html" target="_blank" rel="noopener" onclick="closeHeaderMenu()">Overlay ↗</a>
+        <a href="announcement-overlay-landscape.html" target="_blank" rel="noopener" onclick="closeHeaderMenu()">Info Landscape ↗</a>
+        <a href="tournament.html" target="_blank" rel="noopener" onclick="closeHeaderMenu()">TOUR Admin ↗</a>
+        <a href="tournament-overlay.html" target="_blank" rel="noopener" onclick="closeHeaderMenu()">TOUR Overlay ↗</a>
         <button id="theme-toggle-btn" onclick="toggleTheme(); closeHeaderMenu()" class="btn btn-sm header-theme-toggle"
           title="Ganti mode tema">Tema: Terang</button>
       </nav>
@@ -1983,6 +1986,7 @@
     // Daftar karakter bawaan untuk dropdown SOLO
     const DEFAULT_CHARACTERS = [
       "Asuma",
+      "Asura",
       "Boruto",
       "Boruto (Alat Ninja)",
       "Boruto (Karma)",
@@ -2735,9 +2739,11 @@
 
     // Load Data & Server Sync
     function loadState() {
-      const tournamentAdminLink = document.querySelector('a[href="tournament.html"]');
-      if (tournamentAdminLink && (window.location.search.includes('room=') || window.location.search.includes('key='))) {
-        tournamentAdminLink.href = `tournament.html${window.location.search}`;
+      if (window.location.search.includes('room=') || window.location.search.includes('key=')) {
+        ['tournament.html', 'tournament-overlay.html'].forEach(page => {
+          const link = document.querySelector(`a[href="${page}"]`);
+          if (link) link.href = `${page}${window.location.search}`;
+        });
       }
       const data = localStorage.getItem('koth_naruto_state');
       if (data) {

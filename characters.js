@@ -1,5 +1,6 @@
 window.NARUTO_CHARACTERS = [
   "Asuma",
+  "Asura",
   "Boruto",
   "Boruto (Alat Ninja)",
   "Boruto (Karma)",

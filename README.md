@@ -83,12 +83,11 @@ Sistem Antrean & Overlay Interaktif untuk Live Streaming TikTok / YouTube / Twit
 2. Atur ukuran source ke **400 × 740** seperti overlay KotH (atau sesuaikan antara 720–780 px).
 3. Pengumuman berisi cara daftar FREE/VIP/SROBOT, bonus 5 WS, dan daftar karakter yang scroll berulang otomatis.
 
-### Overlay Pengumuman Pendaftaran (Landscape 16:9)
+### Overlay Pengumuman Pendaftaran (Landscape 1280×536)
 
 1. Tambahkan browser source baru dengan URL: `http://localhost:8000/announcement-overlay-landscape.html`.
-2. Atur ukuran source ke **1920 × 1080** atau ukuran lain dengan rasio **16:9**.
-3. Versi landscape menampilkan cara daftar yang lebih lebar, kartu VIP dan SROBOT pada baris terpisah, serta daftar karakter satu kolom yang scroll vertikal otomatis. Scroll berhenti 3 detik di awal dan di bagian bawah sebelum kembali ke awal; CHAR DILARANG tetap di bagian bawah dan tidak ikut scroll.
-4. Kartu FREE menjelaskan batas pendaftaran satu kali hingga antrean FREE kosong. Ticker Sociabuzz/Donate tampil selebar overlay di bagian bawah dan scroll satu arah dalam loop jika teks terlalu panjang, dengan jarak antarulangan yang lebar. Ticker berhenti 3 detik di awal dan ujung, lalu berhenti 3 detik lagi setelah kembali ke awal.
+2. Atur ukuran source ke **1280 × 536** agar sesuai ukuran optimal overlay.
+3. Versi landscape menampilkan cara daftar (FREE di atas, VIP dan SROBOT berdampingan di bawah), daftar karakter VIP/SROBOT 2 kolom yang ringkas dan mudah dibaca, banner `CHAR DILARANG` tetap di bagian bawah daftar karakter, serta ticker Sociabuzz/Donate selebar overlay di bagian bawah.
 
 ### Overlay Turnamen (Lanskap 16:9)
 
