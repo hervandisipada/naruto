@@ -234,13 +234,6 @@ window.NARUTO_CHARACTER_RULES = (() => {
     const isFreeRestrictedCharacter = (window.NARUTO_VIP_SROBOT_FREE_LOCKED_CHARACTERS || [])
       .some(option => normalizeName(option) === normalized);
 
-    if ((selectedType === 'VIP' || selectedType === 'SROBOT') && !isKnownCharacter) {
-      return {
-        allowed: false,
-        reason: 'TIDAK TERDAFTAR',
-        message: 'Karakter tidak ada di daftar karakter.'
-      };
-    }
     if (selectedType === 'FREE' && (
       isVipSrobotFamilyCharacter(character) ||
       isFreeRestrictedCharacter ||
