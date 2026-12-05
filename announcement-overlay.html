@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Info Pendaftaran</title>
+  <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
   <style>
     :root {
       --panel: rgba(31, 36, 44, .96);
@@ -55,10 +56,29 @@
     }
     .section-label {
       flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
       color: var(--muted);
       font-size: .9rem;
       font-weight: 900;
       letter-spacing: .08em;
+    }
+    .mode-badge {
+      padding: 1px 6px;
+      border: 1px solid rgba(125, 211, 252, .6);
+      border-radius: 4px;
+      background: rgba(14, 116, 144, .45);
+      color: #bae6fd;
+      font-size: .74rem;
+      font-weight: 900;
+      letter-spacing: .05em;
+    }
+    .mode-badge.tim {
+      border-color: rgba(242, 201, 76, .75);
+      background: rgba(161, 98, 7, .5);
+      color: #fef08a;
     }
     .card {
       min-width: 0;
@@ -138,7 +158,10 @@
   <main class="frame">
     <div class="ws-banner">5 WS = DAPAT 1× VIP</div>
 
-    <div class="section-label">CARA DAFTAR</div>
+    <div class="section-label">
+      <span>CARA DAFTAR</span>
+      <span id="mode-badge" class="mode-badge">MODE: SOLO</span>
+    </div>
     <section class="card free-card" aria-label="Pendaftaran FREE">
       <strong class="tier">FREE</strong>
       Follow + tap-tap, lalu ketik:
@@ -149,13 +172,13 @@
     <div class="paid-cards">
       <section class="card vip-card" aria-label="Pendaftaran VIP">
         <strong class="tier">VIP</strong>
-        <span class="gift">SOLO: 5 coin / 1k · TIM: 10 coin / 2k</span>
+        <span class="gift" id="vip-price">Gift 5 coin / 1k di Sociabuzz</span>
         <span class="example">Ketik: VIP NAMA CHAR</span>
         <span class="example">Contoh: VIP KIBA (KECIL)</span>
       </section>
       <section class="card srobot-card" aria-label="Pendaftaran SROBOT">
         <strong class="tier">SROBOT</strong>
-        <span class="gift">SOLO: 30 coin / 5k · TIM: 60 coin / 10k</span>
+        <span class="gift" id="srobot-price">Gift 30 coin / 5k di Sociabuzz</span>
         <span class="example">Ketik: SROBOT NAMA CHAR</span>
         <span class="example">Contoh: SROBOT GAARA (BORUTO)</span>
       </section>
@@ -244,6 +267,108 @@
       window.addEventListener('load', restart);
       window.addEventListener('resize', restart);
       restart();
+    })();
+  </script>
+  <script>
+    (() => {
+      const MODE_PRICING = {
+        solo: {
+          label: 'MODE: SOLO',
+          vip: 'Gift 5 coin / 1k di Sociabuzz',
+          srobot: 'Gift 30 coin / 5k di Sociabuzz'
+        },
+        tim: {
+          label: 'MODE: TIM',
+          vip: 'Gift 10 coin / 2k di Sociabuzz',
+          srobot: 'Gift 60 coin / 10k di Sociabuzz'
+        }
+      };
+
+      const modeBadge = document.getElementById('mode-badge');
+      const vipPrice = document.getElementById('vip-price');
+      const srobotPrice = document.getElementById('srobot-price');
+      const urlParams = new URLSearchParams(window.location.search);
+      const streamKey = urlParams.get('room') || urlParams.get('key') || 'hervandisipada';
+      const mqttTopic = `koth/naruto/${streamKey}`;
+      let lastStateTs = 0;
+
+      const renderModePricing = mode => {
+        const activeMode = mode === 'tim' ? 'tim' : 'solo';
+        const pricing = MODE_PRICING[activeMode];
+        if (modeBadge) {
+          modeBadge.textContent = pricing.label;
+          modeBadge.classList.toggle('tim', activeMode === 'tim');
+        }
+        if (vipPrice) vipPrice.textContent = pricing.vip;
+        if (srobotPrice) srobotPrice.textContent = pricing.srobot;
+      };
+
+      const applyIncomingState = (incoming, { fromStorage = false } = {}) => {
+        if (!incoming || typeof incoming !== 'object') return;
+        const incomingTs = Number(incoming._ts) || 0;
+        if (incomingTs && incomingTs < lastStateTs) return;
+        lastStateTs = incomingTs || Date.now();
+        renderModePricing(incoming.mode);
+        if (!fromStorage) {
+          try {
+            localStorage.setItem('koth_naruto_state', JSON.stringify(incoming));
+          } catch (err) { }
+        }
+      };
+
+      renderModePricing(urlParams.get('mode'));
+
+      try {
+        const raw = localStorage.getItem('koth_naruto_state');
+        if (raw) applyIncomingState(JSON.parse(raw), { fromStorage: true });
+      } catch (err) { }
+
+      window.addEventListener('storage', event => {
+        if (event.key !== 'koth_naruto_state' || !event.newValue) return;
+        try {
+          applyIncomingState(JSON.parse(event.newValue), { fromStorage: true });
+        } catch (err) { }
+      });
+
+      const isLocalHttp = window.location.protocol.startsWith('http') && !window.location.hostname.includes('github.io');
+      if (isLocalHttp) {
+        fetch('/api/state')
+          .then(res => res.ok ? res.json() : null)
+          .then(data => { if (data) applyIncomingState(data); })
+          .catch(() => { });
+
+        const connectSSE = () => {
+          const evtSource = new EventSource('/api/events');
+          evtSource.onmessage = event => {
+            try {
+              applyIncomingState(JSON.parse(event.data));
+            } catch (err) { }
+          };
+          evtSource.onerror = () => {
+            evtSource.close();
+            setTimeout(connectSSE, 3000);
+          };
+        };
+        connectSSE();
+      }
+
+      if (typeof window.mqtt !== 'undefined') {
+        try {
+          const client = window.mqtt.connect('wss://broker.emqx.io:8084/mqtt', {
+            clientId: `info_pt_${Math.random().toString(16).slice(2, 8)}`,
+            clean: true,
+            reconnectPeriod: 2500
+          });
+          client.on('connect', () => {
+            client.subscribe(mqttTopic, { qos: 0 });
+          });
+          client.on('message', (topic, payload) => {
+            try {
+              applyIncomingState(JSON.parse(payload.toString()));
+            } catch (err) { }
+          });
+        } catch (err) { }
+      }
     })();
   </script>
 </body>

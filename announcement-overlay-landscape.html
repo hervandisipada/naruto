@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Info Pendaftaran — Landscape 1280×536</title>
+  <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
   <style>
     :root {
       --frame-bg: rgba(15, 19, 26, .97);
@@ -104,6 +105,31 @@
       font-size: 1.08em;
       font-weight: 900;
       letter-spacing: .06em;
+    }
+
+    .section-title-group {
+      display: flex;
+      align-items: center;
+      gap: .5em;
+    }
+
+    .mode-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: .08em .5em;
+      border-radius: 5px;
+      font-size: .88em;
+      font-weight: 900;
+      letter-spacing: .05em;
+      border: 1px solid rgba(56, 189, 248, .65);
+      background: rgba(14, 116, 144, .45);
+      color: #bae6fd;
+    }
+
+    .mode-badge.tim {
+      border-color: rgba(250, 204, 21, .75);
+      background: rgba(161, 98, 7, .55);
+      color: #fef08a;
     }
 
     .section-sub {
@@ -331,7 +357,10 @@
     <div class="content">
       <section class="registration" aria-label="Cara mendaftar">
         <div class="section-head">
-          <div class="section-label">CARA DAFTAR</div>
+          <div class="section-title-group">
+            <div class="section-label">CARA DAFTAR</div>
+            <span id="mode-badge" class="mode-badge">MODE: SOLO</span>
+          </div>
           <div class="section-sub">Ketik sesuai format di kolom chat</div>
         </div>
 
@@ -350,7 +379,7 @@
         <section class="card vip-card" aria-label="Pendaftaran VIP">
           <div class="card-top">
             <strong class="tier">VIP</strong>
-            <span class="gift">SOLO: 5 coin / 1k · TIM: 10 coin / 2k (Sociabuzz)</span>
+            <span class="gift" id="vip-price">Gift 5 coin / 1k di Sociabuzz</span>
           </div>
           <div class="cmd-row">
             <span class="cmd-box">VIP NAMA CHAR</span>
@@ -361,7 +390,7 @@
         <section class="card srobot-card" aria-label="Pendaftaran SROBOT">
           <div class="card-top">
             <strong class="tier">SROBOT</strong>
-            <span class="gift">SOLO: 30 coin / 5k · TIM: 60 coin / 10k (Sociabuzz)</span>
+            <span class="gift" id="srobot-price">Gift 30 coin / 5k di Sociabuzz</span>
           </div>
           <div class="cmd-row">
             <span class="cmd-box">SROBOT NAMA CHAR</span>
@@ -543,6 +572,108 @@
       window.addEventListener('load', updateMarquee);
       window.addEventListener('resize', updateMarquee);
       updateMarquee();
+    })();
+  </script>
+  <script>
+    (() => {
+      const MODE_PRICING = {
+        solo: {
+          label: 'MODE: SOLO',
+          vip: 'Gift 5 coin / 1k di Sociabuzz',
+          srobot: 'Gift 30 coin / 5k di Sociabuzz'
+        },
+        tim: {
+          label: 'MODE: TIM',
+          vip: 'Gift 10 coin / 2k di Sociabuzz',
+          srobot: 'Gift 60 coin / 10k di Sociabuzz'
+        }
+      };
+
+      const modeBadge = document.getElementById('mode-badge');
+      const vipPrice = document.getElementById('vip-price');
+      const srobotPrice = document.getElementById('srobot-price');
+      const urlParams = new URLSearchParams(window.location.search);
+      const streamKey = urlParams.get('room') || urlParams.get('key') || 'hervandisipada';
+      const mqttTopic = `koth/naruto/${streamKey}`;
+      let lastStateTs = 0;
+
+      const renderModePricing = mode => {
+        const activeMode = mode === 'tim' ? 'tim' : 'solo';
+        const pricing = MODE_PRICING[activeMode];
+        if (modeBadge) {
+          modeBadge.textContent = pricing.label;
+          modeBadge.classList.toggle('tim', activeMode === 'tim');
+        }
+        if (vipPrice) vipPrice.textContent = pricing.vip;
+        if (srobotPrice) srobotPrice.textContent = pricing.srobot;
+      };
+
+      const applyIncomingState = (incoming, { fromStorage = false } = {}) => {
+        if (!incoming || typeof incoming !== 'object') return;
+        const incomingTs = Number(incoming._ts) || 0;
+        if (incomingTs && incomingTs < lastStateTs) return;
+        lastStateTs = incomingTs || Date.now();
+        renderModePricing(incoming.mode);
+        if (!fromStorage) {
+          try {
+            localStorage.setItem('koth_naruto_state', JSON.stringify(incoming));
+          } catch (err) { }
+        }
+      };
+
+      renderModePricing(urlParams.get('mode'));
+
+      try {
+        const raw = localStorage.getItem('koth_naruto_state');
+        if (raw) applyIncomingState(JSON.parse(raw), { fromStorage: true });
+      } catch (err) { }
+
+      window.addEventListener('storage', event => {
+        if (event.key !== 'koth_naruto_state' || !event.newValue) return;
+        try {
+          applyIncomingState(JSON.parse(event.newValue), { fromStorage: true });
+        } catch (err) { }
+      });
+
+      const isLocalHttp = window.location.protocol.startsWith('http') && !window.location.hostname.includes('github.io');
+      if (isLocalHttp) {
+        fetch('/api/state')
+          .then(res => res.ok ? res.json() : null)
+          .then(data => { if (data) applyIncomingState(data); })
+          .catch(() => { });
+
+        const connectSSE = () => {
+          const evtSource = new EventSource('/api/events');
+          evtSource.onmessage = event => {
+            try {
+              applyIncomingState(JSON.parse(event.data));
+            } catch (err) { }
+          };
+          evtSource.onerror = () => {
+            evtSource.close();
+            setTimeout(connectSSE, 3000);
+          };
+        };
+        connectSSE();
+      }
+
+      if (typeof window.mqtt !== 'undefined') {
+        try {
+          const client = window.mqtt.connect('wss://broker.emqx.io:8084/mqtt', {
+            clientId: `info_ls_${Math.random().toString(16).slice(2, 8)}`,
+            clean: true,
+            reconnectPeriod: 2500
+          });
+          client.on('connect', () => {
+            client.subscribe(mqttTopic, { qos: 0 });
+          });
+          client.on('message', (topic, payload) => {
+            try {
+              applyIncomingState(JSON.parse(payload.toString()));
+            } catch (err) { }
+          });
+        } catch (err) { }
+      }
     })();
   </script>
 </body>

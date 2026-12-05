@@ -2740,7 +2740,7 @@
     // Load Data & Server Sync
     function loadState() {
       if (window.location.search.includes('room=') || window.location.search.includes('key=')) {
-        ['tournament.html', 'tournament-overlay.html'].forEach(page => {
+        ['tournament.html', 'tournament-overlay.html', 'announcement-overlay-landscape.html'].forEach(page => {
           const link = document.querySelector(`a[href="${page}"]`);
           if (link) link.href = `${page}${window.location.search}`;
         });
