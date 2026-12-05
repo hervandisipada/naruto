@@ -31,7 +31,7 @@ jobs:
       - name: Prepare static site
         run: |
           mkdir site
-          cp index.html overlay.html tournament.html tournament-overlay.html characters.js tournament.js site/
+          cp *.html *.js site/
           touch site/.nojekyll
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
