@@ -165,22 +165,22 @@
     <section class="card free-card" aria-label="Pendaftaran FREE">
       <strong class="tier">FREE</strong>
       Follow + tap-tap, lalu ketik:
-      <span class="example">DAFTAR FREE NAMA CHAR</span>
-      <span class="example">Contoh: DAFTAR FREE NARUTO LINK KURAMA</span>
+      <span class="example" id="free-cmd">DAFTAR FREE NAMA CHAR</span>
+      <span class="example" id="free-example">Contoh: DAFTAR FREE NARUTO LINK KURAMA</span>
     </section>
 
     <div class="paid-cards">
       <section class="card vip-card" aria-label="Pendaftaran VIP">
         <strong class="tier">VIP</strong>
         <span class="gift" id="vip-price">Gift 5 coin / 1k di Sociabuzz</span>
-        <span class="example">Ketik: VIP NAMA CHAR</span>
-        <span class="example">Contoh: VIP KIBA (KECIL)</span>
+        <span class="example" id="vip-cmd">Ketik: VIP NAMA CHAR</span>
+        <span class="example" id="vip-example">Contoh: VIP KIBA (KECIL)</span>
       </section>
       <section class="card srobot-card" aria-label="Pendaftaran SROBOT">
         <strong class="tier">SROBOT</strong>
         <span class="gift" id="srobot-price">Gift 30 coin / 5k di Sociabuzz</span>
-        <span class="example">Ketik: SROBOT NAMA CHAR</span>
-        <span class="example">Contoh: SROBOT GAARA (BORUTO)</span>
+        <span class="example" id="srobot-cmd">Ketik: SROBOT NAMA CHAR</span>
+        <span class="example" id="srobot-example">Contoh: SROBOT GAARA (BORUTO)</span>
       </section>
     </div>
 
@@ -274,19 +274,37 @@
       const MODE_PRICING = {
         solo: {
           label: 'MODE: SOLO',
+          freeCmd: 'DAFTAR FREE NAMA CHAR',
+          freeExample: 'Contoh: DAFTAR FREE NARUTO LINK KURAMA',
           vip: 'Gift 5 coin / 1k di Sociabuzz',
-          srobot: 'Gift 30 coin / 5k di Sociabuzz'
+          vipCmd: 'Ketik: VIP NAMA CHAR',
+          vipExample: 'Contoh: VIP KIBA (KECIL)',
+          srobot: 'Gift 30 coin / 5k di Sociabuzz',
+          srobotCmd: 'Ketik: SROBOT NAMA CHAR',
+          srobotExample: 'Contoh: SROBOT GAARA (BORUTO)'
         },
         tim: {
           label: 'MODE: TIM',
+          freeCmd: 'DAFTAR FREE 3 NAMA CHAR',
+          freeExample: 'Contoh: DAFTAR FREE NARUTO / SASUKE / SAKURA',
           vip: 'Gift 10 coin / 2k di Sociabuzz',
-          srobot: 'Gift 60 coin / 10k di Sociabuzz'
+          vipCmd: 'Ketik: VIP 3 NAMA CHAR',
+          vipExample: 'Contoh: VIP KIBA / HINATA / SHINO',
+          srobot: 'Gift 60 coin / 10k di Sociabuzz',
+          srobotCmd: 'Ketik: SROBOT 3 NAMA CHAR',
+          srobotExample: 'Contoh: SROBOT GAARA / SHISUI / MITSUKI'
         }
       };
 
       const modeBadge = document.getElementById('mode-badge');
+      const freeCmd = document.getElementById('free-cmd');
+      const freeExample = document.getElementById('free-example');
       const vipPrice = document.getElementById('vip-price');
+      const vipCmd = document.getElementById('vip-cmd');
+      const vipExample = document.getElementById('vip-example');
       const srobotPrice = document.getElementById('srobot-price');
+      const srobotCmd = document.getElementById('srobot-cmd');
+      const srobotExample = document.getElementById('srobot-example');
       const urlParams = new URLSearchParams(window.location.search);
       const streamKey = urlParams.get('room') || urlParams.get('key') || 'hervandisipada';
       const mqttTopic = `koth/naruto/${streamKey}`;
@@ -299,8 +317,14 @@
           modeBadge.textContent = pricing.label;
           modeBadge.classList.toggle('tim', activeMode === 'tim');
         }
+        if (freeCmd) freeCmd.textContent = pricing.freeCmd;
+        if (freeExample) freeExample.textContent = pricing.freeExample;
         if (vipPrice) vipPrice.textContent = pricing.vip;
+        if (vipCmd) vipCmd.textContent = pricing.vipCmd;
+        if (vipExample) vipExample.textContent = pricing.vipExample;
         if (srobotPrice) srobotPrice.textContent = pricing.srobot;
+        if (srobotCmd) srobotCmd.textContent = pricing.srobotCmd;
+        if (srobotExample) srobotExample.textContent = pricing.srobotExample;
       };
 
       const applyIncomingState = (incoming, { fromStorage = false } = {}) => {

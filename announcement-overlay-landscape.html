@@ -370,8 +370,8 @@
             <span class="card-desc">Follow + tap-tap, lalu ketik:</span>
           </div>
           <div class="cmd-row">
-            <span class="cmd-box">DAFTAR FREE NAMA CHAR</span>
-            <span class="example">Contoh: <strong>DAFTAR FREE NARUTO LINK KURAMA</strong></span>
+            <span class="cmd-box" id="free-cmd">DAFTAR FREE NAMA CHAR</span>
+            <span class="example" id="free-example">Contoh: <strong>DAFTAR FREE NARUTO LINK KURAMA</strong></span>
           </div>
           <div class="free-note">FREE hanya bisa daftar 1x. Jika ingin daftar lagi, tunggu sampai antrean FREE kosong.</div>
         </section>
@@ -382,8 +382,8 @@
             <span class="gift" id="vip-price">Gift 5 coin / 1k di Sociabuzz</span>
           </div>
           <div class="cmd-row">
-            <span class="cmd-box">VIP NAMA CHAR</span>
-            <span class="example">Contoh: <strong>VIP KIBA (KECIL)</strong></span>
+            <span class="cmd-box" id="vip-cmd">VIP NAMA CHAR</span>
+            <span class="example" id="vip-example">Contoh: <strong>VIP KIBA (KECIL)</strong></span>
           </div>
         </section>
 
@@ -393,8 +393,8 @@
             <span class="gift" id="srobot-price">Gift 30 coin / 5k di Sociabuzz</span>
           </div>
           <div class="cmd-row">
-            <span class="cmd-box">SROBOT NAMA CHAR</span>
-            <span class="example">Contoh: <strong>SROBOT GAARA (BORUTO)</strong></span>
+            <span class="cmd-box" id="srobot-cmd">SROBOT NAMA CHAR</span>
+            <span class="example" id="srobot-example">Contoh: <strong>SROBOT GAARA (BORUTO)</strong></span>
           </div>
         </section>
       </section>
@@ -579,23 +579,51 @@
       const MODE_PRICING = {
         solo: {
           label: 'MODE: SOLO',
+          freeCmd: 'DAFTAR FREE NAMA CHAR',
+          freeExample: 'DAFTAR FREE NARUTO LINK KURAMA',
           vip: 'Gift 5 coin / 1k di Sociabuzz',
-          srobot: 'Gift 30 coin / 5k di Sociabuzz'
+          vipCmd: 'VIP NAMA CHAR',
+          vipExample: 'VIP KIBA (KECIL)',
+          srobot: 'Gift 30 coin / 5k di Sociabuzz',
+          srobotCmd: 'SROBOT NAMA CHAR',
+          srobotExample: 'SROBOT GAARA (BORUTO)'
         },
         tim: {
           label: 'MODE: TIM',
+          freeCmd: 'DAFTAR FREE 3 NAMA CHAR',
+          freeExample: 'DAFTAR FREE NARUTO / SASUKE / SAKURA',
           vip: 'Gift 10 coin / 2k di Sociabuzz',
-          srobot: 'Gift 60 coin / 10k di Sociabuzz'
+          vipCmd: 'VIP 3 NAMA CHAR',
+          vipExample: 'VIP KIBA / HINATA / SHINO',
+          srobot: 'Gift 60 coin / 10k di Sociabuzz',
+          srobotCmd: 'SROBOT 3 NAMA CHAR',
+          srobotExample: 'SROBOT GAARA / SHISUI / MITSUKI'
         }
       };
 
       const modeBadge = document.getElementById('mode-badge');
+      const freeCmd = document.getElementById('free-cmd');
+      const freeExample = document.getElementById('free-example');
       const vipPrice = document.getElementById('vip-price');
+      const vipCmd = document.getElementById('vip-cmd');
+      const vipExample = document.getElementById('vip-example');
       const srobotPrice = document.getElementById('srobot-price');
+      const srobotCmd = document.getElementById('srobot-cmd');
+      const srobotExample = document.getElementById('srobot-example');
       const urlParams = new URLSearchParams(window.location.search);
       const streamKey = urlParams.get('room') || urlParams.get('key') || 'hervandisipada';
       const mqttTopic = `koth/naruto/${streamKey}`;
       let lastStateTs = 0;
+
+      const setExampleText = (el, exampleText) => {
+        if (!el) return;
+        const strong = el.querySelector('strong');
+        if (strong) {
+          strong.textContent = exampleText;
+        } else {
+          el.textContent = `Contoh: ${exampleText}`;
+        }
+      };
 
       const renderModePricing = mode => {
         const activeMode = mode === 'tim' ? 'tim' : 'solo';
@@ -604,8 +632,14 @@
           modeBadge.textContent = pricing.label;
           modeBadge.classList.toggle('tim', activeMode === 'tim');
         }
+        if (freeCmd) freeCmd.textContent = pricing.freeCmd;
+        setExampleText(freeExample, pricing.freeExample);
         if (vipPrice) vipPrice.textContent = pricing.vip;
+        if (vipCmd) vipCmd.textContent = pricing.vipCmd;
+        setExampleText(vipExample, pricing.vipExample);
         if (srobotPrice) srobotPrice.textContent = pricing.srobot;
+        if (srobotCmd) srobotCmd.textContent = pricing.srobotCmd;
+        setExampleText(srobotExample, pricing.srobotExample);
       };
 
       const applyIncomingState = (incoming, { fromStorage = false } = {}) => {
