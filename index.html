@@ -1453,6 +1453,7 @@
       <nav id="header-dropdown" class="header-dropdown" aria-label="Menu navigasi" hidden>
         <button class="tab-btn active" type="button" onclick="switchTab('admin'); closeHeaderMenu()">Panel Admin</button>
         <a href="overlay.html" target="_blank" rel="noopener" onclick="closeHeaderMenu()">Overlay ↗</a>
+        <a href="overlay-landscape.html" target="_blank" rel="noopener" onclick="closeHeaderMenu()">Overlay Landscape ↗</a>
         <a href="announcement-overlay-landscape.html" target="_blank" rel="noopener" onclick="closeHeaderMenu()">Info Landscape ↗</a>
         <a href="tournament.html" target="_blank" rel="noopener" onclick="closeHeaderMenu()">TOUR Admin ↗</a>
         <a href="tournament-overlay.html" target="_blank" rel="noopener" onclick="closeHeaderMenu()">TOUR Overlay ↗</a>
@@ -2740,7 +2741,7 @@
     // Load Data & Server Sync
     function loadState() {
       if (window.location.search.includes('room=') || window.location.search.includes('key=')) {
-        ['tournament.html', 'tournament-overlay.html', 'announcement-overlay-landscape.html'].forEach(page => {
+        ['overlay.html', 'overlay-landscape.html', 'tournament.html', 'tournament-overlay.html', 'announcement-overlay-landscape.html'].forEach(page => {
           const link = document.querySelector(`a[href="${page}"]`);
           if (link) link.href = `${page}${window.location.search}`;
         });

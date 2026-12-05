@@ -71,11 +71,11 @@ Sistem Antrean & Overlay Interaktif untuk Live Streaming TikTok / YouTube / Twit
    - **Tinggi (Height):** `740` (atau `720` - `780`)
 5. Simpan dan letakkan overlay di pojok kanan bawah atau area kosong live stream Anda.
 
-### Overlay KotH Landscape (16:9)
+### Overlay KotH Landscape (1280×536)
 
 1. Tambahkan browser source baru dengan URL `http://localhost:8000/overlay-landscape.html`.
-2. Atur ukuran source ke **1920 × 1080** atau ukuran lain dengan rasio **16:9**.
-3. Tampilan arena berada di bagian atas. Pada antrean, SROBOT dan VIP ada di kiri, sedangkan FREE di kanan.
+2. Atur ukuran source ke **1280 × 536**.
+3. `NOTE` dan `TOP WS` (beserta badge `MODE`) berada di paling atas, diikuti `ARENA` penuh di bawahnya, dan antrean terbagi 50% kiri (`SROBOT` dan `VIP`) dan 50% kanan (`FREE`).
 
 ### Overlay Pengumuman Pendaftaran
 
