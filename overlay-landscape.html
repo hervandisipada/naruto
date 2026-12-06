@@ -799,7 +799,7 @@
         <div class="p-stats p-stats-p1">
           <div class="p-ws">
             <span>WS: <span id="p1-ws">0</span></span>
-            <span id="p1-bonus" class="bonus-badge" style="display:none;">+1 MATCH</span>
+            <span id="p1-bonus" class="bonus-badge" style="display:none;">+10 VIP</span>
           </div>
           <div class="p-ticket">Match: <b id="p1-tickets">-</b></div>
         </div>
@@ -811,7 +811,7 @@
         <div class="p-stats p-stats-p2">
           <div class="p-ws">
             <span>WS: <span id="p2-ws">0</span></span>
-            <span id="p2-bonus" class="bonus-badge" style="display:none;">+1 MATCH</span>
+            <span id="p2-bonus" class="bonus-badge" style="display:none;">+10 VIP</span>
           </div>
           <div class="p-ticket">Match: <b id="p2-tickets">-</b></div>
         </div>
@@ -1272,16 +1272,20 @@
       charEl.title = player.char || fChar;
       wsEl.innerText = player.ws || 0;
 
+      const matches = Number(player.matchesLeft) || 0;
+      const isBonusActive = Boolean(player.bonusAnimUntil && Date.now() < player.bonusAnimUntil);
+      const bonusAmount = player.bonusAmount !== undefined ? Number(player.bonusAmount) : 1;
+      const base = player.bonusBase !== undefined ? Number(player.bonusBase) : Math.max(0, matches - bonusAmount);
       let ticketText = player.matchesLeft;
-      if (player.bonusAnimUntil && Date.now() < player.bonusAnimUntil) {
-        ticketText = `${player.bonusBase}+1`;
+      if (isBonusActive) {
+        if (bonusAmount > 0) ticketText = `${base}+${bonusAmount}`;
         setTimeout(() => renderOverlay(), (player.bonusAnimUntil - Date.now()) + 50);
       }
       ticketsEl.innerText = ticketText;
 
       if (bonusEl) {
-        if (player.bonusAnimUntil && Date.now() < player.bonusAnimUntil) {
-          bonusEl.innerText = '+1 MATCH';
+        if (isBonusActive) {
+          bonusEl.innerText = player.bonusLabel || `+${bonusAmount} MATCH`;
           bonusEl.style.display = 'inline-block';
         } else {
           bonusEl.style.display = 'none';

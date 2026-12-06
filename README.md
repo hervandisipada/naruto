@@ -25,10 +25,11 @@ Sistem Antrean & Overlay Interaktif untuk Live Streaming TikTok / YouTube / Twit
    - Pemain pemenang otomatis menjadi King di slot P1 untuk match berikutnya.
    - P1 vs P2: Admin dapat memilih penantang dari antrean atau menukar posisi slot pemain kapan saja dengan tombol Swap (⇄).
 
-2. **Bonus Win Streak (WS 5x = +1 Tiket)**:
-   - Setiap kali pemain mencapai kelipatan 5x Win Streak (5x, 10x, 15x, dst), sistem otomatis memberikan **+1 Tiket Pertandingan** ke sisa tiket pemain.
-   - Pada Live Overlay akan muncul badge animasi **`🎁 +1 TIKET`**.
-   - Muncul notifikasi popup perayaan di Panel Admin.
+2. **Challenge Win Streak (10 WS = +10× VIP di Mode Aktif)**:
+   - Setiap kali pemain mencapai kelipatan 10x Win Streak (10x, 20x, 30x, dst) pada mode yang sedang dimainkan (`SOLO` atau `TIM`), sistem otomatis menambahkan **+10× VIP**.
+   - Untuk pemain **FREE** dan **VIP**, +10 match langsung ditambahkan ke sisa match pemain; jika pemain **FREE** kalah setelah menyentuh WS $\ge 10$, tier-nya otomatis berubah menjadi **VIP** membawa perolehan match VIP tersebut.
+   - Untuk pemain **SROBOT**, +10× VIP otomatis masuk ke **Tabungan** mode yang sedang dimainkan.
+   - Pada Live Overlay akan muncul badge animasi **`+10 VIP`** selama 5 detik.
 
 3. **Status Free Match & Fire Effect**:
    - Pemain pemenang (King) yang memiliki WS $\ge 1$ bermain secara **FREE MATCH** (tiket tidak dipotong lagi di match ke-2 dan seterusnya selama mempertahankan tahta).
@@ -81,7 +82,7 @@ Sistem Antrean & Overlay Interaktif untuk Live Streaming TikTok / YouTube / Twit
 
 1. Tambahkan browser source baru dengan URL: `http://localhost:8000/announcement-overlay.html`.
 2. Atur ukuran source ke **400 × 740** seperti overlay KotH (atau sesuaikan antara 720–780 px).
-3. Pengumuman berisi cara daftar FREE/VIP/SROBOT, challenge 10 WS = 10× VIP (di mode yang sedang dimainkan), dan daftar karakter yang scroll berulang otomatis.
+3. Pengumuman berisi cara daftar FREE/VIP/SROBOT, challenge 10 WS = 10× VIP, dan daftar karakter yang scroll berulang otomatis.
 
 ### Overlay Pengumuman Pendaftaran (Landscape 1280×536)
 

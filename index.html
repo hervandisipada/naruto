@@ -1520,8 +1520,8 @@
             <div id="p1-char" class="player-char">-</div>
             <div class="player-stats">
               <span>WS: <span id="p1-ws" class="stat-val">0</span> <span id="p1-bonus-badge" class="badge"
-                  style="display:none; background:var(--c-dark); color:var(--c-white); font-size:0.72rem; border:1px solid var(--c-slate);">+1
-                  Match</span></span>
+                  style="display:none; background:var(--c-dark); color:var(--c-white); font-size:0.72rem; border:1px solid var(--c-slate);">+10
+                  VIP</span></span>
               <span style="cursor:pointer;" onclick="promptEditTickets('p1')" title="Klik untuk edit match">Match: <span
                   id="p1-matches" class="stat-val">0</span></span>
             </div>
@@ -1555,8 +1555,8 @@
             <div id="p2-char" class="player-char">-</div>
             <div class="player-stats">
               <span>WS: <span id="p2-ws" class="stat-val">0</span> <span id="p2-bonus-badge" class="badge"
-                  style="display:none; background:var(--c-dark); color:var(--c-white); font-size:0.75rem; border:1px solid var(--c-slate);">+1
-                  Match</span></span>
+                  style="display:none; background:var(--c-dark); color:var(--c-white); font-size:0.75rem; border:1px solid var(--c-slate);">+10
+                  VIP</span></span>
               <span style="cursor:pointer;" onclick="promptEditTickets('p2')" title="Klik untuk edit match">Match: <span
                   id="p2-matches" class="stat-val">0</span></span>
             </div>
@@ -1818,7 +1818,7 @@
           </div>
           <div style="text-align: right;">
             <div class="overlay-ws">WS: <span id="ov-p1-ws">0</span> <span id="ov-p1-bonus" class="free-streak-badge"
-                style="display:none; background:#a855f7;">+1 MATCH</span></div>
+                style="display:none; background:#a855f7;">+10 VIP</span></div>
             <div style="font-size:0.75rem; color:#aaa;">Match: <span id="ov-p1-m">0</span></div>
           </div>
         </div>
@@ -1832,7 +1832,7 @@
           </div>
           <div style="text-align: right;">
             <div class="overlay-ws">WS: <span id="ov-p2-ws">0</span> <span id="ov-p2-bonus" class="free-streak-badge"
-                style="display:none; background:#a855f7;">+1 MATCH</span></div>
+                style="display:none; background:#a855f7;">+10 VIP</span></div>
             <div style="font-size:0.75rem; color:#aaa;">Match: <span id="ov-p2-m">0</span></div>
           </div>
         </div>
@@ -3822,6 +3822,74 @@
       if (changed) saveState();
     }
 
+    function findMatchingTierPlayer(list, name, tierLabel) {
+      if (!Array.isArray(list) || !name) return null;
+      const normName = String(name).trim().toLowerCase();
+      return list.find(p =>
+        p && p.name && p.name.trim().toLowerCase() === normName &&
+        getTierLabel(p.type) === tierLabel
+      ) || null;
+    }
+
+    function addVipMatchesToSaved(playerName, charName, rewardMatches, modeData = state) {
+      if (!Array.isArray(modeData.saved)) modeData.saved = [];
+      const existingVip = findMatchingTierPlayer(modeData.saved, playerName, 'VIP');
+      if (existingVip) {
+        existingVip.matchesLeft = (Number(existingVip.matchesLeft) || 0) + rewardMatches;
+        if ((!existingVip.char || existingVip.char === '-') && charName && charName !== '-') {
+          existingVip.char = charName;
+        }
+        if (!existingVip.savedAt) existingVip.savedAt = Date.now();
+      } else {
+        modeData.saved.push({
+          id: `ws10-vip-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+          name: playerName,
+          char: charName && charName !== '-' ? charName : 'TBA',
+          matchesLeft: rewardMatches,
+          ws: 0,
+          type: 'VIP',
+          savedAt: Date.now()
+        });
+      }
+      sortSaved(modeData);
+    }
+
+    function applyWs10ChallengeReward(winner) {
+      if (!winner || winner.ws <= 0 || winner.ws % 10 !== 0) return;
+      const winnerTier = getTierLabel(winner.type);
+      const rewardMatches = 10;
+      const activeModeLabel = appData.mode.toUpperCase();
+
+      winner.bonusBase = Number(winner.matchesLeft) || 0;
+      winner.bonusLabel = '+10 VIP';
+      winner.bonusAnimUntil = Date.now() + 5000;
+
+      if (winnerTier === 'SB') {
+        winner.bonusAmount = 0;
+        addVipMatchesToSaved(winner.name, winner.char, rewardMatches, state);
+        showToast(`🏆 ${winner.name} mencapai ${winner.ws} WS! +${rewardMatches}× VIP masuk ke Tabungan ${activeModeLabel}.`);
+      } else {
+        winner.bonusAmount = rewardMatches;
+        winner.matchesLeft = winner.bonusBase + rewardMatches;
+        showToast(`🏆 ${winner.name} mencapai ${winner.ws} WS! +${rewardMatches}× VIP ditambahkan (${activeModeLabel}).`);
+      }
+    }
+
+    function formatArenaBonusDisplay(player) {
+      const matches = Number(player && player.matchesLeft) || 0;
+      const isBonusActive = Boolean(player && player.bonusAnimUntil && Date.now() < player.bonusAnimUntil);
+      if (!isBonusActive) {
+        return { ticketText: String(matches), badgeText: '', msLeft: 0 };
+      }
+      const bonusAmount = player.bonusAmount !== undefined ? Number(player.bonusAmount) : 1;
+      const base = player.bonusBase !== undefined ? Number(player.bonusBase) : Math.max(0, matches - bonusAmount);
+      return {
+        ticketText: bonusAmount > 0 ? `${base}+${bonusAmount}` : String(matches),
+        badgeText: player.bonusLabel || `+${bonusAmount} MATCH`,
+        msLeft: player.bonusAnimUntil - Date.now()
+      };
+    }
+
     // Trigger Win Logika Pertandingan: PEMENANG SELALU KE P1 UNTUK NEXT MATCH
     function triggerWin(winnerRole) {
       const winner = winnerRole === 'p1' ? state.p1 : state.p2;
@@ -3836,39 +3904,56 @@
         return;
       }
 
-      // 1. UPDATE WINNER & BONUS WS KELIPATAN 5 (WS 5x = +1 MATCH)
+      // 1. UPDATE WINNER & CHALLENGE 10 WS (+10x VIP DI MODE YANG SEDANG DIMAINKAN)
       winner.ws += 1; // Win streak bertambah
-
-      if (winner.ws > 0 && winner.ws % 5 === 0) {
-        winner.bonusBase = winner.matchesLeft;
-        winner.matchesLeft += 1; // Bonus +1 match
-        winner.bonusAnimUntil = Date.now() + 5000; // Notif 'Match: 1+1' selama 5 detik lalu otomatis jadi Match: 2
-      }
+      applyWs10ChallengeReward(winner);
 
       // Update TOP WS jika menang dan WS lebih tinggi dari rekor sesi
       checkAndUpdateTopRecord(winner);
 
       // 2. UPDATE LOSER
+      const prevLoserWs = Number(loser.ws) || 0;
+      const convertedFreeToVip = getTierLabel(loser.type) === 'FREE' && prevLoserWs >= 10;
+      if (convertedFreeToVip) {
+        loser.type = 'VIP';
+      }
       loser.ws = 0; // WS reset ke 0 karena kalah
+      delete loser.bonusBase;
+      delete loser.bonusAmount;
+      delete loser.bonusLabel;
+      delete loser.bonusAnimUntil;
 
       // Penanganan Pemain Kalah: Auto reset karakter jika match masih ada
       if (loser.matchesLeft > 0) {
         loser.char = '-'; // Auto reset karakter ke '-'
+        const vipUpgradeNotice = convertedFreeToVip
+          ? `\n🎉 Mencapai ${prevLoserWs} WS! Tier otomatis berubah dari FREE → VIP.`
+          : '';
         const backToQueue = confirm(
-          `[ ${loser.name} ] KALAH!\nWS di-reset ke 0.\nSisa Match: ${loser.matchesLeft}.\n\nKembalikan ke MATCH QUEUE?`
+          `[ ${loser.name} ] KALAH!${vipUpgradeNotice}\nWS di-reset ke 0.\nSisa Match${convertedFreeToVip ? ' VIP' : ''}: ${loser.matchesLeft}.\n\nKembalikan ke MATCH QUEUE?`
         );
 
         if (backToQueue) {
           delete loser.savedAt;
-          enqueueAtQueueEnd(state, loser);
+          const existingQueueVip = convertedFreeToVip ? findMatchingTierPlayer(state.queue, loser.name, 'VIP') : null;
+          if (existingQueueVip) {
+            existingQueueVip.matchesLeft = (Number(existingQueueVip.matchesLeft) || 0) + (Number(loser.matchesLeft) || 0);
+          } else {
+            enqueueAtQueueEnd(state, loser);
+          }
           sortQueue();
         } else {
-          const saveDulu = confirm(`Simpan [ ${loser.name} ] ke LIST TABUNGAN?`);
+          const saveDulu = confirm(`Simpan [ ${loser.name} ] (${getTierLabel(loser.type)}) ke LIST TABUNGAN?`);
           if (saveDulu) {
             // PERTAHANKAN TIER: SROBOT, VIP, atau FREE tetap melekat!
             if (!loser.type || loser.type === 'SAVE') loser.type = 'FREE';
-            loser.savedAt = Date.now();
-            state.saved.push(loser);
+            const existingSavedVip = convertedFreeToVip ? findMatchingTierPlayer(state.saved, loser.name, 'VIP') : null;
+            if (existingSavedVip) {
+              existingSavedVip.matchesLeft = (Number(existingSavedVip.matchesLeft) || 0) + (Number(loser.matchesLeft) || 0);
+            } else {
+              loser.savedAt = Date.now();
+              state.saved.push(loser);
+            }
             sortSaved();
           }
         }
@@ -4407,25 +4492,22 @@
         document.getElementById('p1-char').innerText = formatChar(state.p1.char);
         document.getElementById('p1-ws').innerText = state.p1.ws;
 
-        // WS 5 bonus notification
-        let p1TicketText = String(state.p1.matchesLeft);
-        if (state.p1.bonusAnimUntil && Date.now() < state.p1.bonusAnimUntil) {
-          const base = state.p1.bonusBase !== undefined ? state.p1.bonusBase : (state.p1.matchesLeft - 1);
-          p1TicketText = `${base}+1`;
-          const remaining = state.p1.bonusAnimUntil - Date.now();
-          setTimeout(renderAll, remaining + 50);
+        // WS challenge bonus notification
+        const p1Bonus = formatArenaBonusDisplay(state.p1);
+        if (p1Bonus.msLeft > 0) {
+          setTimeout(renderAll, p1Bonus.msLeft + 50);
         }
-        document.getElementById('p1-matches').innerText = p1TicketText;
+        document.getElementById('p1-matches').innerText = p1Bonus.ticketText;
 
         if (p1BtnGroup) p1BtnGroup.style.display = 'flex';
         if (p1EmptyNotice) p1EmptyNotice.style.display = 'none';
         if (p1DemoteBtn) p1DemoteBtn.style.display = 'inline-flex';
 
-        // P1 Bonus Badge (kelipatan 5 WS)
+        // P1 Bonus Badge
         const p1BonusBadge = document.getElementById('p1-bonus-badge');
         if (p1BonusBadge) {
-          if (state.p1.bonusAnimUntil && Date.now() < state.p1.bonusAnimUntil) {
-            p1BonusBadge.innerText = '+1 Match';
+          if (p1Bonus.msLeft > 0) {
+            p1BonusBadge.innerText = p1Bonus.badgeText;
             p1BonusBadge.style.display = 'inline-block';
           } else {
             p1BonusBadge.style.display = 'none';
@@ -4481,25 +4563,22 @@
         document.getElementById('p2-char').innerText = formatChar(state.p2.char);
         document.getElementById('p2-ws').innerText = state.p2.ws;
 
-        // WS 5 bonus notification
-        let p2TicketText = String(state.p2.matchesLeft);
-        if (state.p2.bonusAnimUntil && Date.now() < state.p2.bonusAnimUntil) {
-          const base = state.p2.bonusBase !== undefined ? state.p2.bonusBase : (state.p2.matchesLeft - 1);
-          p2TicketText = `${base}+1`;
-          const remaining = state.p2.bonusAnimUntil - Date.now();
-          setTimeout(renderAll, remaining + 50);
+        // WS challenge bonus notification
+        const p2Bonus = formatArenaBonusDisplay(state.p2);
+        if (p2Bonus.msLeft > 0) {
+          setTimeout(renderAll, p2Bonus.msLeft + 50);
         }
-        document.getElementById('p2-matches').innerText = p2TicketText;
+        document.getElementById('p2-matches').innerText = p2Bonus.ticketText;
 
         if (p2BtnGroup) p2BtnGroup.style.display = 'flex';
         if (p2EmptyNotice) p2EmptyNotice.style.display = 'none';
         if (p2DemoteBtn) p2DemoteBtn.style.display = 'inline-flex';
 
-        // P2 Bonus Badge (kelipatan 5 WS)
+        // P2 Bonus Badge
         const p2BonusBadge = document.getElementById('p2-bonus-badge');
         if (p2BonusBadge) {
-          if (state.p2.bonusAnimUntil && Date.now() < state.p2.bonusAnimUntil) {
-            p2BonusBadge.innerText = '+1 Match';
+          if (p2Bonus.msLeft > 0) {
+            p2BonusBadge.innerText = p2Bonus.badgeText;
             p2BonusBadge.style.display = 'inline-block';
           } else {
             p2BonusBadge.style.display = 'none';
@@ -4892,19 +4971,19 @@
 
       // P1
       if (state.p1) {
+        const ovP1Bonus = formatArenaBonusDisplay(state.p1);
         document.getElementById('ov-p1-name').innerText = state.p1.name;
         document.getElementById('ov-p1-char').innerText = formatChar(state.p1.char);
         document.getElementById('ov-p1-ws').innerText = state.p1.ws || 0;
-        let ovP1Tickets = String(state.p1.matchesLeft);
-        if (state.p1.bonusAnimUntil && Date.now() < state.p1.bonusAnimUntil) {
-          const base = state.p1.bonusBase !== undefined ? state.p1.bonusBase : (state.p1.matchesLeft - 1);
-          ovP1Tickets = `${base}+1`;
-        }
-        document.getElementById('ov-p1-m').innerText = ovP1Tickets;
+        document.getElementById('ov-p1-m').innerText = ovP1Bonus.ticketText;
         const ovB1El = document.getElementById('ov-p1-bonus');
         if (ovB1El) {
-          ovB1El.innerText = '+1 MATCH';
-          ovB1El.style.display = (state.p1.bonusAnimUntil && Date.now() < state.p1.bonusAnimUntil) ? 'inline-block' : 'none';
+          if (ovP1Bonus.msLeft > 0) {
+            ovB1El.innerText = ovP1Bonus.badgeText;
+            ovB1El.style.display = 'inline-block';
+          } else {
+            ovB1El.style.display = 'none';
+          }
         }
       } else {
         document.getElementById('ov-p1-name').innerText = "Menunggu...";
@@ -4917,19 +4996,19 @@
 
       // P2
       if (state.p2) {
+        const ovP2Bonus = formatArenaBonusDisplay(state.p2);
         document.getElementById('ov-p2-name').innerText = state.p2.name;
         document.getElementById('ov-p2-char').innerText = formatChar(state.p2.char);
         document.getElementById('ov-p2-ws').innerText = state.p2.ws || 0;
-        let ovP2Tickets = String(state.p2.matchesLeft);
-        if (state.p2.bonusAnimUntil && Date.now() < state.p2.bonusAnimUntil) {
-          const base = state.p2.bonusBase !== undefined ? state.p2.bonusBase : (state.p2.matchesLeft - 1);
-          ovP2Tickets = `${base}+1`;
-        }
-        document.getElementById('ov-p2-m').innerText = ovP2Tickets;
+        document.getElementById('ov-p2-m').innerText = ovP2Bonus.ticketText;
         const ovB2El = document.getElementById('ov-p2-bonus');
         if (ovB2El) {
-          ovB2El.innerText = '+1 MATCH';
-          ovB2El.style.display = (state.p2.bonusAnimUntil && Date.now() < state.p2.bonusAnimUntil) ? 'inline-block' : 'none';
+          if (ovP2Bonus.msLeft > 0) {
+            ovB2El.innerText = ovP2Bonus.badgeText;
+            ovB2El.style.display = 'inline-block';
+          } else {
+            ovB2El.style.display = 'none';
+          }
         }
       } else {
         document.getElementById('ov-p2-name').innerText = "Menunggu...";

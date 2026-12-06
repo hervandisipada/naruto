@@ -1072,7 +1072,7 @@
         <div class="p-right">
           <div class="p-ws">
             WS: <span id="p1-ws">0</span>
-            <span id="p1-bonus" class="bonus-badge" style="display:none;">+1 MATCH</span>
+            <span id="p1-bonus" class="bonus-badge" style="display:none;">+10 VIP</span>
           </div>
           <div class="p-ticket">Match: <b id="p1-tickets">0</b></div>
         </div>
@@ -1085,7 +1085,7 @@
         <div class="p-left-p2">
           <div class="p-ws">
             WS: <span id="p2-ws">0</span>
-            <span id="p2-bonus" class="bonus-badge" style="display:none;">+1 MATCH</span>
+            <span id="p2-bonus" class="bonus-badge" style="display:none;">+10 VIP</span>
           </div>
           <div class="p-ticket">Match: <b id="p2-tickets">0</b></div>
         </div>
@@ -1620,6 +1620,21 @@
         }).join('<span class="rec-divider">•</span>');
       }
 
+      const formatBonusDisplay = player => {
+        const matches = Number(player && player.matchesLeft) || 0;
+        const isBonusActive = Boolean(player && player.bonusAnimUntil && Date.now() < player.bonusAnimUntil);
+        if (!isBonusActive) {
+          return { ticketText: matches, badgeText: '', msLeft: 0 };
+        }
+        const bonusAmount = player.bonusAmount !== undefined ? Number(player.bonusAmount) : 1;
+        const base = player.bonusBase !== undefined ? Number(player.bonusBase) : Math.max(0, matches - bonusAmount);
+        return {
+          ticketText: bonusAmount > 0 ? `${base}+${bonusAmount}` : matches,
+          badgeText: player.bonusLabel || `+${bonusAmount} MATCH`,
+          msLeft: player.bonusAnimUntil - Date.now()
+        };
+      };
+
       // Slot 1 (P1) - Menggunakan Label Tier (Bukan King/Penantang)
       const slot1 = document.getElementById('slot-p1');
       const p1RoleTag = document.getElementById('p1-role-tag');
@@ -1649,18 +1664,16 @@
         }
         p1Ws.innerText = state.p1.ws || 0;
 
-        // Match: 1+1 lalu 5 detik otomatis terjumlah jadi 2
-        let p1TicketText = state.p1.matchesLeft;
-        if (state.p1.bonusAnimUntil && Date.now() < state.p1.bonusAnimUntil) {
-          p1TicketText = `${state.p1.bonusBase}+1`;
-          const msLeft = state.p1.bonusAnimUntil - Date.now();
-          setTimeout(() => renderOverlay(), msLeft + 50);
+        // Match: base+10 lalu 5 detik otomatis terjumlah
+        const p1BonusInfo = formatBonusDisplay(state.p1);
+        if (p1BonusInfo.msLeft > 0) {
+          setTimeout(() => renderOverlay(), p1BonusInfo.msLeft + 50);
         }
-        p1Tickets.innerText = p1TicketText;
+        p1Tickets.innerText = p1BonusInfo.ticketText;
 
         if (p1Bonus) {
-          if (state.p1.bonusAnimUntil && Date.now() < state.p1.bonusAnimUntil) {
-            p1Bonus.innerText = '+1 MATCH';
+          if (p1BonusInfo.msLeft > 0) {
+            p1Bonus.innerText = p1BonusInfo.badgeText;
             p1Bonus.style.display = 'inline-block';
           } else {
             p1Bonus.style.display = 'none';
@@ -1707,18 +1720,16 @@
         }
         p2Ws.innerText = state.p2.ws || 0;
 
-        // Match: 1+1 lalu 5 detik otomatis terjumlah jadi 2
-        let p2TicketText = state.p2.matchesLeft;
-        if (state.p2.bonusAnimUntil && Date.now() < state.p2.bonusAnimUntil) {
-          p2TicketText = `${state.p2.bonusBase}+1`;
-          const msLeft = state.p2.bonusAnimUntil - Date.now();
-          setTimeout(() => renderOverlay(), msLeft + 50);
+        // Match: base+10 lalu 5 detik otomatis terjumlah
+        const p2BonusInfo = formatBonusDisplay(state.p2);
+        if (p2BonusInfo.msLeft > 0) {
+          setTimeout(() => renderOverlay(), p2BonusInfo.msLeft + 50);
         }
-        p2Tickets.innerText = p2TicketText;
+        p2Tickets.innerText = p2BonusInfo.ticketText;
 
         if (p2Bonus) {
-          if (state.p2.bonusAnimUntil && Date.now() < state.p2.bonusAnimUntil) {
-            p2Bonus.innerText = '+1 MATCH';
+          if (p2BonusInfo.msLeft > 0) {
+            p2Bonus.innerText = p2BonusInfo.badgeText;
             p2Bonus.style.display = 'inline-block';
           } else {
             p2Bonus.style.display = 'none';
