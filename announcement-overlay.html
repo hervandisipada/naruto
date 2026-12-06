@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -17,8 +18,12 @@
       --blue: #7dd3fc;
     }
 
-    * { box-sizing: border-box; }
-    html, body {
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
       width: 100%;
       height: 100%;
       margin: 0;
@@ -27,7 +32,12 @@
       color: var(--text);
       font-family: Consolas, "Courier New", monospace;
     }
-    body { display: grid; place-items: center; }
+
+    body {
+      display: grid;
+      place-items: center;
+    }
+
     .frame {
       width: min(100vw, calc(100vh * 400 / 720));
       height: min(100vh, calc(100vw * 720 / 400));
@@ -43,6 +53,7 @@
       background: var(--panel);
       box-shadow: 0 8px 30px #0008;
     }
+
     .ws-banner {
       flex: 0 0 auto;
       padding: 7px;
@@ -53,7 +64,9 @@
       text-align: center;
       font-size: clamp(.85rem, 4vw, 1rem);
       font-weight: 900;
+      line-height: 1.25;
     }
+
     .section-label {
       flex: 0 0 auto;
       display: flex;
@@ -65,6 +78,7 @@
       font-weight: 900;
       letter-spacing: .08em;
     }
+
     .mode-badge {
       padding: 1px 6px;
       border: 1px solid rgba(125, 211, 252, .6);
@@ -75,11 +89,13 @@
       font-weight: 900;
       letter-spacing: .05em;
     }
+
     .mode-badge.tim {
       border-color: rgba(242, 201, 76, .75);
       background: rgba(161, 98, 7, .5);
       color: #fef08a;
     }
+
     .card {
       min-width: 0;
       padding: 7px 8px;
@@ -89,32 +105,64 @@
       font-size: clamp(.67rem, 3.2vw, .79rem);
       line-height: 1.35;
     }
-    .free-card { flex: 0 0 auto; border-left: 4px solid var(--green); }
+
+    .free-card {
+      flex: 0 0 auto;
+      border-left: 4px solid var(--green);
+    }
+
     .paid-cards {
       flex: 0 0 auto;
       display: grid;
       grid-template-columns: 1fr;
       gap: 7px;
     }
-    .vip-card { border-left: 4px solid var(--blue); }
-    .srobot-card { border-left: 4px solid var(--accent); }
+
+    .vip-card {
+      border-left: 4px solid var(--blue);
+    }
+
+    .srobot-card {
+      border-left: 4px solid var(--accent);
+    }
+
     .tier {
       display: block;
       margin-bottom: 3px;
       font-size: .84rem;
       font-weight: 900;
     }
-    .free-card .tier { color: var(--green); }
-    .vip-card .tier { color: var(--blue); }
-    .srobot-card .tier { color: var(--accent); }
-    .gift { color: var(--muted); }
-    .example { display: block; margin-top: 3px; color: var(--text); font-weight: 800; }
+
+    .free-card .tier {
+      color: var(--green);
+    }
+
+    .vip-card .tier {
+      color: var(--blue);
+    }
+
+    .srobot-card .tier {
+      color: var(--accent);
+    }
+
+    .gift {
+      color: var(--muted);
+    }
+
+    .example {
+      display: block;
+      margin-top: 3px;
+      color: var(--text);
+      font-weight: 800;
+    }
+
     .roster-heading {
       flex: 0 0 auto;
       color: var(--accent);
       font-size: .96rem;
       font-weight: 900;
     }
+
     .roster-window {
       min-height: 0;
       flex: 1 1 auto;
@@ -124,6 +172,7 @@
       border-radius: 7px;
       background: rgba(18, 22, 28, .9);
     }
+
     .character-list {
       display: flex;
       flex-direction: column;
@@ -132,6 +181,7 @@
       padding: 0 0 5px;
       list-style: none;
     }
+
     .character-list li {
       padding: 3px 5px;
       border-bottom: 1px solid rgba(197, 203, 212, .16);
@@ -140,6 +190,7 @@
       font-weight: 700;
       line-height: 1.2;
     }
+
     .banned {
       flex: 0 0 auto;
       padding: 7px;
@@ -151,12 +202,16 @@
       font-size: .78rem;
       font-weight: 900;
     }
-    .banned strong { color: #fff; }
+
+    .banned strong {
+      color: #fff;
+    }
   </style>
 </head>
+
 <body>
   <main class="frame">
-    <div class="ws-banner">5 WS = DAPAT 1× VIP</div>
+    <div class="ws-banner">10 WS = DAPAT 10× VIP<br>DI MODE YANG SEDANG DIMAINKAN</div>
 
     <div class="section-label">
       <span>CARA DAFTAR</span>
@@ -189,7 +244,7 @@
       <ul class="character-list" id="character-list">
         <li>Darui (Semua)</li>
         <li>Gaara (Boruto)</li>
-        <li>Guy Perang PDS</li>
+        <li>Guy PDS</li>
         <li>Hanzou</li>
         <li>Hashirama (Edo Tensei)</li>
         <li>Ino (Kecil)</li>
@@ -396,4 +451,5 @@
     })();
   </script>
 </body>
+
 </html>

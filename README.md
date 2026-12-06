@@ -81,7 +81,7 @@ Sistem Antrean & Overlay Interaktif untuk Live Streaming TikTok / YouTube / Twit
 
 1. Tambahkan browser source baru dengan URL: `http://localhost:8000/announcement-overlay.html`.
 2. Atur ukuran source ke **400 × 740** seperti overlay KotH (atau sesuaikan antara 720–780 px).
-3. Pengumuman berisi cara daftar FREE/VIP/SROBOT, bonus 5 WS, dan daftar karakter yang scroll berulang otomatis.
+3. Pengumuman berisi cara daftar FREE/VIP/SROBOT, challenge 10 WS = 10× VIP (di mode yang sedang dimainkan), dan daftar karakter yang scroll berulang otomatis.
 
 ### Overlay Pengumuman Pendaftaran (Landscape 1280×536)
 

@@ -163,7 +163,7 @@ window.NARUTO_CHARACTERS = [
 window.NARUTO_VIP_SROBOT_CHARACTERS = [
   "Darui (Semua)",
   "Gaara (Boruto)",
-  "Guy Perang PDS",
+  "Guy PDS",
   "Hanzou",
   "Hashirama (Edo Tensei)",
   "Ino (Kecil)",

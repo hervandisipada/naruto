@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -20,8 +21,12 @@
       --red: #f87171;
     }
 
-    * { box-sizing: border-box; }
-    html, body {
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
       width: 100%;
       height: 100%;
       margin: 0;
@@ -30,6 +35,7 @@
       color: var(--text);
       font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
     }
+
     body {
       position: relative;
       width: 100%;
@@ -38,6 +44,7 @@
       overflow: hidden;
       background: transparent;
     }
+
     .frame {
       position: fixed;
       top: 50%;
@@ -67,10 +74,11 @@
       border-radius: 7px;
       background: linear-gradient(90deg, rgba(113, 63, 18, .8), rgba(161, 98, 7, .6), rgba(113, 63, 18, .8));
       color: #fef08a;
-      font-size: 30px;
+      font-size: 28px;
       line-height: 1.15;
       font-weight: 900;
-      letter-spacing: .05em;
+      letter-spacing: .04em;
+      white-space: nowrap;
       text-shadow: 0 1px 2px rgba(0, 0, 0, .85);
     }
 
@@ -81,7 +89,8 @@
       gap: 8px;
     }
 
-    .registration, .roster-panel {
+    .registration,
+    .roster-panel {
       min-width: 0;
       min-height: 0;
       padding: 6px 10px;
@@ -106,7 +115,8 @@
       border-bottom: 1px solid rgba(148, 163, 184, .25);
     }
 
-    .section-label, .roster-heading {
+    .section-label,
+    .roster-heading {
       color: var(--accent);
       font-size: 24px;
       line-height: 1.1;
@@ -164,9 +174,17 @@
       line-height: 1.12;
     }
 
-    .free-card { border-left: 6px solid var(--green); }
-    .vip-card { border-left: 6px solid var(--accent); }
-    .srobot-card { border-left: 6px solid var(--purple); }
+    .free-card {
+      border-left: 6px solid var(--green);
+    }
+
+    .vip-card {
+      border-left: 6px solid var(--accent);
+    }
+
+    .srobot-card {
+      border-left: 6px solid var(--purple);
+    }
 
     .card-top {
       display: flex;
@@ -203,7 +221,8 @@
       color: #ffffff;
     }
 
-    .card-desc, .gift {
+    .card-desc,
+    .gift {
       color: #ffffff;
       font-size: 23px;
       line-height: 1.12;
@@ -211,8 +230,13 @@
       white-space: nowrap;
     }
 
-    .vip-card .gift { color: #fef08a; }
-    .srobot-card .gift { color: #e9d5ff; }
+    .vip-card .gift {
+      color: #fef08a;
+    }
+
+    .srobot-card .gift {
+      color: #e9d5ff;
+    }
 
     .cmd-row {
       display: flex;
@@ -240,9 +264,20 @@
       white-space: nowrap;
     }
 
-    .free-card .cmd-box { color: #bbf7d0; border-color: rgba(74, 222, 128, .55); }
-    .vip-card .cmd-box { color: #fef08a; border-color: rgba(250, 204, 21, .55); }
-    .srobot-card .cmd-box { color: #e9d5ff; border-color: rgba(192, 132, 252, .6); }
+    .free-card .cmd-box {
+      color: #bbf7d0;
+      border-color: rgba(74, 222, 128, .55);
+    }
+
+    .vip-card .cmd-box {
+      color: #fef08a;
+      border-color: rgba(250, 204, 21, .55);
+    }
+
+    .srobot-card .cmd-box {
+      color: #e9d5ff;
+      border-color: rgba(192, 132, 252, .6);
+    }
 
     .example {
       min-width: 0;
@@ -429,9 +464,10 @@
     }
   </style>
 </head>
+
 <body>
   <main class="frame">
-    <div class="ws-banner">5 WS = DAPAT 1× VIP</div>
+    <div class="ws-banner">10 WS = DAPAT 10× VIP DI MODE YANG SEDANG DIMAINKAN</div>
 
     <div class="content">
       <section class="registration" aria-label="Cara mendaftar">
@@ -495,7 +531,7 @@
           <ul class="character-list">
             <li>Darui (Semua)</li>
             <li>Gaara (Boruto)</li>
-            <li>Guy Perang PDS</li>
+            <li>Guy PDS</li>
             <li>Hanzou</li>
             <li>Hashirama (Edo Tensei)</li>
             <li>Ino (Kecil)</li>
@@ -520,7 +556,8 @@
 
     <footer class="donate-ticker" aria-label="Link Sociabuzz atau donasi">
       <div class="donate-marquee-wrap">
-        <span id="donate-text" class="donate-content">Link Sociabuzz / Donate di postingan tersemat atau ketik "https://sociabuzz.com/herzg/tribe" di browser kamu.</span>
+        <span id="donate-text" class="donate-content">Link Sociabuzz / Donate di postingan tersemat atau ketik
+          "sociabuzz.com/herzg/tribe" di browser kamu.</span>
       </div>
     </footer>
   </main>
@@ -817,4 +854,5 @@
     })();
   </script>
 </body>
+
 </html>
