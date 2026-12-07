@@ -1,0 +1,14 @@
+{
+  "name": "naruto-koth-tiktok-listener",
+  "version": "1.0.0",
+  "description": "Lightweight TikTok Live chat (!join) listener for Termux (Android) publishing to Naruto KotH MQTT queue",
+  "type": "module",
+  "main": "tiktok-listener.js",
+  "scripts": {
+    "start": "node tiktok-listener.js"
+  },
+  "dependencies": {
+    "mqtt": "^5.0.0",
+    "tiktok-live-connector": "^2.0.0"
+  }
+}

@@ -1580,7 +1580,24 @@
 
       <!-- FORM TAMBAH PEMAIN -->
       <div class="card">
-        <div class="card-title">Tambah Pemain</div>
+        <div class="card-title" style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
+          <span>Tambah Pemain</span>
+          <span id="mqtt-sync-status-badge" style="font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: rgba(148, 163, 184, 0.2); color: var(--text-muted); border: 1px solid var(--border-color);">MQTT: Menghubungkan...</span>
+        </div>
+        <div id="tiktok-autojoin-bar" style="background: var(--panel-subtle); border: 1px solid var(--border-color); border-radius: 8px; padding: 8px 10px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
+          <div style="min-width: 0; flex: 1;">
+            <label style="display: flex; align-items: center; gap: 6px; margin: 0; cursor: pointer; font-size: 0.82rem; font-weight: 700; color: var(--text-light);">
+              <input type="checkbox" id="toggle-tiktok-autojoin" checked onchange="setTikTokAutoJoinEnabled(this.checked)">
+              <span>Auto-Join TikTok Live (<code>!free</code> / <code>!vip</code> / <code>!sb</code> / <code>!ganti</code>)</span>
+            </label>
+            <div id="tiktok-topic-info" style="font-size: 0.72rem; color: var(--text-muted); margin-top: 2px; word-break: break-all;"></div>
+            <div id="tiktok-last-event" style="font-size: 0.72rem; color: var(--text-muted); margin-top: 2px; word-break: break-word;">Status: Menunggu koneksi MQTT...</div>
+          </div>
+          <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+            <span id="tiktok-autojoin-count" style="font-size: 0.74rem; font-weight: 700; color: var(--text-muted); white-space: nowrap;">Masuk: 0</span>
+            <button type="button" class="btn btn-sm btn-blue" onclick="testTikTokMqttJoin()" title="Kirim tes !join lewat MQTT untuk memastikan koneksi laptop <-> broker berjalan">Tes MQTT</button>
+          </div>
+        </div>
         <form id="add-player-form" onsubmit="handleAddPlayer(event)">
           <div class="form-group">
             <label>Tier *</label>
@@ -2396,23 +2413,32 @@
     }
 
     // === SISTEM CEK DUPLIKAT PEMAIN (BOLEH SAMA JIKA BEDA TIER FREE/VIP/SROBOT) ===
-    function checkDuplicatePlayer(name, targetType) {
+    function checkDuplicatePlayer(name, targetType, tiktokId) {
       if (!name || typeof name !== 'string') return null;
       const clean = name.trim().toLowerCase();
       if (!clean || clean === '-' || clean === 'menunggu...' || clean === 'tba') return null;
 
+      const cleanTiktokId = tiktokId ? String(tiktokId).trim().toLowerCase() : '';
       const selectedTier = targetType || (document.getElementById('input-type') && document.getElementById('input-type').value) || 'FREE';
       const targetTierLabel = getTierLabel(selectedTier);
 
+      const isSamePlayerInTier = (p) => {
+        if (!p || getTierLabel(p.type) !== targetTierLabel) return false;
+        if (cleanTiktokId && p.tiktokId && String(p.tiktokId).trim().toLowerCase() === cleanTiktokId) {
+          return true;
+        }
+        return Boolean(p.name && p.name.trim().toLowerCase() === clean);
+      };
+
       // 1. Cek Arena (P1 / P2) dengan tier yang sama
-      if (state.p1 && state.p1.name && state.p1.name.trim().toLowerCase() === clean && getTierLabel(state.p1.type) === targetTierLabel) {
+      if (isSamePlayerInTier(state.p1)) {
         return {
           location: 'Arena (P1)',
           player: state.p1,
           message: `Pemain "${state.p1.name}" (${targetTierLabel}) sedang bermain di Arena (P1)`
         };
       }
-      if (state.p2 && state.p2.name && state.p2.name.trim().toLowerCase() === clean && getTierLabel(state.p2.type) === targetTierLabel) {
+      if (isSamePlayerInTier(state.p2)) {
         return {
           location: 'Arena (P2)',
           player: state.p2,
@@ -2422,9 +2448,7 @@
 
       // 2. Cek Match Queue dengan tier yang sama
       if (Array.isArray(state.queue)) {
-        const qIdx = state.queue.findIndex(p =>
-          p && p.name && p.name.trim().toLowerCase() === clean && getTierLabel(p.type) === targetTierLabel
-        );
+        const qIdx = state.queue.findIndex(isSamePlayerInTier);
         if (qIdx !== -1) {
           const p = state.queue[qIdx];
           return {
@@ -2438,9 +2462,7 @@
 
       // 3. Cek List Tabungan (Saved) dengan tier yang sama
       if (Array.isArray(state.saved)) {
-        const sIdx = state.saved.findIndex(p =>
-          p && p.name && p.name.trim().toLowerCase() === clean && getTierLabel(p.type) === targetTierLabel
-        );
+        const sIdx = state.saved.findIndex(isSamePlayerInTier);
         if (sIdx !== -1) {
           const p = state.saved[sIdx];
           return {
@@ -2544,6 +2566,10 @@
     const urlParams = new URLSearchParams(window.location.search);
     let streamKey = urlParams.get('room') || urlParams.get('key') || localStorage.getItem('koth_stream_key') || 'hervandisipada';
     const MQTT_TOPIC = `koth/naruto/${streamKey}`;
+    const MQTT_TIKTOK_JOIN_TOPIC = `${MQTT_TOPIC}/tiktok-join`;
+    let tiktokAutoJoinEnabled = localStorage.getItem('koth_tiktok_auto_join') !== 'false';
+    let tiktokAutoJoinCount = 0;
+    const processedTikTokJoinIds = new Set();
 
     // Undo & Redo History System
     let undoStack = [];
@@ -3007,8 +3033,437 @@
       }, 2000);
     }
 
+    function setTikTokStatusLog(text, isError = false) {
+      const el = document.getElementById('tiktok-last-event');
+      if (!el) return;
+      el.textContent = text;
+      el.style.color = isError ? '#f87171' : 'var(--text-muted)';
+    }
+
+    function testTikTokMqttJoin() {
+      if (!cloudMqttClient || !cloudMqttClient.connected) {
+        setTikTokStatusLog('Tes gagal: MQTT belum terhubung di browser ini.', true);
+        showToast('❌ MQTT belum terhubung!');
+        return;
+      }
+      const suffix = Math.random().toString(36).slice(2, 6).toUpperCase();
+      const testPayload = {
+        name: `TesTikTok_${suffix}`,
+        char: 'Naruto',
+        tier: 'free',
+        ts: Date.now(),
+        msgId: `test-${Date.now()}-${suffix}`
+      };
+      setTikTokStatusLog(`Mengirim tes ke ${MQTT_TIKTOK_JOIN_TOPIC}...`);
+      cloudMqttClient.publish(MQTT_TIKTOK_JOIN_TOPIC, JSON.stringify(testPayload), { qos: 0, retain: false }, (err) => {
+        if (err) {
+          setTikTokStatusLog(`Gagal kirim tes: ${err.message || err}`, true);
+        }
+      });
+    }
+
+    function updateMqttStatusUI(statusText, isConnected) {
+      const badge = document.getElementById('mqtt-sync-status-badge');
+      if (badge) {
+        badge.textContent = statusText;
+        badge.style.background = isConnected ? 'rgba(34, 197, 94, 0.16)' : 'rgba(239, 68, 68, 0.14)';
+        badge.style.color = isConnected ? '#22c55e' : '#f87171';
+        badge.style.borderColor = isConnected ? 'rgba(34, 197, 94, 0.4)' : 'rgba(239, 68, 68, 0.35)';
+      }
+      const topicEl = document.getElementById('tiktok-topic-info');
+      if (topicEl) {
+        topicEl.textContent = `Room: ${streamKey} • Topic: ${MQTT_TIKTOK_JOIN_TOPIC}`;
+      }
+      const toggleEl = document.getElementById('toggle-tiktok-autojoin');
+      if (toggleEl) {
+        toggleEl.checked = tiktokAutoJoinEnabled;
+      }
+    }
+
+    function setTikTokAutoJoinEnabled(enabled) {
+      tiktokAutoJoinEnabled = Boolean(enabled);
+      try {
+        localStorage.setItem('koth_tiktok_auto_join', String(tiktokAutoJoinEnabled));
+      } catch (e) { }
+      showToast(tiktokAutoJoinEnabled ? '📱 Auto-Join TikTok Live AKTIF' : '⏸️ Auto-Join TikTok Live DIJEDA');
+    }
+
+    function sanitizeIncomingText(value, maxLength) {
+      return String(value || '')
+        .replace(/[\u0000-\u001F\u007F-\u009F\u200B-\u200D\uFEFF]/g, '')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .slice(0, maxLength);
+    }
+
+    function normalizeIncomingTier(rawTier) {
+      const upper = sanitizeIncomingText(rawTier || 'FREE', 20).toUpperCase();
+      if (!upper || upper === 'FREE') return 'FREE';
+      if (upper === 'VIP') return 'VIP';
+      if (upper === 'SROBOT' || upper === 'SB' || upper === 'FAST' || upper === 'VVIP' || upper === 'SROBOT++') {
+        return 'SROBOT';
+      }
+      return null;
+    }
+
+    function resolveSingleIncomingCharacter(cleanedPart, canonicalTier) {
+      const options = getAddPlayerCharacterOptions();
+      const normLoose = window.NARUTO_CHARACTER_RULES && window.NARUTO_CHARACTER_RULES.normalizeLoose;
+      const matched = options.find(opt =>
+        normalizeCharacterName(opt) === normalizeCharacterName(cleanedPart) ||
+        (normLoose && normLoose(opt) === normLoose(cleanedPart))
+      );
+      const candidateChar = matched || cleanedPart;
+      const availability = getCharacterAvailability(candidateChar, canonicalTier);
+      return { candidateChar, availability };
+    }
+
+    function resolveIncomingCharacter(rawChar, canonicalTier) {
+      const cleanedChar = sanitizeIncomingText(rawChar, 80);
+      if (!cleanedChar) return { char: 'TBA', notice: '' };
+
+      if (appData.mode === 'tim') {
+        const parts = cleanedChar
+          .split(/\s*(?:\/|,|\+|&|\|)\s*/)
+          .map(p => sanitizeIncomingText(p, 40))
+          .filter(Boolean);
+        if (parts.length === 0) return { char: 'TBA', notice: '' };
+
+        const resolvedParts = [];
+        for (const part of parts) {
+          const { candidateChar, availability } = resolveSingleIncomingCharacter(part, canonicalTier);
+          if (!availability.allowed) {
+            return {
+              char: 'TBA',
+              notice: ` (Char "${candidateChar}" ${availability.reason}, diset TBA)`
+            };
+          }
+          resolvedParts.push(candidateChar);
+        }
+        return { char: resolvedParts.join(' / '), notice: '' };
+      }
+
+      const { candidateChar, availability } = resolveSingleIncomingCharacter(cleanedChar, canonicalTier);
+      if (!availability.allowed) {
+        return {
+          char: 'TBA',
+          notice: ` (Char "${candidateChar}" ${availability.reason}, diset TBA)`
+        };
+      }
+      return { char: candidateChar, notice: '' };
+    }
+
+    function findPlayerLocationInTier(cleanName, cleanTiktokId, canonicalTier) {
+      const targetTierLabel = getTierLabel(canonicalTier);
+      const cleanLower = cleanName.trim().toLowerCase();
+      const matchesIdentity = (p) => {
+        if (!p || getTierLabel(p.type) !== targetTierLabel) return false;
+        if (cleanTiktokId && p.tiktokId && String(p.tiktokId).trim().toLowerCase() === cleanTiktokId) {
+          return true;
+        }
+        return Boolean(p.name && p.name.trim().toLowerCase() === cleanLower);
+      };
+
+      if (Array.isArray(state.queue)) {
+        const idx = state.queue.findIndex(matchesIdentity);
+        if (idx !== -1) {
+          return { container: 'queue', index: idx, player: state.queue[idx], locationLabel: 'Match Queue' };
+        }
+      }
+      if (matchesIdentity(state.p1)) {
+        return { container: 'p1', index: -1, player: state.p1, locationLabel: 'Arena (P1)' };
+      }
+      if (matchesIdentity(state.p2)) {
+        return { container: 'p2', index: -1, player: state.p2, locationLabel: 'Arena (P2)' };
+      }
+      if (Array.isArray(state.saved)) {
+        const idx = state.saved.findIndex(matchesIdentity);
+        if (idx !== -1) {
+          return { container: 'saved', index: idx, player: state.saved[idx], locationLabel: 'List Tabungan' };
+        }
+      }
+      return null;
+    }
+
+    function applyTikTokPlayerMetadata(player, cleanName, cleanTiktokId) {
+      if (!player) return;
+      if (cleanTiktokId) {
+        player.tiktokId = cleanTiktokId;
+        player.name = cleanName;
+      }
+      registerUserHistory(cleanName);
+    }
+
+    function updatePlayerCharFromTikTok(target, rawChar, cleanName, cleanTiktokId) {
+      const cleanedChar = sanitizeIncomingText(rawChar, 80);
+      if (!cleanedChar) {
+        setTikTokStatusLog(`Komen ${getTierLabel(target.player.type)} dari ${cleanName} tanpa nama karakter.`);
+        return false;
+      }
+
+      const { char, notice } = resolveIncomingCharacter(cleanedChar, target.player.type);
+      if (char === 'TBA') {
+        setTikTokStatusLog(`Ubah char ${cleanName} ditolak${notice}`, true);
+        showToast(`⛔ Char untuk ${cleanName} ditolak${notice}`);
+        return false;
+      }
+
+      target.player.char = char;
+      applyTikTokPlayerMetadata(target.player, cleanName, cleanTiktokId);
+      saveState();
+      setTikTokStatusLog(`Char diupdate (${target.locationLabel}): ${cleanName} → ${char}`);
+      showToast(`🥋 Char TikTok: ${cleanName} → ${char}`);
+      return true;
+    }
+
+    function handleTikTokSetCharAction(cleanName, cleanTiktokId, rawChar) {
+      const target = findPlayerLocationInTier(cleanName, cleanTiktokId, 'VIP')
+        || findPlayerLocationInTier(cleanName, cleanTiktokId, 'SROBOT');
+      if (!target) {
+        setTikTokStatusLog(`Komen !vip char diabaikan: ${cleanName} belum ada di antrean VIP.`);
+        return;
+      }
+      updatePlayerCharFromTikTok(target, rawChar, cleanName, cleanTiktokId);
+    }
+
+    function handleTikTokChangeCharAction(cleanName, cleanTiktokId, rawChar) {
+      const findInAnyTier = () => {
+        for (const tier of ['SROBOT', 'VIP', 'FREE']) {
+          const found = findPlayerLocationInTier(cleanName, cleanTiktokId, tier);
+          if (found) return found;
+        }
+        return null;
+      };
+      const target = findInAnyTier();
+      if (!target) {
+        setTikTokStatusLog(`Komen !ganti diabaikan: ${cleanName} belum ada di antrean/arena.`);
+        return;
+      }
+      updatePlayerCharFromTikTok(target, rawChar, cleanName, cleanTiktokId);
+    }
+
+    function handleTikTokUpgradeSrobotAction(cleanName, cleanTiktokId, rawChar) {
+      const rawSrobotStatus = (state.tierStatus && state.tierStatus['SROBOT']) || 'AKTIF';
+      if (isTierStatusClosed(rawSrobotStatus)) {
+        const msg = `Upgrade SROBOT ditolak: ${cleanName} (Tier SROBOT sedang ${getStatusLabel(rawSrobotStatus)})`;
+        setTikTokStatusLog(msg, true);
+        showToast(`⛔ ${msg}`);
+        return;
+      }
+
+      const vipMatch = findPlayerLocationInTier(cleanName, cleanTiktokId, 'VIP');
+      const srobotMatch = findPlayerLocationInTier(cleanName, cleanTiktokId, 'SROBOT');
+      const vipMatches = vipMatch ? (Number(vipMatch.player.matchesLeft) || 0) : 0;
+
+      if (vipMatch && vipMatches >= 6) {
+        const srobotToAdd = Math.floor(vipMatches / 6);
+        const usedVip = srobotToAdd * 6;
+        const remainingVip = vipMatches - usedVip;
+        const cleanedChar = sanitizeIncomingText(rawChar, 80);
+        let charNotice = '';
+        let resolvedChar = '';
+
+        if (cleanedChar) {
+          const res = resolveIncomingCharacter(cleanedChar, 'SROBOT');
+          if (res.char !== 'TBA') resolvedChar = res.char;
+          charNotice = res.notice;
+        }
+
+        if (srobotMatch) {
+          srobotMatch.player.matchesLeft = (Number(srobotMatch.player.matchesLeft) || 0) + srobotToAdd;
+          if (resolvedChar) srobotMatch.player.char = resolvedChar;
+          applyTikTokPlayerMetadata(srobotMatch.player, cleanName, cleanTiktokId);
+
+          if (remainingVip > 0) {
+            vipMatch.player.matchesLeft = remainingVip;
+          } else if (vipMatch.container === 'queue') {
+            state.queue.splice(vipMatch.index, 1);
+          } else if (vipMatch.container === 'saved') {
+            state.saved.splice(vipMatch.index, 1);
+          } else if (vipMatch.container === 'p1') {
+            state.p1 = null;
+          } else if (vipMatch.container === 'p2') {
+            state.p2 = null;
+          }
+        } else if (remainingVip === 0) {
+          vipMatch.player.type = 'SROBOT';
+          vipMatch.player.matchesLeft = srobotToAdd;
+          if (resolvedChar) vipMatch.player.char = resolvedChar;
+          applyTikTokPlayerMetadata(vipMatch.player, cleanName, cleanTiktokId);
+        } else {
+          vipMatch.player.matchesLeft = remainingVip;
+          const fallbackChar = resolvedChar || (vipMatch.player.char && vipMatch.player.char !== '-' ? vipMatch.player.char : 'TBA');
+          const newSrobot = {
+            id: `tt-sb-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+            name: cleanName,
+            char: fallbackChar,
+            matchesLeft: srobotToAdd,
+            ws: 0,
+            type: 'SROBOT'
+          };
+          if (cleanTiktokId) newSrobot.tiktokId = cleanTiktokId;
+          registerUserHistory(cleanName);
+          if (vipMatch.container === 'saved') {
+            newSrobot.savedAt = Date.now();
+            state.saved.push(newSrobot);
+          } else {
+            enqueueAtQueueEnd(state, newSrobot);
+          }
+        }
+
+        sortQueue();
+        sortSaved();
+        saveState();
+
+        const sisaText = remainingVip > 0 ? `, sisa ${remainingVip} VIP` : '';
+        const msg = `Upgrade SROBOT: ${cleanName} (${usedVip} VIP → +${srobotToAdd} SROBOT${sisaText})${charNotice}`;
+        setTikTokStatusLog(msg);
+        showToast(`🚀 ${msg}`);
+        return;
+      }
+
+      if (srobotMatch && sanitizeIncomingText(rawChar, 80)) {
+        updatePlayerCharFromTikTok(srobotMatch, rawChar, cleanName, cleanTiktokId);
+        return;
+      }
+
+      const rejectMsg = `Upgrade SROBOT ditolak: ${cleanName} baru punya ${vipMatches}/6 match VIP`;
+      setTikTokStatusLog(rejectMsg, true);
+      showToast(`⛔ ${rejectMsg}`);
+    }
+
+    function handleIncomingTikTokJoin(rawPayload) {
+      if (!tiktokAutoJoinEnabled) {
+        setTikTokStatusLog('Pesan TikTok masuk, tapi Auto-Join sedang dimatikan (uncheck).');
+        return;
+      }
+
+      let payload;
+      try {
+        payload = JSON.parse(rawPayload.toString());
+      } catch (e) {
+        setTikTokStatusLog('Pesan TikTok gagal diparse (bukan JSON valid).', true);
+        return;
+      }
+      if (!payload || typeof payload !== 'object' || Array.isArray(payload)) return;
+
+      const msgId = sanitizeIncomingText(payload.msgId || '', 64);
+      if (msgId) {
+        if (processedTikTokJoinIds.has(msgId)) return;
+        processedTikTokJoinIds.add(msgId);
+        if (processedTikTokJoinIds.size > 200) {
+          const oldest = processedTikTokJoinIds.values().next().value;
+          processedTikTokJoinIds.delete(oldest);
+        }
+      }
+
+      const cleanName = sanitizeIncomingText(payload.name, 40);
+      const lowerName = cleanName.toLowerCase();
+      if (!cleanName || ['-', 'menunggu...', 'tba', 'kosong'].includes(lowerName)) {
+        setTikTokStatusLog('Pesan TikTok diabaikan: nama kosong/tidak valid.', true);
+        return;
+      }
+      const cleanTiktokId = sanitizeIncomingText(payload.tiktokId || '', 40).toLowerCase();
+      const action = sanitizeIncomingText(payload.action || '', 30).toLowerCase();
+
+      try {
+        if (action === 'set_char') {
+          handleTikTokSetCharAction(cleanName, cleanTiktokId, payload.char);
+          return;
+        }
+        if (action === 'change_char') {
+          handleTikTokChangeCharAction(cleanName, cleanTiktokId, payload.char);
+          return;
+        }
+        if (action === 'upgrade_srobot') {
+          handleTikTokUpgradeSrobotAction(cleanName, cleanTiktokId, payload.char);
+          return;
+        }
+
+        const canonicalTier = normalizeIncomingTier(payload.tier);
+        if (!canonicalTier) {
+          setTikTokStatusLog(`Pesan dari ${cleanName} ditolak: tier tidak valid.`, true);
+          return;
+        }
+
+        const rawTierStatus = (state.tierStatus && state.tierStatus[canonicalTier]) || 'AKTIF';
+        if (isTierStatusClosed(rawTierStatus)) {
+          const msg = `Ditolak: ${cleanName} (Tier ${getTierLabel(canonicalTier)} sedang ${getStatusLabel(rawTierStatus)})`;
+          setTikTokStatusLog(msg, true);
+          showToast(`⛔ TikTok Join ditolak: ${cleanName} (Tier ${getTierLabel(canonicalTier)} sedang ${getStatusLabel(rawTierStatus)})`);
+          return;
+        }
+
+        const existing = checkDuplicatePlayer(cleanName, canonicalTier, cleanTiktokId);
+        if (existing && canonicalTier === 'FREE') {
+          const msg = `Duplikat diabaikan: ${cleanName} sudah ada di ${existing.location}`;
+          setTikTokStatusLog(msg, true);
+          showToast(`⚠️ TikTok Join duplikat: ${cleanName} sudah ada di ${existing.location}`);
+          return;
+        }
+
+        const { char, notice } = resolveIncomingCharacter(payload.char, canonicalTier);
+        const parsedMatches = parseInt(payload.matches, 10);
+        const matchesToAdd = canonicalTier === 'FREE'
+          ? 1
+          : (Number.isFinite(parsedMatches) && parsedMatches >= 1 && parsedMatches <= 100 ? parsedMatches : 1);
+
+        registerUserHistory(cleanName);
+
+        if (existing && (canonicalTier === 'VIP' || canonicalTier === 'SROBOT')) {
+          existing.player.matchesLeft = (Number(existing.player.matchesLeft) || 0) + matchesToAdd;
+          applyTikTokPlayerMetadata(existing.player, cleanName, cleanTiktokId);
+          if (char !== 'TBA' && (!existing.player.char || existing.player.char === '-' || existing.player.char === 'TBA')) {
+            existing.player.char = char;
+          }
+          saveState();
+
+          tiktokAutoJoinCount += 1;
+          const countEl = document.getElementById('tiktok-autojoin-count');
+          if (countEl) {
+            countEl.textContent = `Masuk: ${tiktokAutoJoinCount} (${cleanName})`;
+          }
+          setTikTokStatusLog(`Top-Up (${existing.location}): ${cleanName} +${matchesToAdd} match ${getTierLabel(canonicalTier)} (Total: ${existing.player.matchesLeft})${notice}`);
+          showToast(`💎 Top-Up TikTok: ${cleanName} +${matchesToAdd} ${getTierLabel(canonicalTier)} (Total: ${existing.player.matchesLeft})${notice}`);
+          return;
+        }
+
+        const newPlayer = {
+          id: `tt-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          name: cleanName,
+          char,
+          matchesLeft: matchesToAdd,
+          ws: 0,
+          type: canonicalTier
+        };
+        if (cleanTiktokId) {
+          newPlayer.tiktokId = cleanTiktokId;
+        }
+
+        enqueueAtQueueEnd(state, newPlayer);
+        sortQueue();
+        const autoFilled = checkAutoFillArena();
+        if (!autoFilled) {
+          saveState();
+        }
+
+        tiktokAutoJoinCount += 1;
+        const countEl = document.getElementById('tiktok-autojoin-count');
+        if (countEl) {
+          countEl.textContent = `Masuk: ${tiktokAutoJoinCount} (${cleanName})`;
+        }
+        const destLabel = autoFilled ? 'Arena P1' : 'Match Queue';
+        setTikTokStatusLog(`Masuk (${destLabel}): ${cleanName} (+${matchesToAdd} match) • Char: ${char} • Tier: ${getTierLabel(canonicalTier)}${notice}`);
+        showToast(`📱 TikTok Join: ${cleanName} → ${getTierLabel(canonicalTier)} (${matchesToAdd}x)${notice}`);
+      } catch (err) {
+        console.error('Error handleIncomingTikTokJoin:', err);
+        setTikTokStatusLog(`Error memproses ${cleanName}: ${err?.message || err}`, true);
+      }
+    }
+
     function setupSync() {
       const isOnline = window.location.hostname.includes('github.io');
+      updateMqttStatusUI('MQTT: Menghubungkan...', false);
 
       // 1. MQTT Cloud Realtime Sync
       if (typeof mqtt !== 'undefined') {
@@ -3021,6 +3476,7 @@
 
           cloudMqttClient.on('connect', () => {
             console.log('Connected to Cloud Realtime Sync!');
+            updateMqttStatusUI('MQTT: Terhubung', true);
             if (pendingMqttPublish) {
               try {
                 cloudMqttClient.publish(MQTT_TOPIC, JSON.stringify(appData), { retain: true, qos: 0 });
@@ -3030,9 +3486,45 @@
               }
             }
             cloudMqttClient.subscribe(MQTT_TOPIC, { qos: 0 });
+            cloudMqttClient.subscribe(MQTT_TIKTOK_JOIN_TOPIC, { qos: 0 }, (err, granted) => {
+              if (err) {
+                setTikTokStatusLog(`Gagal subscribe tiktok-join: ${err.message || err}`, true);
+                return;
+              }
+              const rejected = Array.isArray(granted) && granted.some(g => g.qos === 128);
+              if (rejected) {
+                setTikTokStatusLog('Subscribe tiktok-join ditolak broker (0x80).', true);
+              } else {
+                setTikTokStatusLog(`Siap menerima !join di ${MQTT_TIKTOK_JOIN_TOPIC}`);
+              }
+            });
           });
 
-          cloudMqttClient.on('message', (topic, payload) => {
+          cloudMqttClient.on('error', (err) => {
+            updateMqttStatusUI('MQTT: Error', false);
+            setTikTokStatusLog(`MQTT error: ${err?.message || err}`, true);
+          });
+
+          cloudMqttClient.on('reconnect', () => {
+            updateMqttStatusUI('MQTT: Menghubungkan ulang...', false);
+          });
+
+          cloudMqttClient.on('offline', () => {
+            updateMqttStatusUI('MQTT: Offline', false);
+            setTikTokStatusLog('MQTT offline (cek koneksi internet laptop).', true);
+          });
+
+          cloudMqttClient.on('close', () => {
+            updateMqttStatusUI('MQTT: Terputus', false);
+          });
+
+          cloudMqttClient.on('message', (topic, payload, packet) => {
+            if (topic === MQTT_TIKTOK_JOIN_TOPIC) {
+              if (packet && packet.retain) return;
+              handleIncomingTikTokJoin(payload);
+              return;
+            }
+            if (topic !== MQTT_TOPIC) return;
             try {
               const remoteData = JSON.parse(payload.toString());
               const remoteTs = Number(remoteData && remoteData._ts) || 0;
@@ -3057,7 +3549,10 @@
 
         } catch (e) {
           console.warn('MQTT init failed:', e);
+          updateMqttStatusUI('MQTT: Gagal', false);
         }
+      } else {
+        updateMqttStatusUI('MQTT: Tidak tersedia', false);
       }
 
       // 2. Local Python Server SSE (if on localhost)
@@ -3820,6 +4315,7 @@
       }
       // P1/P2 penantang TIDAK DI-AUTOFILL! Admin yang memilih siapa penantang berikutnya agar aman jika penonton sudah leave live.
       if (changed) saveState();
+      return changed;
     }
 
     function findMatchingTierPlayer(list, name, tierLabel) {

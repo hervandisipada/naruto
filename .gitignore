@@ -1,4 +1,7 @@
 __pycache__/
 *.pyc
 .system_generated/
+node_modules/
+tiktok-listener/node_modules/
+
 

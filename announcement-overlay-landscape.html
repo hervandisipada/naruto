@@ -565,8 +565,8 @@
   <script>
     (() => {
       const characterList = document.querySelector('.character-list');
-      const pauseDuration = 3000;
-      const speed = 28;
+      const pauseDuration = 2000;
+      const speed = 64;
       let phase = 'start-pause';
       let phaseStartedAt = null;
       let startTime = null;
@@ -671,8 +671,8 @@
 
         const loopDistance = segment.offsetWidth + loopGap;
         const dist = -loopDistance;
-        const pauseDuration = 3000;
-        const moveDuration = Math.max(3000, (loopDistance / 35) * 1000);
+        const pauseDuration = 2000;
+        const moveDuration = Math.max(2000, (loopDistance / 90) * 1000);
         const duration = pauseDuration + moveDuration;
         const pauseOffset = pauseDuration / duration;
 

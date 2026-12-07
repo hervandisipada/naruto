@@ -1359,8 +1359,8 @@
 
       const loopDistance = segment.getBoundingClientRect().width + loopGap;
       const dist = -loopDistance;
-      const pauseDuration = 3000;
-      const moveDuration = Math.max(3000, (loopDistance / 35) * 1000);
+      const pauseDuration = 2000;
+      const moveDuration = Math.max(2000, (loopDistance / 70) * 1000);
       const duration = pauseDuration + moveDuration;
       const pauseOffset = pauseDuration / duration;
 
@@ -2072,7 +2072,7 @@
         if (originalHeight <= container.clientHeight + 4) return;
 
         const maxScroll = container.scrollHeight - container.clientHeight;
-        let pauseUntil = performance.now() + 3000;
+        let pauseUntil = performance.now() + 2000;
         let pauseAtBottom = false;
         let lastFrameTime = 0;
 
@@ -2086,13 +2086,13 @@
               currentScrollY = 0;
               container.scrollTop = currentScrollY;
               pauseAtBottom = false;
-              pauseUntil = time + 3000;
+              pauseUntil = time + 2000;
             } else if (time >= pauseUntil) {
-              currentScrollY = Math.min(currentScrollY + delta * 0.02, maxScroll);
+              currentScrollY = Math.min(currentScrollY + delta * 0.048, maxScroll);
               container.scrollTop = currentScrollY;
               if (currentScrollY >= maxScroll) {
                 pauseAtBottom = true;
-                pauseUntil = time + 3000;
+                pauseUntil = time + 2000;
               }
             }
           } else {

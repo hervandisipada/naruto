@@ -1,0 +1,522 @@
+import mqtt from 'mqtt';
+import * as tiktokConnector from 'tiktok-live-connector';
+
+/**
+ * Konfigurasi Utama (ubah sesuai kebutuhan atau gunakan ENV / CLI flag):
+ *   node tiktok-listener.js --user herzg1209 --room hervandisipada --cooldown 30 --require-follow true --min-likes 1
+ */
+const DEFAULT_TIKTOK_USERNAME = 'herzg1209'; // Ganti dengan username TikTok yang sedang LIVE (tanpa @)
+const DEFAULT_STREAM_KEY = 'hervandisipada'; // Harus sama dengan ?room= / ?key= di web
+const DEFAULT_MQTT_BROKER = 'wss://broker.emqx.io:8084/mqtt';
+const DEFAULT_COOLDOWN_SEC = 30;             // Cooldown anti-spam untuk perintah FREE (!join / DAFTAR FREE)
+const PREFER_UNIQUE_ID = false;              // false: tampilkan Nama TikTok (nickname) di antrean; tracking tetap pakai @username (uniqueId)
+const DEFAULT_REQUIRE_FOLLOW = true;         // true: wajib follow host untuk FREE
+const DEFAULT_MIN_LIKES = 1;                 // Minimal tap-tap/like untuk FREE (0 = tidak wajib like)
+
+// Harga Coin per 1x VIP sesuai announcement-overlay-landscape.html
+// (SROBOT = 6x match VIP: SOLO 30 coin, TIM 60 coin; konversi ditangani oleh web saat viewer ketik SROBOT)
+const MODE_VIP_COIN_PRICES = {
+  solo: 5,
+  tim: 10
+};
+
+function parseCliArgs(argv) {
+  const args = {};
+  for (let i = 0; i < argv.length; i++) {
+    const token = argv[i];
+    if (!token.startsWith('--')) continue;
+    const key = token.slice(2);
+    const next = argv[i + 1];
+    if (next && !next.startsWith('--')) {
+      args[key] = next;
+      i++;
+    } else {
+      args[key] = 'true';
+    }
+  }
+  return args;
+}
+
+function parseBoolFlag(val, fallback) {
+  if (val === undefined || val === null || val === '') return fallback;
+  const s = String(val).trim().toLowerCase();
+  if (['true', '1', 'yes', 'on'].includes(s)) return true;
+  if (['false', '0', 'no', 'off'].includes(s)) return false;
+  return fallback;
+}
+
+const cli = parseCliArgs(process.argv.slice(2));
+
+const TIKTOK_USERNAME = String(cli.user || process.env.TIKTOK_USERNAME || DEFAULT_TIKTOK_USERNAME)
+  .trim()
+  .replace(/^@+/, '');
+const STREAM_KEY = String(cli.room || process.env.KOTH_ROOM || DEFAULT_STREAM_KEY).trim() || 'hervandisipada';
+const MQTT_BROKER = String(cli.broker || process.env.MQTT_BROKER || DEFAULT_MQTT_BROKER).trim();
+const MQTT_STATE_TOPIC = `koth/naruto/${STREAM_KEY}`;
+const MQTT_JOIN_TOPIC = `${MQTT_STATE_TOPIC}/tiktok-join`;
+const COOLDOWN_SECONDS = Math.max(1, Number(cli.cooldown || process.env.JOIN_COOLDOWN_SEC || DEFAULT_COOLDOWN_SEC) || 30);
+const COOLDOWN_MS = COOLDOWN_SECONDS * 1000;
+const REQUIRE_FOLLOW = parseBoolFlag(cli['require-follow'] ?? process.env.REQUIRE_FOLLOW, DEFAULT_REQUIRE_FOLLOW);
+const MIN_LIKES_REQUIRED = Math.max(0, Number(cli['min-likes'] ?? process.env.MIN_LIKES ?? DEFAULT_MIN_LIKES) || 0);
+const RECONNECT_DELAY_MS = 12000;
+
+if (!TIKTOK_USERNAME) {
+  console.error('[ERROR] Username TikTok belum diisi. Gunakan --user <username> atau edit DEFAULT_TIKTOK_USERNAME.');
+  process.exit(1);
+}
+
+// Kompatibel dengan tiktok-live-connector v2.x (ESM) dan v1.x (fallback)
+const TikTokConnectionClass = tiktokConnector.TikTokLiveConnection || tiktokConnector.WebcastPushConnection;
+const WebcastEvent = tiktokConnector.WebcastEvent || {};
+const ControlEvent = tiktokConnector.ControlEvent || {};
+
+const CHAT_EVENT = WebcastEvent.CHAT || 'chat';
+const FOLLOW_EVENT = WebcastEvent.FOLLOW || 'follow';
+const LIKE_EVENT = WebcastEvent.LIKE || 'like';
+const GIFT_EVENT = WebcastEvent.GIFT || 'gift';
+const DISCONNECTED_EVENT = ControlEvent.DISCONNECTED || 'disconnected';
+const STREAM_END_EVENT = ControlEvent.STREAM_END || 'streamEnd';
+const ERROR_EVENT = ControlEvent.ERROR || 'error';
+
+if (!TikTokConnectionClass) {
+  console.error('[ERROR] Class koneksi dari tiktok-live-connector tidak ditemukan. Pastikan package terpasang dengan benar.');
+  process.exit(1);
+}
+
+let currentGameMode = (String(cli.mode || process.env.KOTH_MODE || 'solo').toLowerCase() === 'tim') ? 'tim' : 'solo';
+
+const userCooldowns = new Map();
+const sessionFollowers = new Set();
+const userLikeCounts = new Map();
+const userCoinBalances = new Map();
+
+function pruneExpiredCooldowns(now) {
+  for (const [userKey, ts] of userCooldowns.entries()) {
+    if (now - ts >= COOLDOWN_MS) {
+      userCooldowns.delete(userKey);
+    }
+  }
+}
+
+function cleanText(text, maxLength) {
+  return String(text || '')
+    .replace(/[\u0000-\u001F\u007F-\u009F\u200B-\u200D\uFEFF]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, maxLength);
+}
+
+function extractUserIdentity(data) {
+  const uniqueId = cleanText(data?.user?.uniqueId ?? data?.uniqueId ?? '', 40);
+  const nickname = cleanText(data?.user?.nickname ?? data?.nickname ?? '', 40);
+  const userId = cleanText(data?.user?.userId ?? data?.userId ?? '', 40);
+  const displayName = PREFER_UNIQUE_ID
+    ? (uniqueId || nickname)
+    : (nickname || uniqueId);
+  // Tracking konsisten memakai username (uniqueId), fallback userId/nickname
+  const trackingId = (uniqueId || userId || nickname).toLowerCase();
+  const rawFollowStatus = data?.user?.followInfo?.followStatus ?? data?.followInfo?.followStatus ?? data?.followRole;
+  const followStatus = Number(rawFollowStatus);
+  return { uniqueId, nickname, displayName, trackingId, followStatus };
+}
+
+function updateFollowCache(trackingId, followStatus) {
+  if (!trackingId || !Number.isFinite(followStatus)) return;
+  if (followStatus >= 1) {
+    sessionFollowers.add(trackingId);
+    if (sessionFollowers.size > 10000) {
+      const oldest = sessionFollowers.values().next().value;
+      sessionFollowers.delete(oldest);
+    }
+  } else if (followStatus === 0) {
+    sessionFollowers.delete(trackingId);
+  }
+}
+
+function isUserFollowingHost(trackingId, followStatus) {
+  if (Number.isFinite(followStatus) && followStatus >= 1) return true;
+  return sessionFollowers.has(trackingId);
+}
+
+function handleFollowEvent(data) {
+  const { displayName, uniqueId, trackingId } = extractUserIdentity(data);
+  if (!trackingId) return;
+  const isNew = !sessionFollowers.has(trackingId);
+  sessionFollowers.add(trackingId);
+  if (sessionFollowers.size > 10000) {
+    const oldest = sessionFollowers.values().next().value;
+    sessionFollowers.delete(oldest);
+  }
+  if (isNew && displayName) {
+    console.log(`[FOLLOW] ${displayName} (@${uniqueId || trackingId}) baru saja follow host`);
+  }
+}
+
+function handleLikeEvent(data) {
+  const { displayName, uniqueId, trackingId, followStatus } = extractUserIdentity(data);
+  if (!trackingId) return;
+  updateFollowCache(trackingId, followStatus);
+
+  const rawDelta = Number(data?.likeCount ?? data?.count ?? 1);
+  const delta = Number.isFinite(rawDelta) && rawDelta > 0 ? rawDelta : 1;
+  const prevTotal = userLikeCounts.get(trackingId) || 0;
+  const nextTotal = prevTotal + delta;
+  userLikeCounts.set(trackingId, nextTotal);
+
+  if (userLikeCounts.size > 10000) {
+    const oldest = userLikeCounts.keys().next().value;
+    userLikeCounts.delete(oldest);
+  }
+
+  if (MIN_LIKES_REQUIRED > 0 && prevTotal < MIN_LIKES_REQUIRED && nextTotal >= MIN_LIKES_REQUIRED && displayName) {
+    console.log(`[LIKE OK] ${displayName} (@${uniqueId || trackingId}) mencapai ${nextTotal} like`);
+  }
+}
+
+function publishJoinPayload({ action, displayName, trackingId, char, tier, matches, onPublished, onFailed }) {
+  if (!mqttClient.connected) {
+    console.warn(`[SKIP] MQTT belum terhubung, aksi ${action} untuk ${displayName} tidak terkirim.`);
+    if (onFailed) onFailed();
+    return;
+  }
+
+  const now = Date.now();
+  const payload = {
+    action,
+    name: displayName,
+    tiktokId: trackingId,
+    char: char || '',
+    tier,
+    matches,
+    ts: now,
+    msgId: `${now}-${Math.random().toString(36).slice(2, 8)}`
+  };
+
+  mqttClient.publish(MQTT_JOIN_TOPIC, JSON.stringify(payload), { qos: 0, retain: false }, (err) => {
+    if (err) {
+      console.error(`[MQTT] Gagal kirim ${action} (${displayName}):`, err.message);
+      if (onFailed) onFailed();
+      return;
+    }
+    if (onPublished) onPublished(now);
+  });
+}
+
+function handleGiftEvent(data) {
+  const { displayName, uniqueId, trackingId, followStatus } = extractUserIdentity(data);
+  if (!trackingId || !displayName) return;
+  updateFollowCache(trackingId, followStatus);
+
+  const giftType = data?.giftDetails?.giftType ?? data?.gift?.type ?? data?.extendedGiftInfo?.type ?? data?.giftType;
+  const repeatEnd = Boolean(data?.repeatEnd);
+  if (giftType === 1 && !repeatEnd) {
+    return;
+  }
+
+  const diamondCount = Number(
+    data?.giftDetails?.diamondCount ??
+    data?.gift?.diamondCount ??
+    data?.extendedGiftInfo?.diamond_count ??
+    data?.diamondCount ??
+    0
+  );
+  const repeatCount = Math.max(1, Number(data?.repeatCount ?? 1) || 1);
+  const giftName = cleanText(
+    data?.giftDetails?.giftName ??
+    data?.gift?.name ??
+    data?.extendedGiftInfo?.name ??
+    data?.giftName ??
+    'Gift',
+    40
+  ) || 'Gift';
+  const totalCoins = Math.max(0, diamondCount) * repeatCount;
+  if (totalCoins <= 0) return;
+
+  const prevCoins = userCoinBalances.get(trackingId) || 0;
+  const nextCoins = prevCoins + totalCoins;
+  const vipPrice = MODE_VIP_COIN_PRICES[currentGameMode] || MODE_VIP_COIN_PRICES.solo;
+
+  if (nextCoins < vipPrice) {
+    userCoinBalances.set(trackingId, nextCoins);
+    console.log(
+      `[GIFT TABUNG] ${displayName} (@${uniqueId || trackingId}) kirim ${repeatCount}x ${giftName} (+${totalCoins} coin) -> Saldo: ${nextCoins}/${vipPrice} coin (${currentGameMode.toUpperCase()})`
+    );
+    return;
+  }
+
+  const vipMatches = Math.floor(nextCoins / vipPrice);
+  const usedCoins = vipMatches * vipPrice;
+  const remainingCoins = nextCoins - usedCoins;
+  userCoinBalances.set(trackingId, remainingCoins);
+
+  publishJoinPayload({
+    action: 'gift_vip',
+    displayName,
+    trackingId,
+    char: '',
+    tier: 'vip',
+    matches: vipMatches,
+    onPublished: () => {
+      console.log(
+        `[GIFT -> VIP] ${displayName} (@${uniqueId || trackingId}) kirim ${repeatCount}x ${giftName} (+${totalCoins} coin) -> +${vipMatches} match VIP (sisa saldo: ${remainingCoins} coin)`
+      );
+    },
+    onFailed: () => {
+      userCoinBalances.set(trackingId, (userCoinBalances.get(trackingId) || 0) + usedCoins);
+    }
+  });
+}
+
+function parseChatCommand(comment) {
+  const sbMatch = comment.match(/^!sb(?:\s+([\s\S]+))?$/i);
+  if (sbMatch) {
+    return { action: 'upgrade_srobot', char: cleanText(sbMatch[1] || '', 80) };
+  }
+
+  const vipMatch = comment.match(/^!vip\s+([\s\S]+)$/i);
+  if (vipMatch) {
+    return { action: 'set_char', char: cleanText(vipMatch[1] || '', 80) };
+  }
+
+  const gantiMatch = comment.match(/^!ganti\s+([\s\S]+)$/i);
+  if (gantiMatch) {
+    return { action: 'change_char', char: cleanText(gantiMatch[1] || '', 80) };
+  }
+
+  const freeMatch = comment.match(/^!free(?:\s+([\s\S]+))?$/i);
+  if (freeMatch) {
+    return { action: 'free_join', char: cleanText(freeMatch[1] || '', 80) };
+  }
+
+  return null;
+}
+
+// 1. Hubungkan ke MQTT Broker
+console.log(`[MQTT] Menghubungkan ke ${MQTT_BROKER}...`);
+console.log(`[MQTT] Topic kirim join: ${MQTT_JOIN_TOPIC}`);
+console.log(`[MQTT] Topic pantau mode: ${MQTT_STATE_TOPIC}`);
+
+const mqttClient = mqtt.connect(MQTT_BROKER, {
+  clientId: `tt_listener_${Math.random().toString(16).slice(2, 8)}`,
+  clean: true,
+  reconnectPeriod: 3000,
+  keepalive: 30
+});
+
+mqttClient.on('connect', () => {
+  console.log('[MQTT] Terhubung!');
+  mqttClient.subscribe(MQTT_STATE_TOPIC, { qos: 0 });
+});
+
+mqttClient.on('message', (topic, payload) => {
+  if (topic !== MQTT_STATE_TOPIC) return;
+  try {
+    const stateData = JSON.parse(payload.toString());
+    if (stateData && (stateData.mode === 'solo' || stateData.mode === 'tim')) {
+      if (stateData.mode !== currentGameMode) {
+        currentGameMode = stateData.mode;
+        const vipPrice = MODE_VIP_COIN_PRICES[currentGameMode];
+        console.log(`[MODE] Berubah ke ${currentGameMode.toUpperCase()} (VIP=${vipPrice} coin, SROBOT=6 VIP / ${vipPrice * 6} coin)`);
+      }
+    }
+  } catch { }
+});
+
+mqttClient.on('reconnect', () => {
+  console.log('[MQTT] Menghubungkan ulang...');
+});
+
+mqttClient.on('error', (err) => {
+  console.error('[MQTT] Error:', err?.message || err);
+});
+
+// 2. Hubungkan ke TikTok Live Chat
+let tiktokConnection = null;
+let reconnectTimer = null;
+let isShuttingDown = false;
+
+function scheduleTikTokReconnect(reason) {
+  if (isShuttingDown || reconnectTimer) return;
+  console.log(`[TikTok] ${reason}. Mencoba sambung ulang dalam ${RECONNECT_DELAY_MS / 1000} detik...`);
+  reconnectTimer = setTimeout(() => {
+    reconnectTimer = null;
+    connectTikTok();
+  }, RECONNECT_DELAY_MS);
+}
+
+function handleChatMessage(data) {
+  const { uniqueId, displayName, trackingId, followStatus } = extractUserIdentity(data);
+  const comment = String(data?.comment ?? data?.content ?? '').trim();
+  if (!comment || !displayName || !trackingId) return;
+
+  updateFollowCache(trackingId, followStatus);
+
+  const cmd = parseChatCommand(comment);
+  if (!cmd) return;
+
+  if (cmd.action === 'set_char') {
+    if (!cmd.char) return;
+    publishJoinPayload({
+      action: 'set_char',
+      displayName,
+      trackingId,
+      char: cmd.char,
+      tier: 'vip',
+      matches: 0,
+      onPublished: () => {
+        console.log(`[VIP CHAR] ${displayName} (@${uniqueId || trackingId}) -> Char: ${cmd.char}`);
+      }
+    });
+    return;
+  }
+
+  if (cmd.action === 'change_char') {
+    if (!cmd.char) return;
+    publishJoinPayload({
+      action: 'change_char',
+      displayName,
+      trackingId,
+      char: cmd.char,
+      tier: '',
+      matches: 0,
+      onPublished: () => {
+        console.log(`[GANTI CHAR] ${displayName} (@${uniqueId || trackingId}) -> Char: ${cmd.char}`);
+      }
+    });
+    return;
+  }
+
+  if (cmd.action === 'upgrade_srobot') {
+    publishJoinPayload({
+      action: 'upgrade_srobot',
+      displayName,
+      trackingId,
+      char: cmd.char,
+      tier: 'srobot',
+      matches: 0,
+      onPublished: () => {
+        console.log(`[SB REQ] ${displayName} (@${uniqueId || trackingId}) minta pindah SROBOT${cmd.char ? ` | Char: ${cmd.char}` : ''}`);
+      }
+    });
+    return;
+  }
+
+  // === TIER FREE (!free) ===
+  const missingReqs = [];
+  if (REQUIRE_FOLLOW && !isUserFollowingHost(trackingId, followStatus)) {
+    missingReqs.push('belum follow host');
+  }
+  const currentLikes = userLikeCounts.get(trackingId) || 0;
+  if (MIN_LIKES_REQUIRED > 0 && currentLikes < MIN_LIKES_REQUIRED) {
+    missingReqs.push(`belum tap-tap/like (${currentLikes}/${MIN_LIKES_REQUIRED})`);
+  }
+  if (missingReqs.length > 0) {
+    console.log(`[TOLAK FREE] ${displayName} (@${uniqueId || trackingId}) | ${missingReqs.join(' & ')}`);
+    return;
+  }
+
+  const now = Date.now();
+  const lastSentAt = userCooldowns.get(trackingId) || 0;
+  const remainingMs = COOLDOWN_MS - (now - lastSentAt);
+  if (remainingMs > 0) {
+    const secLeft = Math.ceil(remainingMs / 1000);
+    console.log(`[COOLDOWN] ${displayName} (@${uniqueId || trackingId}) diabaikan (sisa ${secLeft}d)`);
+    return;
+  }
+
+  publishJoinPayload({
+    action: 'free_join',
+    displayName,
+    trackingId,
+    char: cmd.char,
+    tier: 'free',
+    matches: 1,
+    onPublished: (sentAt) => {
+      userCooldowns.set(trackingId, sentAt);
+      if (userCooldowns.size > 500) {
+        pruneExpiredCooldowns(sentAt);
+      }
+      console.log(`[FREE JOIN] ${displayName} (@${uniqueId || trackingId}) | Char: ${cmd.char || '(TBA)'}`);
+    }
+  });
+}
+
+async function connectTikTok() {
+  if (isShuttingDown) return;
+
+  if (tiktokConnection) {
+    try {
+      tiktokConnection.removeAllListeners();
+      if (typeof tiktokConnection.disconnect === 'function') {
+        tiktokConnection.disconnect();
+      }
+    } catch { }
+  }
+
+  console.log(`[TikTok] Menghubungkan ke live @${TIKTOK_USERNAME}...`);
+  const connectionOptions = {
+    processInitialData: false,
+    enableExtendedGiftInfo: false,
+    fetchRoomInfoOnConnect: false
+  };
+  const signApiKey = String(cli['sign-key'] || process.env.SIGN_API_KEY || '').trim();
+  if (signApiKey) {
+    connectionOptions.signApiKey = signApiKey;
+  }
+  tiktokConnection = new TikTokConnectionClass(TIKTOK_USERNAME, connectionOptions);
+
+  tiktokConnection.on(CHAT_EVENT, handleChatMessage);
+  tiktokConnection.on(FOLLOW_EVENT, handleFollowEvent);
+  tiktokConnection.on(LIKE_EVENT, handleLikeEvent);
+  tiktokConnection.on(GIFT_EVENT, handleGiftEvent);
+
+  tiktokConnection.on(DISCONNECTED_EVENT, () => {
+    scheduleTikTokReconnect('Koneksi terputus');
+  });
+
+  tiktokConnection.on(STREAM_END_EVENT, () => {
+    scheduleTikTokReconnect('Live stream berakhir / belum dimulai');
+  });
+
+  tiktokConnection.on(ERROR_EVENT, (err) => {
+    console.error('[TikTok] Error:', err?.message || err);
+  });
+
+  try {
+    const state = await tiktokConnection.connect();
+    const vipPrice = MODE_VIP_COIN_PRICES[currentGameMode] || MODE_VIP_COIN_PRICES.solo;
+    console.log(`[TikTok] Terhubung ke @${TIKTOK_USERNAME} (Room ID: ${state?.roomId || '-'})`);
+    console.log(
+      `[INFO] Mode: ${currentGameMode.toUpperCase()} (Gift ${vipPrice} coin = 1 VIP, 6 VIP = 1 SROBOT/${vipPrice * 6} coin) | Cmd: !free, !vip, !sb, !ganti | Follow=${REQUIRE_FOLLOW ? 'YA' : 'TIDAK'}, MinLike=${MIN_LIKES_REQUIRED}, Cooldown=${COOLDOWN_SECONDS}s`
+    );
+  } catch (err) {
+    scheduleTikTokReconnect(`Gagal terhubung (${err?.message || 'stream mungkin belum live'})`);
+  }
+}
+
+const cleanupInterval = setInterval(() => {
+  pruneExpiredCooldowns(Date.now());
+}, 120000);
+cleanupInterval.unref?.();
+
+function shutdown() {
+  if (isShuttingDown) return;
+  isShuttingDown = true;
+  console.log('\n[SYSTEM] Menghentikan TikTok listener...');
+  if (reconnectTimer) clearTimeout(reconnectTimer);
+  clearInterval(cleanupInterval);
+  try {
+    if (tiktokConnection && typeof tiktokConnection.disconnect === 'function') {
+      tiktokConnection.disconnect();
+    }
+  } catch { }
+  try {
+    mqttClient.end(true);
+  } catch { }
+  process.exit(0);
+}
+
+process.on('SIGINT', shutdown);
+process.on('SIGTERM', shutdown);
+
+connectTikTok();

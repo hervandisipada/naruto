@@ -1055,8 +1055,8 @@
 
       const loopDistance = segment.offsetWidth + loopGap;
       const dist = -loopDistance;
-      const pauseDuration = 3000;
-      const moveDuration = Math.max(3000, (loopDistance / 35) * 1000);
+      const pauseDuration = 2000;
+      const moveDuration = Math.max(2000, (loopDistance / 90) * 1000);
       const duration = pauseDuration + moveDuration;
       const pauseOffset = pauseDuration / duration;
 
@@ -1552,8 +1552,8 @@
         container.onmouseenter = () => { isUserInteracting = true; };
         container.onmouseleave = () => { isUserInteracting = false; };
 
-        const pauseDuration = 3000;
-        const speed = 26;
+        const pauseDuration = 2000;
+        const speed = 62;
         let phase = 'start-pause';
         let phaseStartedAt = null;
         let lastTime = null;
