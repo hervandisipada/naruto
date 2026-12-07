@@ -106,18 +106,30 @@ function cleanText(text, maxLength) {
     .slice(0, maxLength);
 }
 
+let hasLoggedMissingUsernameWarn = false;
+
 function extractUserIdentity(data) {
-  const uniqueId = cleanText(data?.user?.uniqueId ?? data?.uniqueId ?? '', 40);
-  const nickname = cleanText(data?.user?.nickname ?? data?.nickname ?? '', 40);
-  const userId = cleanText(data?.user?.userId ?? data?.userId ?? '', 40);
+  const userObj = data?.user || data || {};
+  const uniqueId = cleanText(
+    userObj?.uniqueId ?? userObj?.displayId ?? data?.uniqueId ?? data?.displayId ?? '',
+    40
+  ).replace(/^@+/, '');
+  const nickname = cleanText(userObj?.nickname ?? data?.nickname ?? '', 40);
+  const userId = cleanText(userObj?.userId ?? userObj?.id ?? data?.userId ?? '', 40);
+
+  if (!uniqueId && !hasLoggedMissingUsernameWarn && (nickname || userId)) {
+    hasLoggedMissingUsernameWarn = true;
+    console.warn('[WARN] Field username (uniqueId/displayId) kosong pada event; fallback ke userId/nickname. Keys user:', Object.keys(userObj));
+  }
+
   const displayName = PREFER_UNIQUE_ID
     ? (uniqueId || nickname)
     : (nickname || uniqueId);
-  // Tracking konsisten memakai username (uniqueId), fallback userId/nickname
-  const trackingId = (uniqueId || userId || nickname).toLowerCase();
-  const rawFollowStatus = data?.user?.followInfo?.followStatus ?? data?.followInfo?.followStatus ?? data?.followRole;
+  // Tracking konsisten memakai username (@uniqueId / displayId) seperti NIK, fallback uid:<userId> / nickname
+  const trackingId = (uniqueId || (userId ? `uid:${userId}` : '') || nickname).toLowerCase();
+  const rawFollowStatus = userObj?.followInfo?.followStatus ?? data?.followInfo?.followStatus ?? data?.followRole;
   const followStatus = Number(rawFollowStatus);
-  return { uniqueId, nickname, displayName, trackingId, followStatus };
+  return { uniqueId, nickname, userId, displayName, trackingId, followStatus };
 }
 
 function updateFollowCache(trackingId, followStatus) {

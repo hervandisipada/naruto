@@ -2413,6 +2413,17 @@
     }
 
     // === SISTEM CEK DUPLIKAT PEMAIN (BOLEH SAMA JIKA BEDA TIER FREE/VIP/SROBOT) ===
+    // Jika kedua entri memiliki tiktokId (username TikTok), kecocokan hanya ditentukan oleh tiktokId
+    // sehingga dua viewer berbeda dengan Nama TikTok sama tidak saling bentrok.
+    function isSamePlayerIdentityInTier(p, cleanNameLower, cleanTiktokId, targetTierLabel) {
+      if (!p || getTierLabel(p.type) !== targetTierLabel) return false;
+      const pTiktokId = p.tiktokId ? String(p.tiktokId).trim().toLowerCase() : '';
+      if (cleanTiktokId && pTiktokId) {
+        return pTiktokId === cleanTiktokId;
+      }
+      return Boolean(p.name && p.name.trim().toLowerCase() === cleanNameLower);
+    }
+
     function checkDuplicatePlayer(name, targetType, tiktokId) {
       if (!name || typeof name !== 'string') return null;
       const clean = name.trim().toLowerCase();
@@ -2422,13 +2433,7 @@
       const selectedTier = targetType || (document.getElementById('input-type') && document.getElementById('input-type').value) || 'FREE';
       const targetTierLabel = getTierLabel(selectedTier);
 
-      const isSamePlayerInTier = (p) => {
-        if (!p || getTierLabel(p.type) !== targetTierLabel) return false;
-        if (cleanTiktokId && p.tiktokId && String(p.tiktokId).trim().toLowerCase() === cleanTiktokId) {
-          return true;
-        }
-        return Boolean(p.name && p.name.trim().toLowerCase() === clean);
-      };
+      const isSamePlayerInTier = (p) => isSamePlayerIdentityInTier(p, clean, cleanTiktokId, targetTierLabel);
 
       // 1. Cek Arena (P1 / P2) dengan tier yang sama
       if (isSamePlayerInTier(state.p1)) {
@@ -3156,13 +3161,7 @@
     function findPlayerLocationInTier(cleanName, cleanTiktokId, canonicalTier) {
       const targetTierLabel = getTierLabel(canonicalTier);
       const cleanLower = cleanName.trim().toLowerCase();
-      const matchesIdentity = (p) => {
-        if (!p || getTierLabel(p.type) !== targetTierLabel) return false;
-        if (cleanTiktokId && p.tiktokId && String(p.tiktokId).trim().toLowerCase() === cleanTiktokId) {
-          return true;
-        }
-        return Boolean(p.name && p.name.trim().toLowerCase() === cleanLower);
-      };
+      const matchesIdentity = (p) => isSamePlayerIdentityInTier(p, cleanLower, cleanTiktokId, targetTierLabel);
 
       if (Array.isArray(state.queue)) {
         const idx = state.queue.findIndex(matchesIdentity);
@@ -5248,9 +5247,10 @@
 
             const wsBadge = (p.ws && p.ws > 0) ? `<span class="badge" style="background:var(--c-dark); color:var(--c-white); border:1px solid var(--c-slate); margin-left:4px; font-weight:800;">${p.ws} WS</span>` : '';
 
+            const tiktokTitle = p.tiktokId ? ` title="Username TikTok: @${escapeHtml(p.tiktokId)}"` : '';
             item.innerHTML = `
               <div class="item-info">
-                <div class="item-name">#${globalIdx} ${escapeHtml(p.name)} <span class="badge badge-${itemCls}">${pTierLabel}</span>${wsBadge}</div>
+                <div class="item-name"${tiktokTitle}>#${globalIdx} ${escapeHtml(p.name)} <span class="badge badge-${itemCls}">${pTierLabel}</span>${wsBadge}</div>
                 <div class="item-char">Char: <b>${escapeHtml(formatChar(p.char))}</b> | Match: <b style="cursor:pointer;" onclick="promptEditPlayerTickets('${p.id}')" title="Klik untuk edit match">${p.matchesLeft}</b></div>
               </div>
               <div class="item-meta">
