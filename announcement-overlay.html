@@ -214,28 +214,28 @@
     <div class="ws-banner">10 WS = DAPAT 10× VIP</div>
 
     <div class="section-label">
-      <span>CARA DAFTAR</span>
+      <span>CARA DAFTAR (AUTO)</span>
       <span id="mode-badge" class="mode-badge">MODE: SOLO</span>
     </div>
     <section class="card free-card" aria-label="Pendaftaran FREE">
       <strong class="tier">FREE</strong>
       Follow + tap-tap, lalu ketik:
-      <span class="example" id="free-cmd">DAFTAR FREE NAMA CHAR</span>
-      <span class="example" id="free-example">Contoh: DAFTAR FREE NARUTO LINK KURAMA</span>
+      <span class="example" id="free-cmd">!free NAMA CHAR</span>
+      <span class="example" id="free-example">Contoh: !free NARUTO | Ganti: !char CHAR</span>
     </section>
 
     <div class="paid-cards">
       <section class="card vip-card" aria-label="Pendaftaran VIP">
         <strong class="tier">VIP</strong>
-        <span class="gift" id="vip-price">Gift 5 coin / 1k di Sociabuzz</span>
-        <span class="example" id="vip-cmd">Ketik: VIP NAMA CHAR</span>
-        <span class="example" id="vip-example">Contoh: VIP KIBA (KECIL)</span>
+        <span class="gift" id="vip-price">Gift 5 coin (auto VIP) / 1k Sociabuzz</span>
+        <span class="example" id="vip-cmd">Isi char: !vip NAMA CHAR</span>
+        <span class="example" id="vip-example">Contoh: !vip KIBA (KECIL)</span>
       </section>
       <section class="card srobot-card" aria-label="Pendaftaran SROBOT">
         <strong class="tier">SROBOT</strong>
-        <span class="gift" id="srobot-price">Gift 30 coin / 5k di Sociabuzz</span>
-        <span class="example" id="srobot-cmd">Ketik: SROBOT NAMA CHAR</span>
-        <span class="example" id="srobot-example">Contoh: SROBOT GAARA (BORUTO)</span>
+        <span class="gift" id="srobot-price">Gift 30 coin (6 VIP) / 5k Sociabuzz</span>
+        <span class="example" id="srobot-cmd">Pindah tier: !sb NAMA CHAR</span>
+        <span class="example" id="srobot-example">Contoh: !sb GAARA (BORUTO)</span>
       </section>
     </div>
 
@@ -329,25 +329,25 @@
       const MODE_PRICING = {
         solo: {
           label: 'MODE: SOLO',
-          freeCmd: 'DAFTAR FREE NAMA CHAR',
-          freeExample: 'Contoh: DAFTAR FREE NARUTO LINK KURAMA',
-          vip: 'Gift 5 coin / 1k di Sociabuzz',
-          vipCmd: 'Ketik: VIP NAMA CHAR',
-          vipExample: 'Contoh: VIP KIBA (KECIL)',
-          srobot: 'Gift 30 coin / 5k di Sociabuzz',
-          srobotCmd: 'Ketik: SROBOT NAMA CHAR',
-          srobotExample: 'Contoh: SROBOT GAARA (BORUTO)'
+          freeCmd: '!free NAMA CHAR',
+          freeExample: 'Contoh: !free NARUTO | Ganti: !char CHAR',
+          vip: 'Gift 5 coin (auto VIP) / 1k Sociabuzz',
+          vipCmd: 'Isi char: !vip NAMA CHAR',
+          vipExample: 'Contoh: !vip KIBA (KECIL)',
+          srobot: 'Gift 30 coin (6 VIP) / 5k Sociabuzz',
+          srobotCmd: 'Pindah tier: !sb NAMA CHAR',
+          srobotExample: 'Contoh: !sb GAARA (BORUTO)'
         },
         tim: {
           label: 'MODE: TIM',
-          freeCmd: 'DAFTAR FREE 3 NAMA CHAR',
-          freeExample: 'Contoh: DAFTAR FREE NARUTO / SASUKE / SAKURA',
-          vip: 'Gift 10 coin / 2k di Sociabuzz',
-          vipCmd: 'Ketik: VIP 3 NAMA CHAR',
-          vipExample: 'Contoh: VIP KIBA / HINATA / SHINO',
-          srobot: 'Gift 60 coin / 10k di Sociabuzz',
-          srobotCmd: 'Ketik: SROBOT 3 NAMA CHAR',
-          srobotExample: 'Contoh: SROBOT GAARA / SHISUI / MITSUKI'
+          freeCmd: '!free 3 NAMA CHAR',
+          freeExample: 'Contoh: !free NARUTO / SASUKE / SAKURA',
+          vip: 'Gift 10 coin (auto VIP) / 2k Sociabuzz',
+          vipCmd: 'Isi char: !vip 3 NAMA CHAR',
+          vipExample: 'Contoh: !vip KIBA / HINATA / SHINO',
+          srobot: 'Gift 60 coin (6 VIP) / 10k Sociabuzz',
+          srobotCmd: 'Pindah tier: !sb 3 NAMA CHAR',
+          srobotExample: 'Contoh: !sb GAARA / SHISUI / MITSUKI'
         }
       };
 

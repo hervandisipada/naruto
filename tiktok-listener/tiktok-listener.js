@@ -86,6 +86,7 @@ if (!TikTokConnectionClass) {
 let currentGameMode = (String(cli.mode || process.env.KOTH_MODE || 'solo').toLowerCase() === 'tim') ? 'tim' : 'solo';
 
 const userCooldowns = new Map();
+const userLastFreeHadNoChar = new Map();
 const sessionFollowers = new Set();
 const userLikeCounts = new Map();
 const userCoinBalances = new Map();
@@ -94,6 +95,7 @@ function pruneExpiredCooldowns(now) {
   for (const [userKey, ts] of userCooldowns.entries()) {
     if (now - ts >= COOLDOWN_MS) {
       userCooldowns.delete(userKey);
+      userLastFreeHadNoChar.delete(userKey);
     }
   }
 }
@@ -290,7 +292,7 @@ function parseChatCommand(comment) {
     return { action: 'set_char', char: cleanText(vipMatch[1] || '', 80) };
   }
 
-  const gantiMatch = comment.match(/^!ganti\s+([\s\S]+)$/i);
+  const gantiMatch = comment.match(/^!char\s+([\s\S]+)$/i);
   if (gantiMatch) {
     return { action: 'change_char', char: cleanText(gantiMatch[1] || '', 80) };
   }
@@ -429,8 +431,10 @@ function handleChatMessage(data) {
 
   const now = Date.now();
   const lastSentAt = userCooldowns.get(trackingId) || 0;
-  const remainingMs = COOLDOWN_MS - (now - lastSentAt);
-  if (remainingMs > 0) {
+  const elapsedMs = now - lastSentAt;
+  const remainingMs = COOLDOWN_MS - elapsedMs;
+  const isFollowUpCharFill = Boolean(cmd.char) && userLastFreeHadNoChar.get(trackingId) === true && elapsedMs >= 2000;
+  if (remainingMs > 0 && !isFollowUpCharFill) {
     const secLeft = Math.ceil(remainingMs / 1000);
     console.log(`[COOLDOWN] ${displayName} (@${uniqueId || trackingId}) diabaikan (sisa ${secLeft}d)`);
     return;
@@ -445,6 +449,7 @@ function handleChatMessage(data) {
     matches: 1,
     onPublished: (sentAt) => {
       userCooldowns.set(trackingId, sentAt);
+      userLastFreeHadNoChar.set(trackingId, !cmd.char);
       if (userCooldowns.size > 500) {
         pruneExpiredCooldowns(sentAt);
       }
@@ -499,7 +504,7 @@ async function connectTikTok() {
     const vipPrice = MODE_VIP_COIN_PRICES[currentGameMode] || MODE_VIP_COIN_PRICES.solo;
     console.log(`[TikTok] Terhubung ke @${TIKTOK_USERNAME} (Room ID: ${state?.roomId || '-'})`);
     console.log(
-      `[INFO] Mode: ${currentGameMode.toUpperCase()} (Gift ${vipPrice} coin = 1 VIP, 6 VIP = 1 SROBOT/${vipPrice * 6} coin) | Cmd: !free, !vip, !sb, !ganti | Follow=${REQUIRE_FOLLOW ? 'YA' : 'TIDAK'}, MinLike=${MIN_LIKES_REQUIRED}, Cooldown=${COOLDOWN_SECONDS}s`
+      `[INFO] Mode: ${currentGameMode.toUpperCase()} (Gift ${vipPrice} coin = 1 VIP, 6 VIP = 1 SROBOT/${vipPrice * 6} coin) | Cmd: !free, !vip, !sb, !char | Follow=${REQUIRE_FOLLOW ? 'YA' : 'TIDAK'}, MinLike=${MIN_LIKES_REQUIRED}, Cooldown=${COOLDOWN_SECONDS}s`
     );
   } catch (err) {
     scheduleTikTokReconnect(`Gagal terhubung (${err?.message || 'stream mungkin belum live'})`);

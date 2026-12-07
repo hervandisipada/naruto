@@ -88,13 +88,13 @@
       padding: 3px 8px;
     }
 
-    .view-switcher > .tab-btn {
+    .view-switcher>.tab-btn {
       flex: 0 0 auto;
       padding: 8px 12px;
       font-size: 0.86rem;
     }
 
-    .view-switcher > .tab-btn.active {
+    .view-switcher>.tab-btn.active {
       border-bottom-width: 2px;
     }
 
@@ -265,13 +265,13 @@
         gap: 8px;
       }
 
-      .card-title > span:first-child,
-      .card-title > div {
+      .card-title>span:first-child,
+      .card-title>div {
         flex: 1 1 100%;
         min-width: 0;
       }
 
-      .card-title > div {
+      .card-title>div {
         display: flex;
         flex-wrap: wrap;
         gap: 6px;
@@ -990,7 +990,7 @@
     }
 
     .item-action-trigger:hover,
-    .item-action-menu[open] > .item-action-trigger {
+    .item-action-menu[open]>.item-action-trigger {
       background: var(--border-color);
       border-color: var(--border-strong);
     }
@@ -1136,7 +1136,7 @@
       background: linear-gradient(135deg, #581c87 0%, #7e22ce 100%);
       color: #ffffff;
       border-left: 3px solid #d8b4fe;
-      box-shadow: inset 0 1px 1px rgba(255,255,255,0.08);
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.08);
     }
 
     .tier-header.fast span:first-child,
@@ -1431,10 +1431,13 @@
     }
 
     @keyframes pulseFreeClosed {
-      0%, 100% {
+
+      0%,
+      100% {
         transform: scale(1);
         box-shadow: 0 4px 16px rgba(220, 38, 38, 0.6);
       }
+
       50% {
         transform: scale(1.02);
         box-shadow: 0 6px 24px rgba(239, 68, 68, 0.9);
@@ -1451,10 +1454,13 @@
       <button id="header-menu-toggle" class="header-menu-toggle" type="button" aria-label="Buka menu navigasi"
         aria-expanded="false" aria-controls="header-dropdown" onclick="toggleHeaderMenu()">☰</button>
       <nav id="header-dropdown" class="header-dropdown" aria-label="Menu navigasi" hidden>
-        <button class="tab-btn active" type="button" onclick="switchTab('admin'); closeHeaderMenu()">Panel Admin</button>
+        <button class="tab-btn active" type="button" onclick="switchTab('admin'); closeHeaderMenu()">Panel
+          Admin</button>
         <a href="overlay.html" target="_blank" rel="noopener" onclick="closeHeaderMenu()">Overlay ↗</a>
-        <a href="overlay-landscape.html" target="_blank" rel="noopener" onclick="closeHeaderMenu()">Overlay Landscape ↗</a>
-        <a href="announcement-overlay-landscape.html" target="_blank" rel="noopener" onclick="closeHeaderMenu()">Info Landscape ↗</a>
+        <a href="overlay-landscape.html" target="_blank" rel="noopener" onclick="closeHeaderMenu()">Overlay Landscape
+          ↗</a>
+        <a href="announcement-overlay-landscape.html" target="_blank" rel="noopener" onclick="closeHeaderMenu()">Info
+          Landscape ↗</a>
         <a href="tournament.html" target="_blank" rel="noopener" onclick="closeHeaderMenu()">TOUR Admin ↗</a>
         <a href="tournament-overlay.html" target="_blank" rel="noopener" onclick="closeHeaderMenu()">TOUR Overlay ↗</a>
         <button id="theme-toggle-btn" onclick="toggleTheme(); closeHeaderMenu()" class="btn btn-sm header-theme-toggle"
@@ -1467,8 +1473,10 @@
     </div>
     <div class="header-system-name">NARUTO STORM CONNECTIONS · KOTH</div>
     <div class="mode-master-switch" title="Peralihan Mode Sesi (Data SOLO & TIM terpisah penuh)">
-      <button id="master-mode-solo" class="mode-master-btn active" aria-pressed="true" onclick="setMasterMode('solo')">🎮 SOLO</button>
-      <button id="master-mode-tim" class="mode-master-btn" aria-pressed="false" onclick="setMasterMode('tim')">👥 TIM</button>
+      <button id="master-mode-solo" class="mode-master-btn active" aria-pressed="true"
+        onclick="setMasterMode('solo')">🎮 SOLO</button>
+      <button id="master-mode-tim" class="mode-master-btn" aria-pressed="false" onclick="setMasterMode('tim')">👥
+        TIM</button>
     </div>
   </div>
   <script>
@@ -1506,7 +1514,8 @@
         <div class="card-title">
           <span>ARENA (1 VS 1)</span>
           <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
-            <button class="btn-undo-action" onclick="undo()" title="Undo perubahan terakhir (Ctrl+Z)" disabled>↩ Undo</button>
+            <button class="btn-undo-action" onclick="undo()" title="Undo perubahan terakhir (Ctrl+Z)" disabled>↩
+              Undo</button>
             <button class="btn-redo-action" onclick="redo()" title="Redo perubahan (Ctrl+Y)" disabled>↪ Redo</button>
             <button class="btn btn-sm btn-danger" onclick="resetArena()">Reset Arena</button>
           </div>
@@ -1526,12 +1535,15 @@
                   id="p1-matches" class="stat-val">0</span></span>
             </div>
             <div id="p1-btn-group" style="margin-top: 12px; display: flex; gap: 12px; flex-wrap: wrap;">
-              <button class="btn btn-success arena-action-btn" onclick="triggerWin('p1')" title="Pemenang P1">🏆 MENANG</button>
-              <button class="btn btn-blue arena-action-btn" onclick="promptEditChar('p1')" title="Ubah Karakter">🥋 CHAR</button>
+              <button class="btn btn-success arena-action-btn" onclick="triggerWin('p1')" title="Pemenang P1">🏆
+                MENANG</button>
+              <button class="btn btn-blue arena-action-btn" onclick="promptEditChar('p1')" title="Ubah Karakter">🥋
+                CHAR</button>
               <button class="btn btn-danger arena-action-btn" id="p1-demote-btn" onclick="removeSlotToQueue('p1')"
                 title="Turunkan ke antrean (WS & Karakter tetap terbawa)">⬇ TURUN</button>
               <button class="btn btn-danger arena-action-btn" id="p1-delete-btn" onclick="deleteSlotFromArena('p1')"
-                title="Hapus pemain dari arena (keluarkan total, tidak kembali ke antrean)" style="background:#7f1d1d; color:#fff; border:1px solid #ef4444;">🗑 HAPUS</button>
+                title="Hapus pemain dari arena (keluarkan total, tidak kembali ke antrean)"
+                style="background:#7f1d1d; color:#fff; border:1px solid #ef4444;">🗑 HAPUS</button>
             </div>
             <div id="p1-empty-notice"
               style="display:none; margin-top: 10px; font-size: 0.88rem; color: var(--text-muted); background: var(--panel-subtle); padding: 8px; border-radius: 6px; border: 1px solid var(--border-color);">
@@ -1541,9 +1553,11 @@
             </div>
           </div>
 
-          <div class="vs-divider" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;">
+          <div class="vs-divider"
+            style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;">
             <span>VS</span>
-            <button type="button" class="btn btn-blue" onclick="swapArenaSlots()" title="Tukar Posisi P1 dan P2" style="font-size: 0.82rem; font-weight: 800; padding: 6px 12px; border-radius: 6px; white-space: nowrap;">
+            <button type="button" class="btn btn-blue" onclick="swapArenaSlots()" title="Tukar Posisi P1 dan P2"
+              style="font-size: 0.82rem; font-weight: 800; padding: 6px 12px; border-radius: 6px; white-space: nowrap;">
               ⇄ TUKAR (P1 ↔ P2)
             </button>
           </div>
@@ -1561,12 +1575,15 @@
                   id="p2-matches" class="stat-val">0</span></span>
             </div>
             <div id="p2-btn-group" style="margin-top: 12px; display: flex; gap: 12px; flex-wrap: wrap;">
-              <button class="btn btn-success arena-action-btn" onclick="triggerWin('p2')" title="Pemenang P2">🏆 MENANG</button>
-              <button class="btn btn-blue arena-action-btn" onclick="promptEditChar('p2')" title="Ubah Karakter">🥋 CHAR</button>
+              <button class="btn btn-success arena-action-btn" onclick="triggerWin('p2')" title="Pemenang P2">🏆
+                MENANG</button>
+              <button class="btn btn-blue arena-action-btn" onclick="promptEditChar('p2')" title="Ubah Karakter">🥋
+                CHAR</button>
               <button class="btn btn-danger arena-action-btn" id="p2-demote-btn" onclick="removeSlotToQueue('p2')"
                 title="Turunkan ke antrean (WS & Karakter tetap terbawa)">⬇ TURUN</button>
               <button class="btn btn-danger arena-action-btn" id="p2-delete-btn" onclick="deleteSlotFromArena('p2')"
-                title="Hapus pemain dari arena (keluarkan total, tidak kembali ke antrean)" style="background:#7f1d1d; color:#fff; border:1px solid #ef4444;">🗑 HAPUS</button>
+                title="Hapus pemain dari arena (keluarkan total, tidak kembali ke antrean)"
+                style="background:#7f1d1d; color:#fff; border:1px solid #ef4444;">🗑 HAPUS</button>
             </div>
             <div id="p2-empty-notice"
               style="display:none; margin-top: 10px; font-size: 0.88rem; color: var(--text-muted); background: var(--panel-subtle); padding: 8px; border-radius: 6px; border: 1px solid var(--border-color);">
@@ -1580,22 +1597,35 @@
 
       <!-- FORM TAMBAH PEMAIN -->
       <div class="card">
-        <div class="card-title" style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
+        <div class="card-title"
+          style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
           <span>Tambah Pemain</span>
-          <span id="mqtt-sync-status-badge" style="font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: rgba(148, 163, 184, 0.2); color: var(--text-muted); border: 1px solid var(--border-color);">MQTT: Menghubungkan...</span>
+          <span id="mqtt-sync-status-badge"
+            style="font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: rgba(148, 163, 184, 0.2); color: var(--text-muted); border: 1px solid var(--border-color);">MQTT:
+            Menghubungkan...</span>
         </div>
-        <div id="tiktok-autojoin-bar" style="background: var(--panel-subtle); border: 1px solid var(--border-color); border-radius: 8px; padding: 8px 10px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
+        <div id="tiktok-autojoin-bar"
+          style="background: var(--panel-subtle); border: 1px solid var(--border-color); border-radius: 8px; padding: 8px 10px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
           <div style="min-width: 0; flex: 1;">
-            <label style="display: flex; align-items: center; gap: 6px; margin: 0; cursor: pointer; font-size: 0.82rem; font-weight: 700; color: var(--text-light);">
-              <input type="checkbox" id="toggle-tiktok-autojoin" checked onchange="setTikTokAutoJoinEnabled(this.checked)">
-              <span>Auto-Join TikTok Live (<code>!free</code> / <code>!vip</code> / <code>!sb</code> / <code>!ganti</code>)</span>
+            <label
+              style="display: flex; align-items: center; gap: 6px; margin: 0; cursor: pointer; font-size: 0.82rem; font-weight: 700; color: var(--text-light);">
+              <input type="checkbox" id="toggle-tiktok-autojoin" checked
+                onchange="setTikTokAutoJoinEnabled(this.checked)">
+              <span>Auto-Join TikTok Live (<code>!free</code> / <code>!vip</code> / <code>!sb</code> /
+                <code>!char</code>)</span>
             </label>
-            <div id="tiktok-topic-info" style="font-size: 0.72rem; color: var(--text-muted); margin-top: 2px; word-break: break-all;"></div>
-            <div id="tiktok-last-event" style="font-size: 0.72rem; color: var(--text-muted); margin-top: 2px; word-break: break-word;">Status: Menunggu koneksi MQTT...</div>
+            <div id="tiktok-topic-info"
+              style="font-size: 0.72rem; color: var(--text-muted); margin-top: 2px; word-break: break-all;"></div>
+            <div id="tiktok-last-event"
+              style="font-size: 0.72rem; color: var(--text-muted); margin-top: 2px; word-break: break-word;">Status:
+              Menunggu koneksi MQTT...</div>
           </div>
           <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
-            <span id="tiktok-autojoin-count" style="font-size: 0.74rem; font-weight: 700; color: var(--text-muted); white-space: nowrap;">Masuk: 0</span>
-            <button type="button" class="btn btn-sm btn-blue" onclick="testTikTokMqttJoin()" title="Kirim tes !join lewat MQTT untuk memastikan koneksi laptop <-> broker berjalan">Tes MQTT</button>
+            <span id="tiktok-autojoin-count"
+              style="font-size: 0.74rem; font-weight: 700; color: var(--text-muted); white-space: nowrap;">Masuk:
+              0</span>
+            <button type="button" class="btn btn-sm btn-blue" onclick="testTikTokMqttJoin()"
+              title="Kirim tes !join lewat MQTT untuk memastikan koneksi laptop <-> broker berjalan">Tes MQTT</button>
           </div>
         </div>
         <form id="add-player-form" onsubmit="handleAddPlayer(event)">
@@ -1610,14 +1640,21 @@
           <div class="form-group">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
               <label style="margin: 0;">Username * (Pilih Terdaftar / Ketik Baru)</label>
-              <span id="registered-user-count" style="font-size: 0.78rem; color: var(--text-muted); font-weight: 600;"></span>
+              <span id="registered-user-count"
+                style="font-size: 0.78rem; color: var(--text-muted); font-weight: 600;"></span>
             </div>
             <div style="display: flex; flex-direction: column; gap: 6px;">
-              <select id="select-registered-user" class="form-control" style="background: var(--panel-subtle); cursor: pointer;" onchange="handleSelectRegisteredUser(this.value)">
+              <select id="select-registered-user" class="form-control"
+                style="background: var(--panel-subtle); cursor: pointer;"
+                onchange="handleSelectRegisteredUser(this.value)">
                 <option value="">▼ PILIH DARI USER TERDAFTAR (A-Z)...</option>
               </select>
-              <input type="text" id="input-username" class="form-control" placeholder="Atau ketik username pemain di sini..." list="registered-users-datalist" autocomplete="off" required oninput="updatePlayerFormValidation()" onchange="updatePlayerFormValidation()">
-              <div id="username-duplicate-warning" style="display:none; padding: 8px 10px; border-radius: 6px; font-size: 0.82rem; font-weight: 600; background: rgba(239, 68, 68, 0.15); border: 1px solid #ef4444; color: #fca5a5; line-height: 1.4;"></div>
+              <input type="text" id="input-username" class="form-control"
+                placeholder="Atau ketik username pemain di sini..." list="registered-users-datalist" autocomplete="off"
+                required oninput="updatePlayerFormValidation()" onchange="updatePlayerFormValidation()">
+              <div id="username-duplicate-warning"
+                style="display:none; padding: 8px 10px; border-radius: 6px; font-size: 0.82rem; font-weight: 600; background: rgba(239, 68, 68, 0.15); border: 1px solid #ef4444; color: #fca5a5; line-height: 1.4;">
+              </div>
               <datalist id="registered-users-datalist"></datalist>
             </div>
           </div>
@@ -1627,17 +1664,22 @@
             </div>
 
             <!-- SLOT 1 (Karakter) -->
-            <div id="group-char-1" class="character-input-group" style="display: flex; flex-direction: column; gap: 4px; margin-bottom: 6px;">
-              <select id="select-char-1" class="form-control char-dropdown-el" style="background: var(--panel-subtle); cursor: pointer;" onchange="handleCharSelect(1, this.value)">
+            <div id="group-char-1" class="character-input-group"
+              style="display: flex; flex-direction: column; gap: 4px; margin-bottom: 6px;">
+              <select id="select-char-1" class="form-control char-dropdown-el"
+                style="background: var(--panel-subtle); cursor: pointer;" onchange="handleCharSelect(1, this.value)">
                 <option value="">▼ PILIH DARI DAFTAR KARAKTER...</option>
               </select>
-              <input type="text" id="input-char-1" class="form-control" placeholder="Atau ketik nama karakter di sini..."
-                autocomplete="off" oninput="updateTeamCharValue(); validateAddPlayerCharacter(); renderCharacterSuggestions('input-char-1', 'char-suggestions-solo', 'input-char')"
+              <input type="text" id="input-char-1" class="form-control"
+                placeholder="Atau ketik nama karakter di sini..." autocomplete="off"
+                oninput="updateTeamCharValue(); validateAddPlayerCharacter(); renderCharacterSuggestions('input-char-1', 'char-suggestions-solo', 'input-char')"
                 onblur="hideCharacterSuggestions('char-suggestions-solo')" aria-autocomplete="list"
                 aria-controls="char-suggestions-solo" aria-expanded="false">
               <div id="char-suggestions-solo" class="character-suggestions" role="listbox"></div>
             </div>
-            <div id="add-player-char-warning" aria-live="polite" style="display:none; padding: 8px 10px; border-radius: 6px; font-size: 0.82rem; font-weight: 600; background: rgba(239, 68, 68, 0.15); border: 1px solid #ef4444; color: #fca5a5; line-height: 1.4;"></div>
+            <div id="add-player-char-warning" aria-live="polite"
+              style="display:none; padding: 8px 10px; border-radius: 6px; font-size: 0.82rem; font-weight: 600; background: rgba(239, 68, 68, 0.15); border: 1px solid #ef4444; color: #fca5a5; line-height: 1.4;">
+            </div>
 
             <!-- Hidden input kompatibilitas -->
             <input type="hidden" id="input-char" value="">
@@ -1649,7 +1691,8 @@
           </div>
           <div style="display: flex; gap: 8px;">
             <button type="submit" id="btn-add-queue" class="btn btn-primary" style="flex: 1;">+ Match Queue</button>
-            <button type="button" id="btn-add-saved" class="btn btn-blue" style="flex: 1;" onclick="handleAddPlayerDirectSave()">+
+            <button type="button" id="btn-add-saved" class="btn btn-blue" style="flex: 1;"
+              onclick="handleAddPlayerDirectSave()">+
               Tabungan</button>
           </div>
         </form>
@@ -1684,10 +1727,10 @@
             <div style="font-size: 0.75rem; color: var(--text-muted);">Pilih daftar untuk layar live</div>
           </div>
           <div style="display: flex; gap: 8px;">
-            <button id="mode-queue-btn" class="btn btn-sm btn-primary"
-              onclick="setOverlayListMode('queue')">Match Queue</button>
-            <button id="mode-saved-btn" class="btn btn-sm btn-danger"
-              onclick="setOverlayListMode('saved')">List Tabungan</button>
+            <button id="mode-queue-btn" class="btn btn-sm btn-primary" onclick="setOverlayListMode('queue')">Match
+              Queue</button>
+            <button id="mode-saved-btn" class="btn btn-sm btn-danger" onclick="setOverlayListMode('saved')">List
+              Tabungan</button>
           </div>
         </div>
 
@@ -1720,10 +1763,13 @@
             <button class="btn btn-sm btn-danger" onclick="clearSaved(savedListMode)">Reset Tabungan</button>
           </div>
           <div style="display:flex; gap:8px; margin-bottom:10px;">
-            <button id="saved-mode-solo-btn" class="btn btn-sm btn-primary" onclick="switchSavedMode('solo')">Tabungan SOLO</button>
-            <button id="saved-mode-tim-btn" class="btn btn-sm btn-danger" onclick="switchSavedMode('tim')">Tabungan TIM</button>
+            <button id="saved-mode-solo-btn" class="btn btn-sm btn-primary" onclick="switchSavedMode('solo')">Tabungan
+              SOLO</button>
+            <button id="saved-mode-tim-btn" class="btn btn-sm btn-danger" onclick="switchSavedMode('tim')">Tabungan
+              TIM</button>
           </div>
-          <p class="instructions" style="margin:6px 0 10px;">TUKAR memproses match pemain pada baris itu saja. SOLO → TIM: 2 match menjadi 1. VIP → SROBOT: 3 match menjadi 1; arah sebaliknya 1 menjadi 3.</p>
+          <p class="instructions" style="margin:6px 0 10px;">TUKAR memproses match pemain pada baris itu saja. SOLO →
+            TIM: 2 match menjadi 1. VIP → SROBOT: 3 match menjadi 1; arah sebaliknya 1 menjadi 3.</p>
           <div id="saved-list-container"></div>
         </div>
       </div>
@@ -1745,36 +1791,44 @@
         <div class="card-title" style="display: flex; justify-content: space-between; align-items: center;">
           <span>TOP 3 WS</span>
           <span id="admin-top-ws-badge" class="badge"
-            style="background: var(--c-white); color: var(--c-dark); font-weight: 800; padding: 2px 8px; border-radius: 4px;">🥇 0 WS | 🥈 0 WS | 🥉 0 WS</span>
+            style="background: var(--c-white); color: var(--c-dark); font-weight: 800; padding: 2px 8px; border-radius: 4px;">🥇
+            0 WS | 🥈 0 WS | 🥉 0 WS</span>
         </div>
-        <p class="instructions" style="margin-bottom: 8px;">Daftar 3 Rekor WS tertinggi di live overlay (otomatis terupdate saat rekor baru tercapai di arena, atau edit manual di bawah).</p>
+        <p class="instructions" style="margin-bottom: 8px;">Daftar 3 Rekor WS tertinggi di live overlay (otomatis
+          terupdate saat rekor baru tercapai di arena, atau edit manual di bawah).</p>
 
         <!-- TOP 1 -->
-        <div class="top-record-row" style="background: rgba(255,215,0,0.08); border: 1px solid rgba(255,215,0,0.35); border-radius: 6px; padding: 6px 8px; margin-bottom: 6px;">
+        <div class="top-record-row"
+          style="background: rgba(255,215,0,0.08); border: 1px solid rgba(255,215,0,0.35); border-radius: 6px; padding: 6px 8px; margin-bottom: 6px;">
           <div style="font-weight: 800; font-size: 0.8rem; color: #ffd700; margin-bottom: 4px;">🥇 TOP 1 (JUARA 1)</div>
           <div style="display: grid; grid-template-columns: 1fr 1fr 80px; gap: 6px;">
             <input type="text" id="input-record-name-1" class="form-control" placeholder="Nama juara 1...">
-            <input type="text" id="input-record-char-1" class="form-control" placeholder="Karakter..." list="storm-characters" autocomplete="off">
+            <input type="text" id="input-record-char-1" class="form-control" placeholder="Karakter..."
+              list="storm-characters" autocomplete="off">
             <input type="number" id="input-record-ws-1" class="form-control" placeholder="0" min="0">
           </div>
         </div>
 
         <!-- TOP 2 -->
-        <div class="top-record-row" style="background: rgba(192,192,192,0.08); border: 1px solid rgba(192,192,192,0.35); border-radius: 6px; padding: 6px 8px; margin-bottom: 6px;">
+        <div class="top-record-row"
+          style="background: rgba(192,192,192,0.08); border: 1px solid rgba(192,192,192,0.35); border-radius: 6px; padding: 6px 8px; margin-bottom: 6px;">
           <div style="font-weight: 800; font-size: 0.8rem; color: #c0c0c0; margin-bottom: 4px;">🥈 TOP 2 (JUARA 2)</div>
           <div style="display: grid; grid-template-columns: 1fr 1fr 80px; gap: 6px;">
             <input type="text" id="input-record-name-2" class="form-control" placeholder="Nama juara 2...">
-            <input type="text" id="input-record-char-2" class="form-control" placeholder="Karakter..." list="storm-characters" autocomplete="off">
+            <input type="text" id="input-record-char-2" class="form-control" placeholder="Karakter..."
+              list="storm-characters" autocomplete="off">
             <input type="number" id="input-record-ws-2" class="form-control" placeholder="0" min="0">
           </div>
         </div>
 
         <!-- TOP 3 -->
-        <div class="top-record-row" style="background: rgba(205,127,50,0.08); border: 1px solid rgba(205,127,50,0.35); border-radius: 6px; padding: 6px 8px; margin-bottom: 8px;">
+        <div class="top-record-row"
+          style="background: rgba(205,127,50,0.08); border: 1px solid rgba(205,127,50,0.35); border-radius: 6px; padding: 6px 8px; margin-bottom: 8px;">
           <div style="font-weight: 800; font-size: 0.8rem; color: #cd7f32; margin-bottom: 4px;">🥉 TOP 3 (JUARA 3)</div>
           <div style="display: grid; grid-template-columns: 1fr 1fr 80px; gap: 6px;">
             <input type="text" id="input-record-name-3" class="form-control" placeholder="Nama juara 3...">
-            <input type="text" id="input-record-char-3" class="form-control" placeholder="Karakter..." list="storm-characters" autocomplete="off">
+            <input type="text" id="input-record-char-3" class="form-control" placeholder="Karakter..."
+              list="storm-characters" autocomplete="off">
             <input type="number" id="input-record-ws-3" class="form-control" placeholder="0" min="0">
           </div>
         </div>
@@ -1869,12 +1923,15 @@
         <label id="modal-target-label">Pilih / Ubah Karakter:</label>
 
         <!-- Slot 1 Modal -->
-        <div id="modal-group-char-1" class="character-input-group" style="display: flex; flex-direction: column; gap: 4px; margin-bottom: 6px;">
-          <select id="modal-char-select-1" class="form-control char-dropdown-el" style="background: var(--panel-subtle); cursor: pointer;" onchange="handleModalCharSelect(1, this.value)">
+        <div id="modal-group-char-1" class="character-input-group"
+          style="display: flex; flex-direction: column; gap: 4px; margin-bottom: 6px;">
+          <select id="modal-char-select-1" class="form-control char-dropdown-el"
+            style="background: var(--panel-subtle); cursor: pointer;" onchange="handleModalCharSelect(1, this.value)">
             <option value="">▼ PILIH DARI DAFTAR KARAKTER...</option>
           </select>
-          <input type="text" id="modal-char-input-1" class="form-control" placeholder="Atau ketik nama karakter di sini..."
-            autocomplete="off" oninput="updateModalTeamCharValue(); renderCharacterSuggestions('modal-char-input-1', 'modal-char-suggestions-solo', 'modal-char-input')"
+          <input type="text" id="modal-char-input-1" class="form-control"
+            placeholder="Atau ketik nama karakter di sini..." autocomplete="off"
+            oninput="updateModalTeamCharValue(); renderCharacterSuggestions('modal-char-input-1', 'modal-char-suggestions-solo', 'modal-char-input')"
             onblur="hideCharacterSuggestions('modal-char-suggestions-solo')" aria-autocomplete="list"
             aria-controls="modal-char-suggestions-solo" aria-expanded="false">
           <div id="modal-char-suggestions-solo" class="character-suggestions" role="listbox"></div>
@@ -1895,11 +1952,13 @@
     onclick="if (event.target === this) closeFreeStatusModal()">
     <div class="modal-box">
       <h3 id="free-status-title" style="margin-bottom: 6px; color: var(--accent-gold);">Atur Status FREE</h3>
-      <p style="color: var(--text-muted); font-size: 0.85rem;">Pilih jenis penutupan FREE. Status sementara dibuka kembali manual.</p>
+      <p style="color: var(--text-muted); font-size: 0.85rem;">Pilih jenis penutupan FREE. Status sementara dibuka
+        kembali manual.</p>
       <div class="free-status-options">
         <button class="btn btn-danger" onclick="setFreeTierStatus('TUTUP')">⛔ FREE TUTUP</button>
         <button class="btn btn-blue" onclick="setFreeTierStatus('TUTUP_SEMENTARA')">⏸️ FREE TUTUP SEMENTARA</button>
-        <button id="free-status-reopen-btn" class="btn btn-success" style="display:none;" onclick="setFreeTierStatus('AKTIF')">🟢 BUKA FREE</button>
+        <button id="free-status-reopen-btn" class="btn btn-success" style="display:none;"
+          onclick="setFreeTierStatus('AKTIF')">🟢 BUKA FREE</button>
         <button class="btn btn-primary" onclick="closeFreeStatusModal()">BATAL</button>
       </div>
     </div>
@@ -2627,7 +2686,7 @@
         const gCustomCharacters = Array.isArray(legacy.customCharacters) ? legacy.customCharacters : [];
         const gRegisteredUsers = Array.isArray(legacy.registeredUsers) ? legacy.registeredUsers : [];
         ['p1', 'p2', 'queue', 'saved', 'topRecords', 'topRecord', 'vipConsecutiveCount', 'tierStatus',
-         'announcement', 'overlayListMode', 'customCharacters', 'registeredUsers', 'mode'].forEach(k => { delete legacy[k]; });
+          'announcement', 'overlayListMode', 'customCharacters', 'registeredUsers', 'mode'].forEach(k => { delete legacy[k]; });
         st.solo = solo;
         st.tim = makeEmptyModeData();
         st.mode = 'solo';
@@ -3193,6 +3252,11 @@
       registerUserHistory(cleanName);
     }
 
+    function isPlayerCharEmpty(charValue) {
+      const c = String(charValue || '').trim().toLowerCase();
+      return !c || c === '-' || c === 'tba' || c === 'belum pilih' || c === 'belum pilih / tba';
+    }
+
     function updatePlayerCharFromTikTok(target, rawChar, cleanName, cleanTiktokId) {
       const cleanedChar = sanitizeIncomingText(rawChar, 80);
       if (!cleanedChar) {
@@ -3207,17 +3271,17 @@
         return false;
       }
 
+      const locLabel = target.locationLabel || target.location || 'Antrean';
       target.player.char = char;
       applyTikTokPlayerMetadata(target.player, cleanName, cleanTiktokId);
       saveState();
-      setTikTokStatusLog(`Char diupdate (${target.locationLabel}): ${cleanName} → ${char}`);
+      setTikTokStatusLog(`Char diupdate (${locLabel}): ${cleanName} → ${char}`);
       showToast(`🥋 Char TikTok: ${cleanName} → ${char}`);
       return true;
     }
 
     function handleTikTokSetCharAction(cleanName, cleanTiktokId, rawChar) {
-      const target = findPlayerLocationInTier(cleanName, cleanTiktokId, 'VIP')
-        || findPlayerLocationInTier(cleanName, cleanTiktokId, 'SROBOT');
+      const target = findPlayerLocationInTier(cleanName, cleanTiktokId, 'VIP');
       if (!target) {
         setTikTokStatusLog(`Komen !vip char diabaikan: ${cleanName} belum ada di antrean VIP.`);
         return;
@@ -3235,7 +3299,7 @@
       };
       const target = findInAnyTier();
       if (!target) {
-        setTikTokStatusLog(`Komen !ganti diabaikan: ${cleanName} belum ada di antrean/arena.`);
+        setTikTokStatusLog(`Komen !char diabaikan: ${cleanName} belum ada di antrean/arena.`);
         return;
       }
       updatePlayerCharFromTikTok(target, rawChar, cleanName, cleanTiktokId);
@@ -3395,6 +3459,11 @@
 
         const existing = checkDuplicatePlayer(cleanName, canonicalTier, cleanTiktokId);
         if (existing && canonicalTier === 'FREE') {
+          const incomingCharText = sanitizeIncomingText(payload.char, 80);
+          if (incomingCharText && isPlayerCharEmpty(existing.player.char)) {
+            updatePlayerCharFromTikTok(existing, incomingCharText, cleanName, cleanTiktokId);
+            return;
+          }
           const msg = `Duplikat diabaikan: ${cleanName} sudah ada di ${existing.location}`;
           setTikTokStatusLog(msg, true);
           showToast(`⚠️ TikTok Join duplikat: ${cleanName} sudah ada di ${existing.location}`);
@@ -4267,8 +4336,8 @@
 
       // Cek apakah entri sama persis: HANYA jika username DAN karakter sama persis (case-insensitive)
       // Jika username sama tapi karakter beda, atau username beda: diperlakukan sebagai rekor terpisah
-      const existingIdx = state.topRecords.findIndex(r => 
-        r.name && r.name !== '-' && 
+      const existingIdx = state.topRecords.findIndex(r =>
+        r.name && r.name !== '-' &&
         r.name.toLowerCase() === candName.toLowerCase() &&
         formatChar(r.char).toLowerCase() === candChar.toLowerCase()
       );
@@ -5387,8 +5456,8 @@
             const tierExchangeTitle = !canExchangeTier
               ? 'Hanya pemain VIP/SROBOT yang dapat ditukar'
               : pTierLabel === 'VIP'
-              ? 'Tukar match VIP ke SROBOT dengan rasio 3:1'
-              : 'Tukar match SROBOT ke VIP dengan rasio 1:3';
+                ? 'Tukar match VIP ke SROBOT dengan rasio 3:1'
+                : 'Tukar match SROBOT ke VIP dengan rasio 1:3';
             const tierExchangeButtonText = pTierLabel === 'VIP' ? '3 VIP → 1 SB' : pTierLabel === 'SB' ? '1 SB → 3 VIP' : 'VIP ↔ SB';
 
             let posOptions = '<option value="" disabled selected style="display:none;">Pilih Posisi</option>';
@@ -5457,10 +5526,10 @@
         const recs = (Array.isArray(state.topRecords) && state.topRecords.length >= 3)
           ? state.topRecords
           : [
-              state.topRecord || { rank: 1, name: '-', char: '-', ws: 0 },
-              { rank: 2, name: '-', char: '-', ws: 0 },
-              { rank: 3, name: '-', char: '-', ws: 0 }
-            ];
+            state.topRecord || { rank: 1, name: '-', char: '-', ws: 0 },
+            { rank: 2, name: '-', char: '-', ws: 0 },
+            { rank: 3, name: '-', char: '-', ws: 0 }
+          ];
         const medals = ['🥇', '🥈', '🥉'];
         ovTopRecEl.innerText = recs.slice(0, 3).map((r, i) => `${medals[i]} ${r.name || '-'} (${r.ws || 0} WS)`).join(' • ');
       }
