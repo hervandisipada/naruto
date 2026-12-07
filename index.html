@@ -2011,9 +2011,12 @@
       overlayListMode: 'queue',
       customCharacters: [],
       registeredUsers: [],
+      freeLossCooldowns: {},
       tournament: makeEmptyTournamentData(),
       tournamentWinners: []
     };
+
+    const FREE_REJOIN_COOLDOWN_MS = 15 * 60 * 1000; // 15 menit setelah kalah dari arena
 
     let state = appData.solo;
     let savedListMode = appData.mode;
@@ -2059,7 +2062,7 @@
       const charInput = document.getElementById('input-char-1');
       if (charInput) {
         charInput.placeholder = appData.mode === 'tim'
-          ? 'Ketik bebas komposisi karakter tim (misal: Naruto / Sasuke / Sakura)...'
+          ? 'Ketik bebas komposisi karakter tim (misal: NARUTO, SASUKE, SAKURA)...'
           : 'Atau ketik nama karakter di sini...';
       }
       hideCharacterSuggestions('char-suggestions-solo');
@@ -2704,6 +2707,10 @@
       if (!st.overlayListMode) { st.overlayListMode = 'queue'; changed = true; }
       if (!Array.isArray(st.customCharacters)) { st.customCharacters = []; changed = true; }
       if (!Array.isArray(st.registeredUsers)) { st.registeredUsers = []; changed = true; }
+      if (!st.freeLossCooldowns || typeof st.freeLossCooldowns !== 'object' || Array.isArray(st.freeLossCooldowns)) {
+        st.freeLossCooldowns = {};
+        changed = true;
+      }
       if (!st.tournament || typeof st.tournament !== 'object') {
         st.tournament = makeEmptyTournamentData();
         changed = true;
@@ -3290,18 +3297,18 @@
     }
 
     function handleTikTokChangeCharAction(cleanName, cleanTiktokId, rawChar) {
-      const findInAnyTier = () => {
-        for (const tier of ['SROBOT', 'VIP', 'FREE']) {
-          const found = findPlayerLocationInTier(cleanName, cleanTiktokId, tier);
-          if (found) return found;
-        }
-        return null;
-      };
-      const target = findInAnyTier();
-      if (!target) {
+      const candidates = [];
+      for (const tier of ['SROBOT', 'VIP', 'FREE']) {
+        const found = findPlayerLocationInTier(cleanName, cleanTiktokId, tier);
+        if (found) candidates.push(found);
+      }
+      if (candidates.length === 0) {
         setTikTokStatusLog(`Komen !char diabaikan: ${cleanName} belum ada di antrean/arena.`);
         return;
       }
+      // Prioritaskan slot yang char-nya masih kosong/TBA sebelum menimpa slot yang sudah terisi
+      const emptyTarget = candidates.find(item => isPlayerCharEmpty(item.player && item.player.char));
+      const target = emptyTarget || candidates[0];
       updatePlayerCharFromTikTok(target, rawChar, cleanName, cleanTiktokId);
     }
 
@@ -3395,6 +3402,55 @@
       showToast(`⛔ ${rejectMsg}`);
     }
 
+    function pruneFreeLossCooldowns(now = Date.now()) {
+      if (!appData.freeLossCooldowns || typeof appData.freeLossCooldowns !== 'object') {
+        appData.freeLossCooldowns = {};
+        return;
+      }
+      Object.keys(appData.freeLossCooldowns).forEach(key => {
+        const lostAt = Number(appData.freeLossCooldowns[key]) || 0;
+        if (!lostAt || now - lostAt >= FREE_REJOIN_COOLDOWN_MS) {
+          delete appData.freeLossCooldowns[key];
+        }
+      });
+    }
+
+    function recordFreeLossCooldown(player) {
+      if (!player || getTierLabel(player.type) !== 'FREE') return;
+      pruneFreeLossCooldowns();
+      const now = Date.now();
+      const tiktokId = player.tiktokId ? String(player.tiktokId).trim().toLowerCase() : '';
+      const name = player.name ? String(player.name).trim().toLowerCase() : '';
+      if (tiktokId) {
+        appData.freeLossCooldowns[`id:${tiktokId}`] = now;
+      } else if (name && !['-', 'menunggu...', 'tba', 'kosong'].includes(name)) {
+        appData.freeLossCooldowns[`name:${name}`] = now;
+      }
+    }
+
+    function getFreeLossCooldownRemainingMs(cleanName, cleanTiktokId) {
+      const now = Date.now();
+      pruneFreeLossCooldowns(now);
+      const cooldowns = appData.freeLossCooldowns || {};
+      const lowerId = cleanTiktokId ? String(cleanTiktokId).trim().toLowerCase() : '';
+      const lowerName = cleanName ? String(cleanName).trim().toLowerCase() : '';
+      let lostAt = 0;
+      if (lowerId && cooldowns[`id:${lowerId}`]) {
+        lostAt = Number(cooldowns[`id:${lowerId}`]) || 0;
+      } else if (lowerName && cooldowns[`name:${lowerName}`]) {
+        lostAt = Number(cooldowns[`name:${lowerName}`]) || 0;
+      }
+      if (!lostAt) return 0;
+      return Math.max(0, FREE_REJOIN_COOLDOWN_MS - (now - lostAt));
+    }
+
+    function formatCooldownDuration(ms) {
+      const totalSec = Math.max(1, Math.ceil(ms / 1000));
+      const mins = Math.floor(totalSec / 60);
+      const secs = totalSec % 60;
+      return mins > 0 ? `${mins}m ${secs}d` : `${secs}d`;
+    }
+
     function handleIncomingTikTokJoin(rawPayload) {
       if (!tiktokAutoJoinEnabled) {
         setTikTokStatusLog('Pesan TikTok masuk, tapi Auto-Join sedang dimatikan (uncheck).');
@@ -3468,6 +3524,17 @@
           setTikTokStatusLog(msg, true);
           showToast(`⚠️ TikTok Join duplikat: ${cleanName} sudah ada di ${existing.location}`);
           return;
+        }
+
+        if (!existing && canonicalTier === 'FREE') {
+          const cooldownLeftMs = getFreeLossCooldownRemainingMs(cleanName, cleanTiktokId);
+          if (cooldownLeftMs > 0) {
+            const waitText = formatCooldownDuration(cooldownLeftMs);
+            const msg = `Cooldown FREE (15m): ${cleanName} tunggu ${waitText} setelah kalah di arena`;
+            setTikTokStatusLog(msg, true);
+            showToast(`⏳ ${msg}`);
+            return;
+          }
         }
 
         const { char, notice } = resolveIncomingCharacter(payload.char, canonicalTier);
@@ -3809,6 +3876,16 @@
         alert(`❌ GAGAL MENAMBAHKAN PEMAIN!\n\n${dup.message}.\n\nPenambahan ditolak untuk mencegah double user.`);
         updatePlayerFormValidation();
         return;
+      }
+
+      if (getTierLabel(type) === 'FREE') {
+        const cooldownLeftMs = getFreeLossCooldownRemainingMs(name, '');
+        if (cooldownLeftMs > 0) {
+          const waitText = formatCooldownDuration(cooldownLeftMs);
+          if (!confirm(`⏳ ${name} baru kalah di arena (sisa cooldown FREE 15 menit: ${waitText}).\n\nTetap tambahkan ke ${target === 'saved' ? 'LIST TABUNGAN' : 'MATCH QUEUE'}?`)) {
+            return;
+          }
+        }
       }
 
       const targetLabel = target === 'saved' ? 'LIST TABUNGAN' : 'MATCH QUEUE';
@@ -4476,6 +4553,7 @@
       checkAndUpdateTopRecord(winner);
 
       // 2. UPDATE LOSER
+      recordFreeLossCooldown(loser);
       const prevLoserWs = Number(loser.ws) || 0;
       const convertedFreeToVip = getTierLabel(loser.type) === 'FREE' && prevLoserWs >= 10;
       if (convertedFreeToVip) {
@@ -4574,6 +4652,7 @@
           overlayListMode: keepOverlayListMode,
           customCharacters: keepCustom,
           registeredUsers: keepUsers,
+          freeLossCooldowns: {},
           tournament: appData.tournament || makeEmptyTournamentData(),
           tournamentWinners: Array.isArray(appData.tournamentWinners) ? appData.tournamentWinners : []
         };

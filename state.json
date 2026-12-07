@@ -129,17 +129,16 @@
     }
   ],
   "_clientId": "tt_bot_1795851863",
-  "_ts": 1796004329989,
+  "_ts": 1796640873189,
   "solo": {
     "p1": {
-      "id": "1795844930162",
-      "name": "Yoppi",
-      "char": "Mitsuki",
-      "ulti": "Teknik Petapa: Petir Ular Agung - Ular Putih",
-      "matchesLeft": 7,
+      "id": "1796539257663",
+      "name": "Kizoee",
+      "char": "Asura",
+      "matchesLeft": 0,
       "ws": 1,
-      "type": "VIP",
-      "ticketMode": "1v1"
+      "type": "FREE",
+      "queueOrder": 1796539257663
     },
     "p2": null,
     "queue": [],
@@ -154,6 +153,16 @@
         "type": "VIP",
         "ticketMode": "1v1",
         "savedAt": 1795847131383
+      },
+      {
+        "id": "1796475075473",
+        "name": "Byy.",
+        "char": "-",
+        "matchesLeft": 7,
+        "ws": 0,
+        "type": "VIP",
+        "queueOrder": 1796476594014,
+        "savedAt": 1796476658527
       },
       {
         "id": "1794316804874",
@@ -178,6 +187,16 @@
         "ticketMode": "1v1"
       },
       {
+        "id": "1796472331215",
+        "name": "es klepon.",
+        "char": "-",
+        "matchesLeft": 4,
+        "ws": 0,
+        "type": "VIP",
+        "queueOrder": 1796536865328,
+        "savedAt": 1796536912714
+      },
+      {
         "id": "1794474281688",
         "name": "Freqqy",
         "char": "-",
@@ -185,17 +204,6 @@
         "ws": 0,
         "type": "VIP",
         "savedAt": 1794474281688,
-        "ulti": "-",
-        "ticketMode": "1v1"
-      },
-      {
-        "id": "1794475963248",
-        "name": "Hnko",
-        "char": "-",
-        "matchesLeft": 13,
-        "ws": 0,
-        "type": "VIP",
-        "savedAt": 1794475963248,
         "ulti": "-",
         "ticketMode": "1v1"
       },
@@ -213,15 +221,48 @@
         "ticketMode": "1v1"
       },
       {
-        "id": "1795843235946",
-        "name": "Mail?",
+        "id": "1794475963248",
+        "name": "itu dia dit",
         "char": "-",
-        "ulti": "Angin Panas Konoha",
-        "matchesLeft": 3,
+        "matchesLeft": 9,
         "ws": 0,
         "type": "VIP",
+        "ulti": "-",
         "ticketMode": "1v1",
-        "savedAt": 1795846666651
+        "queueOrder": 1796538671399,
+        "savedAt": 1796538728835
+      },
+      {
+        "id": "1796046196838",
+        "name": "Kaaaa",
+        "char": "-",
+        "matchesLeft": 1,
+        "ws": 0,
+        "type": "VIP",
+        "queueOrder": 1796047493775,
+        "bonusBase": 0,
+        "bonusAnimUntil": 1796047371315,
+        "savedAt": 1796047550911
+      },
+      {
+        "id": "1796473644176",
+        "name": "kamal nih bos",
+        "char": "-",
+        "matchesLeft": 2,
+        "ws": 0,
+        "type": "VIP",
+        "queueOrder": 1796538493316,
+        "savedAt": 1796538515051
+      },
+      {
+        "id": "1796518156789",
+        "name": "Karayaa",
+        "char": "TBA",
+        "matchesLeft": 6,
+        "ws": 0,
+        "type": "VIP",
+        "queueOrder": 1796518156789,
+        "savedAt": 1796518189246
       },
       {
         "id": "1794310961321",
@@ -231,28 +272,6 @@
         "ws": 0,
         "type": "VIP",
         "savedAt": 1794310961321,
-        "ulti": "-",
-        "ticketMode": "1v1"
-      },
-      {
-        "id": "1795847082098",
-        "name": "Oli_balap",
-        "char": "-",
-        "ulti": "Teknik Ninja: Kabut Sabit",
-        "matchesLeft": 3,
-        "ws": 0,
-        "type": "VIP",
-        "ticketMode": "1v1",
-        "savedAt": 1795849380266
-      },
-      {
-        "id": "1795615907371",
-        "name": "one.",
-        "char": "-",
-        "matchesLeft": 2,
-        "ws": 0,
-        "type": "VIP",
-        "savedAt": 1795616398201,
         "ulti": "-",
         "ticketMode": "1v1"
       },
@@ -270,6 +289,16 @@
         "savedAt": 1795783996178
       },
       {
+        "id": "1796471352130",
+        "name": "saitama",
+        "char": "-",
+        "matchesLeft": 10,
+        "ws": 0,
+        "type": "VIP",
+        "queueOrder": 1796473370473,
+        "savedAt": 1796473810467
+      },
+      {
         "id": "pnd_1795847005178",
         "name": "shanz",
         "char": "-",
@@ -284,6 +313,28 @@
         "savedAt": 1795848531520
       },
       {
+        "id": "1796046399824",
+        "name": "Shougo",
+        "char": "-",
+        "matchesLeft": 1,
+        "ws": 0,
+        "type": "VIP",
+        "queueOrder": 1796048545383,
+        "bonusBase": 0,
+        "bonusAnimUntil": 1796048362590,
+        "savedAt": 1796048727800
+      },
+      {
+        "id": "1796536744089",
+        "name": "y ini metz",
+        "char": "-",
+        "matchesLeft": 8,
+        "ws": 0,
+        "type": "VIP",
+        "queueOrder": 1796538451338,
+        "savedAt": 1796538506858
+      },
+      {
         "id": "1794475325264",
         "name": "Yayaa",
         "char": "-",
@@ -295,35 +346,47 @@
         "savedAt": 1794729531721,
         "ulti": "-",
         "ticketMode": "1v1"
+      },
+      {
+        "id": "1795844930162",
+        "name": "Yoppi",
+        "char": "-",
+        "ulti": "Teknik Petapa: Petir Ular Agung - Ular Putih",
+        "matchesLeft": 8,
+        "ws": 0,
+        "type": "VIP",
+        "ticketMode": "1v1",
+        "queueOrder": 1796536009711,
+        "savedAt": 1796536162807
       }
     ],
     "topRecords": [
       {
         "rank": 1,
-        "name": "Kelvin",
-        "char": "Rock (Shippuden)",
-        "ws": 14
+        "name": "Oli_Balap",
+        "char": "Kiba (Boruto)",
+        "ws": 15
       },
       {
         "rank": 2,
-        "name": "itu dia dit",
-        "char": "Rock (Shippuden)",
+        "name": "Kelvin",
+        "char": "Lee",
         "ws": 14
       },
       {
         "rank": 3,
-        "name": "Kelvin",
-        "char": "Hanzou",
-        "ws": 13
+        "name": "itu dia dit",
+        "char": "Lee",
+        "ws": 14
       }
     ],
     "topRecord": {
       "rank": 1,
-      "name": "Kelvin",
-      "char": "Rock (Shippuden)",
-      "ws": 14
+      "name": "Oli_Balap",
+      "char": "Kiba (Boruto)",
+      "ws": 15
     },
-    "vipConsecutiveCount": 1,
+    "vipConsecutiveCount": 0,
     "tierStatus": {
       "VIP": "AKTIF",
       "FREE": "AKTIF",
@@ -332,28 +395,28 @@
   },
   "tim": {
     "p1": {
-      "id": "1796006524395",
-      "name": "LIM DIPANGGIL",
-      "char": "Borushiki, kawaki, naruto hokage",
+      "id": "1796542675772",
+      "name": "mii",
+      "char": "Hokage 321",
       "matchesLeft": 0,
-      "ws": 1,
+      "ws": 5,
       "type": "FREE",
-      "queueOrder": 1796006524395
+      "queueOrder": 1796542675772
     },
     "p2": null,
     "queue": [],
     "saved": [
       {
-        "id": "1796006474575-1795843769535",
-        "name": "y ini metz",
+        "id": "1796447148364",
+        "name": "abczed",
         "char": "-",
-        "ulti": "Teknik Petapa: Elemen Kayu - Seribu Tangan Sejati",
-        "matchesLeft": 2,
+        "matchesLeft": 1,
         "ws": 0,
         "type": "VIP",
-        "ticketMode": "1v1",
-        "queueOrder": 1796006534724,
-        "savedAt": 1796006539326
+        "queueOrder": 1796449468551,
+        "bonusBase": 0,
+        "bonusAnimUntil": 1796449117252,
+        "savedAt": 1796449606994
       }
     ],
     "topRecords": [
@@ -371,9 +434,9 @@
       },
       {
         "rank": 3,
-        "name": ".",
-        "char": "Tim 7 Shippuden",
-        "ws": 4
+        "name": "abczed",
+        "char": "Kisame, suigetsu, mizukage 2",
+        "ws": 6
       }
     ],
     "topRecord": {
@@ -386,11 +449,11 @@
     "tierStatus": {
       "SROBOT": "AKTIF",
       "VIP": "AKTIF",
-      "FREE": "AKTIF"
+      "FREE": "TUTUP"
     }
   },
-  "mode": "tim",
-  "announcement": "SROBOT > VIP > FREE",
+  "mode": "solo",
+  "announcement": "JALAN VIP 3x, FREE 1x",
   "overlayListMode": "queue",
   "customCharacters": [
     "Kibacil",
@@ -469,53 +532,91 @@
     "_lalhann_",
     "-Shanz",
     ".",
+    "@hellmaa",
     "@meicha",
     "<<***",
     "16",
+    "17azka",
+    "215 1dealiz",
     "7045",
     "aaalghii",
+    "abczed",
+    "ADIN JAWA",
     "Adit",
     "Adit ganteng",
     "Adit ty",
     "adit1140285",
+    "agoy",
     "aidil",
+    "Al",
     "Alan? iya",
+    "Alex nakatuso",
+    "altan",
+    "Alzz",
     "ALZZ'",
+    "anan rot",
     "ANDY",
     "Anti gores",
     "apcb",
+    "ardimalik1998",
+    "ardimalim1998",
     "arip",
+    "Arya Tzy",
+    "Arzqi",
     "Asli Konoha🤗🔥🔥",
     "aye",
+    "ayy",
+    "AZURA PRODUCT",
+    "B",
+    "baarxyzz",
     "bagaspanduuu",
     "BAKAA",
     "BAKAA!",
+    "binn.",
     "BINTANG",
     "bitaminC",
     "bkhbi",
     "Boboiboy collection",
     "bongs",
+    "Bugietz",
     "Byy.",
     "CaaJustfine",
+    "Capricorn",
     "CAPTEN M ALDO",
     "Capten m aldo alviansyah",
     "d for danesh",
     "dani",
     "Desyang",
     "Dexv",
+    "Dhhdhejjejjekkekkekekkekek djdjdjdkdkkdkdddk kddkedjddkddk dkdkddkdsskmsos ekek",
     "Dhyo",
     "Diku aj",
+    "dimas",
     "Diyz",
+    "Djdjdjdkdlss skssskksek sksekeekeee eoekekw eoekekwe eoekekw ekeekek",
     "Djjdjj",
     "djnsj",
+    "Dnndjndjndjndjdj",
     "Ehhehh",
+    "eriel.",
+    "es klepon",
+    "es klepon.",
+    "F4ri55",
+    "Faizal Maulana",
+    "FANZZ",
+    "firDanaaaa",
     "Freqqy",
     "G!NC4",
+    "Galuh dingdong",
     "gaming brutal",
+    "GREY'S",
     "Gt",
     "Hadi hadi",
     "haha",
+    "Hanz x Land",
     "hanz?",
+    "harutukam",
+    "hervandisipada",
     "HIHU",
     "Hnko",
     "Ini yg ori",
@@ -523,33 +624,63 @@
     "IshaaSyngg",
     "itu dia dit",
     "j",
+    "jejee",
+    "Jejeee",
     "Ji",
     "Jiksz",
     "jnbib",
+    "jo",
     "jsf d",
     "Jssjss",
     "juanlu",
+    "Julius",
+    "juu",
+    "Jxxjdj",
+    "K4K4SSHI.H",
+    "Kaaaa",
+    "Kaaaa.",
+    "KALENG KONGGUAN",
+    "kamal nih bos",
+    "kamal nih bos.",
+    "Karayaa",
     "Kazehaya",
     "Kelvin",
+    "Kelvino Joestar*",
     "KENDARUAI",
     "Kendarui",
     "Kendauri",
+    "Keonhy LIVE",
     "Kizoee",
+    "KUN",
     "Kuya",
     "Kykuy",
     "Lanx",
     "Latif",
+    "Lexz boyy",
     "LIM DIPANGGIL",
+    "Lucky",
     "Mail?",
     "mantap bang",
     "mas_an",
     "Masxixixi",
     "mbnuu",
+    "meichaa",
+    "MERDEKA ID",
     "metz",
+    "MicroFISHING",
+    "mii",
     "monsieee",
+    "MOW",
+    "Mumu_Leon",
+    "Mumu_Leonard",
+    "musang gabut",
     "Nadinee",
+    "NAN RAMADAN",
+    "napa manggil gw",
     "Naro King",
     "Ndy",
+    "Nexxsuzzz",
+    "niqtrde",
     "nopal",
     "Ole_balap",
     "Oli balap",
@@ -558,38 +689,66 @@
     "one.",
     "oskadon",
     "pandy bosen ganteng",
+    "panggil nama aja",
     "Panpan",
     "Penonton TikTo",
     "Penonton TikTok",
+    "pndy kayaknya",
+    "pp peot",
     "Prince Kayy'z",
     "pyke",
+    "Qianrenxue",
+    "r",
+    "rafa",
+    "raih4nn",
+    "raiih4nn",
     "rain",
     "Reha*",
+    "Renz",
     "rh",
     "rh.",
+    "ridooo",
     "RIPKI17",
+    "Ryanby",
     "Saddam",
+    "saitama",
     "Sanes",
     "Sasuke bayang itu nyata",
+    "setitik",
     "shanz",
     "Shougo",
     "SJD SAJK",
     "Sjjeh",
+    "Super",
     "Tak_berjiwa",
     "Tes",
     "Tes ...",
     "tess",
     "tesss",
+    "TesTikTok_70CI",
+    "TesTikTok_BYAF",
+    "TesTikTok_IJ13",
+    "TesTikTok_LKQ4",
     "TestPlayerLive",
+    "thalassami.",
+    "thalassami..",
     "Theonlyrap",
+    "thile07",
+    "Tsuchikage, gaara cil, ssk brt",
     "Tuan Diyz",
     "Ultraman",
     "unknown",
+    "unknown.",
+    "Unkonown",
     "Valzz",
+    "Vandi",
+    "vinbae_",
     "Vinz_for_me",
     "Vx Vanz",
+    "wahyu",
     "Wahyu Chy",
     "Wahyu22",
+    "wEnd",
     "wisangeni",
     "Wiwij",
     "Wjwjjwjj",
@@ -597,6 +756,11 @@
     "Yayaa",
     "Yoppi",
     "YudaRfg",
+    "Yudi anta maulana",
+    "ZAMM!",
+    "ZAMM!!",
+    "Zeroo Lynxiee",
+    "Zzey",
     "Zzzz"
   ],
   "tournament": {
@@ -604,51 +768,51 @@
     "name": "Turnamen 1",
     "participants": [
       {
-        "id": "entrant-1796004313452-pkl9it",
-        "name": "Contoh VIP 1",
-        "char": "Naruto",
+        "id": "entrant-1796109709764-mrmms9",
+        "name": "Yyh",
+        "char": "Kakashi",
         "tier": "VIP"
       },
       {
-        "id": "entrant-1796004314482-myok7o",
-        "name": "Contoh VIP 2",
-        "char": "Naruto",
+        "id": "entrant-1796109716529-64dalk",
+        "name": "Eyyry",
+        "char": "Chouji (Boruto)",
         "tier": "VIP"
       },
       {
-        "id": "entrant-1796004315515-9n3eo3",
-        "name": "Contoh VIP 3",
-        "char": "Naruto",
+        "id": "entrant-1796109722047-2qs1ns",
+        "name": "Hrrhrrhh",
+        "char": "",
         "tier": "VIP"
       },
       {
-        "id": "entrant-1796004316566-hl8x5i",
-        "name": "Contoh VIP 4",
-        "char": "Naruto",
+        "id": "entrant-1796109735783-jfw7jc",
+        "name": "Fufuu",
+        "char": "Chouji (Kecil)",
         "tier": "VIP"
       },
       {
-        "id": "entrant-1796004317635-nd2u42",
-        "name": "Contoh VIP 5",
-        "char": "Naruto",
+        "id": "entrant-1796109746722-2gv4s2",
+        "name": "Rrurrru",
+        "char": "Danzo",
         "tier": "VIP"
       },
       {
-        "id": "entrant-1796004318683-qukzkx",
-        "name": "Contoh FREE 1",
-        "char": "Sasuke",
+        "id": "entrant-1796109794067-qykz5o",
+        "name": "Hrhhrhh",
+        "char": "Guy (Perangyrrhu Ninja)",
         "tier": "FREE"
       },
       {
-        "id": "entrant-1796004319739-68w35x",
-        "name": "Contoh FREE 2",
-        "char": "Sasuke",
+        "id": "entrant-1796109800941-4wcoro",
+        "name": "Hrrhhjrjf",
+        "char": "Danzo",
         "tier": "FREE"
       },
       {
-        "id": "entrant-1796004320766-yynbj3",
-        "name": "Contoh FREE 3",
-        "char": "Sasuke",
+        "id": "entrant-1796109821779-95a72i",
+        "name": "Ruururu",
+        "char": "Chouji (Boruto)",
         "tier": "FREE"
       }
     ],
@@ -661,32 +825,32 @@
             {
               "id": "qf-1",
               "players": [
-                "entrant-1796004314482-myok7o",
-                "entrant-1796004319739-68w35x"
+                "entrant-1796109735783-jfw7jc",
+                "entrant-1796109709764-mrmms9"
               ],
               "winnerId": null
             },
             {
               "id": "qf-2",
               "players": [
-                "entrant-1796004316566-hl8x5i",
-                "entrant-1796004315515-9n3eo3"
+                "entrant-1796109716529-64dalk",
+                "entrant-1796109821779-95a72i"
               ],
               "winnerId": null
             },
             {
               "id": "qf-3",
               "players": [
-                "entrant-1796004320766-yynbj3",
-                "entrant-1796004318683-qukzkx"
+                "entrant-1796109722047-2qs1ns",
+                "entrant-1796109746722-2gv4s2"
               ],
               "winnerId": null
             },
             {
               "id": "qf-4",
               "players": [
-                "entrant-1796004313452-pkl9it",
-                "entrant-1796004317635-nd2u42"
+                "entrant-1796109794067-qykz5o",
+                "entrant-1796109800941-4wcoro"
               ],
               "winnerId": null
             }
@@ -731,5 +895,6 @@
     "drawStartedAt": 0,
     "drawDurationMs": 0
   },
-  "tournamentWinners": []
+  "tournamentWinners": [],
+  "freeLossCooldowns": {}
 }

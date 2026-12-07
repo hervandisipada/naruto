@@ -80,7 +80,7 @@ Jika berhasil terhubung, akan muncul log seperti ini:
 
 | Perintah / Aksi Penonton | Cara Kerja Otomatis |
 |---|---|
-| **`!free`** atau **`!free [char]`** | Masuk antrean **FREE** (1 match). Wajib **Follow host** + **Tap-Tap/Like**, cooldown 30 detik, anti-duplikat. Karakter terlarang/khusus VIP otomatis jadi `TBA`. |
+| **`!free`** atau **`!free [char]`** | Masuk antrean **FREE** (1 match). Wajib **Follow host** + **Tap-Tap/Like**, anti-duplikat, boleh ikut ulang **15 menit** setelah kalah dari arena. Karakter terlarang/khusus VIP otomatis jadi `TBA`. |
 | **Kirim Gift Coin** | **Otomatis masuk antrean VIP** (tanpa perlu komen dulu). **SOLO:** 5 coin = 1 VIP. **TIM:** 10 coin = 1 VIP. Jika sudah ada di VIP, jumlah match otomatis bertambah (dilacak lewat `@username`, tampil pakai Nama TikTok). |
 | **`!vip [char]`** | Mengisi/mengatur karakter untuk pemain yang sudah masuk antrean **VIP** lewat gift. |
 | **`!sb`** atau **`!sb [char]`** | Menukar **6 match VIP $\rightarrow$ 1 match SROBOT** (setara 30 coin SOLO / 60 coin TIM) secara otomatis jika match VIP mencukupi, sekaligus mengisi karakter jika ditulis. |

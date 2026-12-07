@@ -101,7 +101,7 @@
 
     .registration {
       display: grid;
-      grid-template-rows: auto 1.14fr 1fr 1fr auto;
+      grid-template-rows: auto 1.12fr 1fr 1fr auto auto;
       gap: 5px;
       overflow: hidden;
     }
@@ -184,6 +184,30 @@
 
     .srobot-card {
       border-left: 6px solid var(--purple);
+    }
+
+    .char-card {
+      border-left: 6px solid #38bdf8;
+      padding: 4px 10px;
+    }
+
+    .char-card .tier {
+      background: #0284c7;
+      color: #ffffff;
+    }
+
+    .char-card .cmd-box {
+      color: #bae6fd;
+      border-color: rgba(56, 189, 248, .55);
+      font-size: 22px;
+    }
+
+    .char-card .card-desc {
+      font-size: 21px;
+    }
+
+    .char-card .example {
+      font-size: 19px;
     }
 
     .card-top {
@@ -482,19 +506,19 @@
         <section class="card free-card" aria-label="Pendaftaran FREE">
           <div class="card-top">
             <strong class="tier">FREE</strong>
-            <span class="card-desc">Follow + tap-tap:</span>
+            <span class="card-desc">Follow + tap-tap (minimal 10x)</span>
             <span class="cmd-box" id="free-cmd">!free NAMA CHAR</span>
           </div>
           <div class="cmd-row">
             <span class="example" id="free-example">Contoh: <strong>!free NARUTO LINK KURAMA</strong></span>
           </div>
-          <div class="free-note">FREE hanya 1x. Ganti char ketik: !char NAMA CHAR</div>
+          <div class="free-note">Ikut ulang 15 menit setelah kalah dari arena.</div>
         </section>
 
         <section class="card vip-card" aria-label="Pendaftaran VIP">
           <div class="card-top">
             <strong class="tier">VIP</strong>
-            <span class="gift" id="vip-price">Gift 5 coin (auto VIP) / 1k Sociabuzz</span>
+            <span class="gift" id="vip-price">Gift 5 coin (otomatis VIP) / 1k Sociabuzz</span>
           </div>
           <div class="cmd-row">
             <span class="cmd-box" id="vip-cmd">!vip NAMA CHAR</span>
@@ -505,11 +529,20 @@
         <section class="card srobot-card" aria-label="Pendaftaran SROBOT">
           <div class="card-top">
             <strong class="tier">SROBOT</strong>
-            <span class="gift" id="srobot-price">Gift 30 coin (6 VIP) / 5k Sociabuzz</span>
+            <span class="gift" id="srobot-price">Gift 30 coin (6 VIP → !sb) / 5k Sociabuzz</span>
           </div>
           <div class="cmd-row">
             <span class="cmd-box" id="srobot-cmd">!sb NAMA CHAR</span>
             <span class="example" id="srobot-example">Contoh: <strong>!sb GAARA (BORUTO)</strong></span>
+          </div>
+        </section>
+
+        <section class="card char-card" aria-label="Isi atau ganti karakter">
+          <div class="card-top">
+            <strong class="tier">CHAR</strong>
+            <span class="card-desc">Isi / ganti char:</span>
+            <span class="cmd-box" id="char-cmd">!char NAMA CHAR</span>
+            <span class="example" id="char-example">Contoh: <strong>!char TSUNADE</strong></span>
           </div>
         </section>
 
@@ -711,23 +744,27 @@
           label: 'MODE: SOLO',
           freeCmd: '!free NAMA CHAR',
           freeExample: '!free NARUTO LINK KURAMA',
-          vip: 'Gift 5 coin (auto VIP) / 1k Sociabuzz',
+          vip: 'Gift 5 coin (otomatis VIP) / 1k Sociabuzz',
           vipCmd: '!vip NAMA CHAR',
           vipExample: '!vip KIBA (KECIL)',
-          srobot: 'Gift 30 coin (6 VIP) / 5k Sociabuzz',
+          srobot: 'Gift 30 coin (6 VIP → !sb) / 5k Sociabuzz',
           srobotCmd: '!sb NAMA CHAR',
-          srobotExample: '!sb GAARA (BORUTO)'
+          srobotExample: '!sb GAARA (BORUTO)',
+          charCmd: '!char NAMA CHAR',
+          charExample: '!char TSUNADE'
         },
         tim: {
           label: 'MODE: TIM',
           freeCmd: '!free 3 NAMA CHAR',
-          freeExample: '!free NARUTO / SASUKE / SAKURA',
-          vip: 'Gift 10 coin (auto VIP) / 2k Sociabuzz',
+          freeExample: '!free NARUTO, SASUKE, SAKURA',
+          vip: 'Gift 10 coin (otomatis VIP) / 2k Sociabuzz',
           vipCmd: '!vip 3 NAMA CHAR',
-          vipExample: '!vip KIBA / HINATA / SHINO',
-          srobot: 'Gift 60 coin (6 VIP) / 10k Sociabuzz',
+          vipExample: '!vip KIBA, HINATA, SHINO',
+          srobot: 'Gift 60 coin (6 VIP → !sb) / 10k Sociabuzz',
           srobotCmd: '!sb 3 NAMA CHAR',
-          srobotExample: '!sb GAARA / SHISUI / MITSUKI'
+          srobotExample: '!sb GAARA, SHISUI, MITSUKI',
+          charCmd: '!char 3 NAMA CHAR',
+          charExample: '!char NARUTO, SASUKE, SAKURA'
         }
       };
 
@@ -740,6 +777,8 @@
       const srobotPrice = document.getElementById('srobot-price');
       const srobotCmd = document.getElementById('srobot-cmd');
       const srobotExample = document.getElementById('srobot-example');
+      const charCmd = document.getElementById('char-cmd');
+      const charExample = document.getElementById('char-example');
       const urlParams = new URLSearchParams(window.location.search);
       const streamKey = urlParams.get('room') || urlParams.get('key') || 'hervandisipada';
       const mqttTopic = `koth/naruto/${streamKey}`;
@@ -770,6 +809,8 @@
         if (srobotPrice) srobotPrice.textContent = pricing.srobot;
         if (srobotCmd) srobotCmd.textContent = pricing.srobotCmd;
         setExampleText(srobotExample, pricing.srobotExample);
+        if (charCmd) charCmd.textContent = pricing.charCmd;
+        setExampleText(charExample, pricing.charExample);
       };
 
       const applyIncomingState = (incoming, { fromStorage = false } = {}) => {
