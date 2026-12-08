@@ -57,7 +57,7 @@
       padding: 6px 10px;
       display: grid;
       grid-template-rows: auto minmax(0, 1fr) auto;
-      gap: 6px;
+      gap: 5px;
       overflow: hidden;
       border: 2px solid var(--border);
       border-radius: 10px;
@@ -65,21 +65,49 @@
       box-shadow: 0 10px 30px rgba(0, 0, 0, .65);
     }
 
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-width: 0;
+    }
+
     .ws-banner {
+      flex: 1 1 auto;
+      min-width: 0;
       display: flex;
       align-items: center;
       justify-content: center;
+      gap: 6px;
       padding: 4px 14px;
-      border: 1px solid rgba(250, 204, 21, .75);
+      border: 1px solid rgba(250, 204, 21, .8);
       border-radius: 7px;
-      background: linear-gradient(90deg, rgba(113, 63, 18, .8), rgba(161, 98, 7, .6), rgba(113, 63, 18, .8));
+      background: linear-gradient(90deg, rgba(113, 63, 18, .9), rgba(161, 98, 7, .72), rgba(113, 63, 18, .9));
       color: #fef08a;
-      font-size: 28px;
+      font-size: 26px;
       line-height: 1.15;
       font-weight: 900;
       letter-spacing: .04em;
       white-space: nowrap;
       text-shadow: 0 1px 2px rgba(0, 0, 0, .85);
+    }
+
+    .alert-status {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 11px;
+      border: 1px solid rgba(74, 222, 128, .7);
+      border-radius: 7px;
+      background: rgba(20, 83, 45, .68);
+      color: #dcfce7;
+      font-size: 20px;
+      line-height: 1.15;
+      font-weight: 900;
+      letter-spacing: .02em;
+      white-space: nowrap;
     }
 
     .content {
@@ -101,7 +129,7 @@
 
     .registration {
       display: grid;
-      grid-template-rows: auto 1.12fr 1fr 1fr auto auto;
+      grid-template-rows: auto repeat(3, minmax(0, 1fr)) auto;
       gap: 5px;
       overflow: hidden;
     }
@@ -153,9 +181,9 @@
 
     .section-sub {
       color: var(--muted);
-      font-size: 19px;
+      font-size: 18px;
       line-height: 1.1;
-      font-weight: 700;
+      font-weight: 800;
       white-space: nowrap;
     }
 
@@ -166,8 +194,8 @@
       display: flex;
       flex-direction: column;
       justify-content: center;
-      gap: 4px;
-      padding: 5px 10px;
+      gap: 5px;
+      padding: 6px 10px;
       border: 1px solid var(--border);
       border-radius: 7px;
       background: var(--card-bg);
@@ -188,12 +216,14 @@
 
     .char-card {
       border-left: 6px solid #38bdf8;
-      padding: 4px 10px;
+      padding: 5px 10px;
+      gap: 4px;
     }
 
     .char-card .tier {
       background: #0284c7;
       color: #ffffff;
+      font-size: 20px;
     }
 
     .char-card .cmd-box {
@@ -202,12 +232,18 @@
       font-size: 22px;
     }
 
-    .char-card .card-desc {
-      font-size: 21px;
+    .char-card .example {
+      font-size: 20px;
     }
 
-    .char-card .example {
-      font-size: 19px;
+    .char-note {
+      color: #bae6fd;
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1.12;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .card-top {
@@ -248,10 +284,12 @@
     .card-desc,
     .gift {
       color: #ffffff;
-      font-size: 23px;
+      font-size: 22px;
       line-height: 1.12;
       font-weight: 800;
       white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .vip-card .gift {
@@ -281,7 +319,7 @@
       background: var(--code-bg);
       color: #ffffff;
       font-family: Consolas, "Courier New", monospace;
-      font-size: 25px;
+      font-size: 23px;
       line-height: 1.15;
       font-weight: 900;
       letter-spacing: .01em;
@@ -320,14 +358,21 @@
       font-weight: 800;
     }
 
-    .free-note {
+    .free-note,
+    .vip-note {
+      flex: 0 0 auto;
       color: #fde68a;
       font-size: 19px;
       font-weight: 700;
-      line-height: 1.12;
+      line-height: 1.15;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+    }
+
+    .vip-note strong {
+      color: #ffffff;
+      font-weight: 900;
     }
 
     .roster-panel {
@@ -402,36 +447,10 @@
       text-underline-offset: 2px;
     }
 
-    .alert-status {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 4px 12px;
-      border: 1px solid rgba(74, 222, 128, .65);
-      border-left: 6px solid #22c55e;
-      border-radius: 6px;
-      background: rgba(20, 83, 45, .58);
-      color: #dcfce7;
-      font-size: 20px;
-      line-height: 1.15;
-      font-weight: 800;
-      letter-spacing: .02em;
-      white-space: nowrap;
-      overflow: hidden;
-    }
-
-    .alert-status-left {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      min-width: 0;
-    }
-
     .alert-dot {
       flex: 0 0 auto;
-      width: 11px;
-      height: 11px;
+      width: 10px;
+      height: 10px;
       border-radius: 999px;
       background: #4ade80;
       box-shadow: 0 0 8px #4ade80;
@@ -439,11 +458,11 @@
 
     .alert-on-badge {
       flex: 0 0 auto;
-      padding: 1px 10px;
+      padding: 1px 8px;
       border-radius: 4px;
       background: #22c55e;
       color: #052e16;
-      font-size: 19px;
+      font-size: 18px;
       line-height: 1.1;
       font-weight: 900;
       letter-spacing: .05em;
@@ -491,7 +510,14 @@
 
 <body>
   <main class="frame">
-    <div class="ws-banner">10 WS = DAPAT 10× VIP</div>
+    <header class="top-bar">
+      <div class="ws-banner">🏆 10 WS = DAPAT 10× VIP</div>
+      <div class="alert-status" aria-label="Status Alert Donate dan Mediashare Sociabuzz">
+        <span class="alert-dot" aria-hidden="true"></span>
+        <span>ALERT / MEDIASHARE</span>
+        <span class="alert-on-badge">ON</span>
+      </div>
+    </header>
 
     <div class="content">
       <section class="registration" aria-label="Cara mendaftar">
@@ -500,36 +526,35 @@
             <div class="section-label">CARA DAFTAR</div>
             <span id="mode-badge" class="mode-badge">MODE: SOLO</span>
           </div>
-          <div class="section-sub">Auto Chat: !free • !vip • !sb • !char</div>
+          <div class="section-sub">Harga tertera = 1x main • !free • !sb • !char</div>
         </div>
 
         <section class="card free-card" aria-label="Pendaftaran FREE">
           <div class="card-top">
             <strong class="tier">FREE</strong>
-            <span class="card-desc">Follow + tap-tap (minimal 10x)</span>
+            <span class="card-desc">Follow + tap-tap (min. 10x)</span>
             <span class="cmd-box" id="free-cmd">!free NAMA CHAR</span>
           </div>
           <div class="cmd-row">
             <span class="example" id="free-example">Contoh: <strong>!free NARUTO LINK KURAMA</strong></span>
+            <span class="free-note">• Ulang 15 menit setelah kalah</span>
           </div>
-          <div class="free-note">Ikut ulang 15 menit setelah kalah dari arena.</div>
         </section>
 
         <section class="card vip-card" aria-label="Pendaftaran VIP">
           <div class="card-top">
             <strong class="tier">VIP</strong>
-            <span class="gift" id="vip-price">Gift 5 coin (otomatis VIP) / 1k Sociabuzz</span>
+            <span class="gift" id="vip-price">5 coin / Rp1k Sociabuzz = 1x Main VIP (Auto Antrean)</span>
           </div>
           <div class="cmd-row">
-            <span class="cmd-box" id="vip-cmd">!vip NAMA CHAR</span>
-            <span class="example" id="vip-example">Contoh: <strong>!vip KIBA (KECIL)</strong></span>
+            <span class="vip-note">Donate Sociabuzz: tulis <strong>@username &amp; char</strong> di pesan • Sudah di antrean? Ketik <strong>!char</strong></span>
           </div>
         </section>
 
         <section class="card srobot-card" aria-label="Pendaftaran SROBOT">
           <div class="card-top">
             <strong class="tier">SROBOT</strong>
-            <span class="gift" id="srobot-price">Gift 30 coin (6 VIP → !sb) / 5k Sociabuzz</span>
+            <span class="gift" id="srobot-price">6 VIP → !sb = 1x Main SROBOT (30 coin / Rp5k = 5x VIP)</span>
           </div>
           <div class="cmd-row">
             <span class="cmd-box" id="srobot-cmd">!sb NAMA CHAR</span>
@@ -540,19 +565,11 @@
         <section class="card char-card" aria-label="Isi atau ganti karakter">
           <div class="card-top">
             <strong class="tier">CHAR</strong>
-            <span class="card-desc">Isi / ganti char:</span>
             <span class="cmd-box" id="char-cmd">!char NAMA CHAR</span>
             <span class="example" id="char-example">Contoh: <strong>!char TSUNADE</strong></span>
           </div>
+          <div class="char-note">Isi / ganti char saat nama sudah ada di antrean (berlaku untuk semua tier).</div>
         </section>
-
-        <div class="alert-status" aria-label="Status Alert Donate dan Mediashare Sociabuzz">
-          <div class="alert-status-left">
-            <span class="alert-dot" aria-hidden="true"></span>
-            <span>ALERT DONATE / MEDIASHARE SOCIABUZZ</span>
-          </div>
-          <span class="alert-on-badge">ON</span>
-        </div>
       </section>
 
       <section class="roster-panel" aria-label="Daftar karakter VIP dan SROBOT">
@@ -589,8 +606,7 @@
 
     <footer class="donate-ticker" aria-label="Link Sociabuzz atau donasi">
       <div class="donate-marquee-wrap">
-        <span id="donate-text" class="donate-content">Link Sociabuzz / Donate di postingan tersemat atau ketik
-          "sociabuzz.com/herzg/tribe" di browser kamu.</span>
+        <span id="donate-text" class="donate-content">⚡ AUTO-VIP READY! Kirim Gift TikTok atau Donate di sociabuzz.com/herzg/tribe (tulis @username &amp; char di pesan) otomatis masuk antrean VIP!</span>
       </div>
     </footer>
   </main>
@@ -743,28 +759,24 @@
         solo: {
           label: 'MODE: SOLO',
           freeCmd: '!free NAMA CHAR',
-          freeExample: '!free NARUTO LINK KURAMA',
-          vip: 'Gift 5 coin (otomatis VIP) / 1k Sociabuzz',
-          vipCmd: '!vip NAMA CHAR',
-          vipExample: '!vip KIBA (KECIL)',
-          srobot: 'Gift 30 coin (6 VIP → !sb) / 5k Sociabuzz',
+          freeExample: 'Contoh: <strong>!free NARUTO LINK KURAMA</strong>',
+          vip: '5 coin / Rp1k Sociabuzz = 1x Main VIP (Auto Antrean)',
+          srobot: '6 VIP → !sb = 1x Main SROBOT (30 coin / Rp5k = 5x VIP)',
           srobotCmd: '!sb NAMA CHAR',
-          srobotExample: '!sb GAARA (BORUTO)',
+          srobotExample: 'Contoh: <strong>!sb GAARA (BORUTO)</strong>',
           charCmd: '!char NAMA CHAR',
-          charExample: '!char TSUNADE'
+          charExample: 'Contoh: <strong>!char TSUNADE</strong>'
         },
         tim: {
           label: 'MODE: TIM',
           freeCmd: '!free 3 NAMA CHAR',
-          freeExample: '!free NARUTO, SASUKE, SAKURA',
-          vip: 'Gift 10 coin (otomatis VIP) / 2k Sociabuzz',
-          vipCmd: '!vip 3 NAMA CHAR',
-          vipExample: '!vip KIBA, HINATA, SHINO',
-          srobot: 'Gift 60 coin (6 VIP → !sb) / 10k Sociabuzz',
+          freeExample: 'Contoh: <strong>!free NARUTO, SASUKE, SAKURA</strong>',
+          vip: '10 coin / Rp2k Sociabuzz = 1x Main VIP (Auto Antrean)',
+          srobot: '6 VIP → !sb = 1x Main SROBOT (60 coin / Rp10k = 5x VIP)',
           srobotCmd: '!sb 3 NAMA CHAR',
-          srobotExample: '!sb GAARA, SHISUI, MITSUKI',
+          srobotExample: 'Contoh: <strong>!sb GAARA, SHISUI, MITSUKI</strong>',
           charCmd: '!char 3 NAMA CHAR',
-          charExample: '!char NARUTO, SASUKE, SAKURA'
+          charExample: 'Contoh: <strong>!char NARUTO, SASUKE, SAKURA</strong>'
         }
       };
 
@@ -772,8 +784,6 @@
       const freeCmd = document.getElementById('free-cmd');
       const freeExample = document.getElementById('free-example');
       const vipPrice = document.getElementById('vip-price');
-      const vipCmd = document.getElementById('vip-cmd');
-      const vipExample = document.getElementById('vip-example');
       const srobotPrice = document.getElementById('srobot-price');
       const srobotCmd = document.getElementById('srobot-cmd');
       const srobotExample = document.getElementById('srobot-example');
@@ -784,14 +794,9 @@
       const mqttTopic = `koth/naruto/${streamKey}`;
       let lastStateTs = 0;
 
-      const setExampleText = (el, exampleText) => {
+      const setExampleText = (el, exampleHtml) => {
         if (!el) return;
-        const strong = el.querySelector('strong');
-        if (strong) {
-          strong.textContent = exampleText;
-        } else {
-          el.textContent = `Contoh: ${exampleText}`;
-        }
+        el.innerHTML = exampleHtml;
       };
 
       const renderModePricing = mode => {
@@ -804,8 +809,6 @@
         if (freeCmd) freeCmd.textContent = pricing.freeCmd;
         setExampleText(freeExample, pricing.freeExample);
         if (vipPrice) vipPrice.textContent = pricing.vip;
-        if (vipCmd) vipCmd.textContent = pricing.vipCmd;
-        setExampleText(vipExample, pricing.vipExample);
         if (srobotPrice) srobotPrice.textContent = pricing.srobot;
         if (srobotCmd) srobotCmd.textContent = pricing.srobotCmd;
         setExampleText(srobotExample, pricing.srobotExample);

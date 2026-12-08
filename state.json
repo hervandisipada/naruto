@@ -129,16 +129,17 @@
     }
   ],
   "_clientId": "tt_bot_1795851863",
-  "_ts": 1796640873189,
+  "_ts": 1796691791975,
   "solo": {
     "p1": {
-      "id": "1796539257663",
-      "name": "Kizoee",
-      "char": "Asura",
+      "id": "tt-1796646441681-mrmf",
+      "name": "sipak い어서",
+      "char": "Yamato",
       "matchesLeft": 0,
       "ws": 1,
       "type": "FREE",
-      "queueOrder": 1796539257663
+      "tiktokId": "palapapa123",
+      "queueOrder": 1796646441682
     },
     "p2": null,
     "queue": [],
@@ -229,8 +230,8 @@
         "type": "VIP",
         "ulti": "-",
         "ticketMode": "1v1",
-        "queueOrder": 1796538671399,
-        "savedAt": 1796538728835
+        "queueOrder": 1796644420231,
+        "savedAt": 1796644591471
       },
       {
         "id": "1796046196838",
@@ -328,11 +329,11 @@
         "id": "1796536744089",
         "name": "y ini metz",
         "char": "-",
-        "matchesLeft": 8,
+        "matchesLeft": 6,
         "ws": 0,
         "type": "VIP",
-        "queueOrder": 1796538451338,
-        "savedAt": 1796538506858
+        "queueOrder": 1796645960441,
+        "savedAt": 1796646487288
       },
       {
         "id": "1794475325264",
@@ -348,16 +349,15 @@
         "ticketMode": "1v1"
       },
       {
-        "id": "1795844930162",
-        "name": "Yoppi",
+        "id": "tt-1796644237111-03cm",
+        "name": "Yoppi☆°🔥🔥🧡☆♧♡☆",
         "char": "-",
-        "ulti": "Teknik Petapa: Petir Ular Agung - Ular Putih",
-        "matchesLeft": 8,
+        "matchesLeft": 1,
         "ws": 0,
         "type": "VIP",
-        "ticketMode": "1v1",
-        "queueOrder": 1796536009711,
-        "savedAt": 1796536162807
+        "tiktokId": "yoppi743",
+        "queueOrder": 1796644934057,
+        "savedAt": 1796646494556
       }
     ],
     "topRecords": [
@@ -550,6 +550,7 @@
     "aidil",
     "Al",
     "Alan? iya",
+    "aleale",
     "Alex nakatuso",
     "altan",
     "Alzz",
@@ -682,6 +683,7 @@
     "Nexxsuzzz",
     "niqtrde",
     "nopal",
+    "Ocu Wahyu",
     "Ole_balap",
     "Oli balap",
     "Oli_balap",
@@ -702,6 +704,7 @@
     "rafa",
     "raih4nn",
     "raiih4nn",
+    "raiih4nn.",
     "rain",
     "Reha*",
     "Renz",
@@ -717,6 +720,7 @@
     "setitik",
     "shanz",
     "Shougo",
+    "sipak い어서",
     "SJD SAJK",
     "Sjjeh",
     "Super",
@@ -755,13 +759,15 @@
     "y ini metz",
     "Yayaa",
     "Yoppi",
+    "Yoppi☆°🔥🔥🧡☆♧♡☆",
     "YudaRfg",
     "Yudi anta maulana",
     "ZAMM!",
     "ZAMM!!",
     "Zeroo Lynxiee",
     "Zzey",
-    "Zzzz"
+    "Zzzz",
+    "ꦭꦠꦶꦥ꦳꧀ 💥"
   ],
   "tournament": {
     "mode": "solo",
@@ -896,5 +902,11 @@
     "drawDurationMs": 0
   },
   "tournamentWinners": [],
-  "freeLossCooldowns": {}
+  "freeLossCooldowns": {
+    "id:aditya.saputra0063": 1796645890872,
+    "id:aowkoakwoko": 1796646207211,
+    "id:yoppi743": 1796646408977,
+    "id:ocu.panjaitan99": 1796646610040
+  },
+  "sociabuzzBalances": {}
 }
