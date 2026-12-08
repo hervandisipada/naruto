@@ -1611,7 +1611,7 @@
               style="display: flex; align-items: center; gap: 6px; margin: 0; cursor: pointer; font-size: 0.82rem; font-weight: 700; color: var(--text-light);">
               <input type="checkbox" id="toggle-tiktok-autojoin" checked
                 onchange="setTikTokAutoJoinEnabled(this.checked)">
-              <span>Auto-Join TikTok Live (<code>!free</code> / <code>!vip</code> / <code>!sb</code> /
+              <span>Auto-Join TikTok Live &amp; SociaBuzz (<code>!free</code> / <code>!vip</code> / <code>!sb</code> /
                 <code>!char</code>)</span>
             </label>
             <div id="tiktok-topic-info"
@@ -2012,6 +2012,7 @@
       customCharacters: [],
       registeredUsers: [],
       freeLossCooldowns: {},
+      sociabuzzBalances: {},
       tournament: makeEmptyTournamentData(),
       tournamentWinners: []
     };
@@ -2709,6 +2710,10 @@
       if (!Array.isArray(st.registeredUsers)) { st.registeredUsers = []; changed = true; }
       if (!st.freeLossCooldowns || typeof st.freeLossCooldowns !== 'object' || Array.isArray(st.freeLossCooldowns)) {
         st.freeLossCooldowns = {};
+        changed = true;
+      }
+      if (!st.sociabuzzBalances || typeof st.sociabuzzBalances !== 'object' || Array.isArray(st.sociabuzzBalances)) {
+        st.sociabuzzBalances = {};
         changed = true;
       }
       if (!st.tournament || typeof st.tournament !== 'object') {
@@ -3451,6 +3456,175 @@
       return mins > 0 ? `${mins}m ${secs}d` : `${secs}d`;
     }
 
+    const SOCIABUZZ_VIP_RP_PRICES = {
+      solo: 1000,
+      tim: 2000
+    };
+
+    function findKnownCharacterMatch(rawPart) {
+      const cleaned = sanitizeIncomingText(rawPart, 40);
+      if (!cleaned) return '';
+      const options = getAddPlayerCharacterOptions();
+      const normLoose = window.NARUTO_CHARACTER_RULES && window.NARUTO_CHARACTER_RULES.normalizeLoose;
+      const matched = options.find(opt =>
+        normalizeCharacterName(opt) === normalizeCharacterName(cleaned) ||
+        (normLoose && normLoose(opt) === normLoose(cleaned))
+      );
+      return matched || '';
+    }
+
+    function parseSociaBuzzDonationMessage(rawMessage) {
+      let text = sanitizeIncomingText(rawMessage, 160);
+      if (!text) return { tiktokId: '', char: 'TBA', notice: '' };
+
+      let tiktokId = '';
+      const mentionMatch = text.match(/@([a-zA-Z0-9._]{2,32})/);
+      if (mentionMatch) {
+        tiktokId = mentionMatch[1].toLowerCase();
+        text = text.replace(mentionMatch[0], ' ');
+      }
+
+      text = text
+        .replace(/^(?:char|karakter|!vip|!sb|!char)\s*[:\-]?\s*/i, '')
+        .replace(/^[\s\-:|,/]+|[\s\-:|,/]+$/g, '')
+        .trim();
+
+      if (!text) return { tiktokId, char: 'TBA', notice: '' };
+
+      if (appData.mode === 'tim') {
+        const parts = text
+          .split(/\s*(?:\/|,|\+|&|\|)\s*/)
+          .map(p => sanitizeIncomingText(p, 40))
+          .filter(Boolean);
+        if (parts.length > 0 && parts.length <= 3) {
+          const matchedParts = parts.map(findKnownCharacterMatch);
+          if (matchedParts.every(Boolean)) {
+            const resolved = resolveIncomingCharacter(matchedParts.join(' / '), 'VIP');
+            return { tiktokId, char: resolved.char, notice: resolved.notice };
+          }
+        }
+      }
+
+      const singleMatch = findKnownCharacterMatch(text);
+      if (singleMatch) {
+        const resolved = resolveIncomingCharacter(singleMatch, 'VIP');
+        return { tiktokId, char: resolved.char, notice: resolved.notice };
+      }
+
+      return { tiktokId, char: 'TBA', notice: '' };
+    }
+
+    function handleSociaBuzzDonateAction(payload, cleanName) {
+      const amount = Math.max(0, Math.round(Number(payload.amount) || 0));
+      const currency = sanitizeIncomingText(payload.currency || 'IDR', 10).toUpperCase() || 'IDR';
+      const rawMessage = sanitizeIncomingText(payload.message || '', 160);
+      const isTest = Boolean(payload.isTest);
+
+      if (isTest) {
+        const msgPreview = rawMessage ? ` • Pesan: "${rawMessage}"` : '';
+        const msg = `🧪 Tes Webhook SociaBuzz masuk: ${cleanName} (${currency} ${amount.toLocaleString('id-ID')})${msgPreview}`;
+        setTikTokStatusLog(msg);
+        showToast(msg);
+        return;
+      }
+
+      if (amount <= 0) {
+        setTikTokStatusLog(`Donasi SociaBuzz dari ${cleanName} diabaikan: nominal 0.`, true);
+        return;
+      }
+
+      if (!appData.sociabuzzBalances || typeof appData.sociabuzzBalances !== 'object') {
+        appData.sociabuzzBalances = {};
+      }
+
+      const { tiktokId: extractedTiktokId, char: resolvedChar, notice: charNotice } = parseSociaBuzzDonationMessage(rawMessage);
+      const donorKey = sanitizeIncomingText(payload.donorKey || '', 90).toLowerCase();
+      const balanceKey = extractedTiktokId
+        ? `tt:${extractedTiktokId}`
+        : (donorKey || `name:${cleanName.toLowerCase()}`);
+
+      const vipPrice = SOCIABUZZ_VIP_RP_PRICES[appData.mode] || SOCIABUZZ_VIP_RP_PRICES.solo;
+      const prevBalance = Number(appData.sociabuzzBalances[balanceKey]) || 0;
+      const totalAmount = prevBalance + amount;
+
+      if (totalAmount < vipPrice) {
+        appData.sociabuzzBalances[balanceKey] = totalAmount;
+        saveState();
+        const msg = `💛 Tabungan SociaBuzz: ${cleanName} +Rp${amount.toLocaleString('id-ID')} (${totalAmount.toLocaleString('id-ID')}/${vipPrice.toLocaleString('id-ID')})`;
+        setTikTokStatusLog(msg);
+        showToast(msg);
+        return;
+      }
+
+      const rawTierStatus = (state.tierStatus && state.tierStatus['VIP']) || 'AKTIF';
+      if (isTierStatusClosed(rawTierStatus)) {
+        appData.sociabuzzBalances[balanceKey] = totalAmount;
+        saveState();
+        const msg = `⛔ SociaBuzz ${cleanName} (Rp${amount.toLocaleString('id-ID')}): Tier VIP sedang ${getStatusLabel(rawTierStatus)}, saldo Rp${totalAmount.toLocaleString('id-ID')} disimpan`;
+        setTikTokStatusLog(msg, true);
+        showToast(msg);
+        return;
+      }
+
+      const vipMatches = Math.min(100, Math.floor(totalAmount / vipPrice));
+      const remaining = totalAmount - (vipMatches * vipPrice);
+      if (remaining > 0) {
+        appData.sociabuzzBalances[balanceKey] = remaining;
+      } else {
+        delete appData.sociabuzzBalances[balanceKey];
+      }
+
+      registerUserHistory(cleanName);
+      const existing = checkDuplicatePlayer(cleanName, 'VIP', extractedTiktokId);
+      const sisaText = remaining > 0 ? ` (sisa saldo Rp${remaining.toLocaleString('id-ID')})` : '';
+
+      if (existing) {
+        existing.player.matchesLeft = (Number(existing.player.matchesLeft) || 0) + vipMatches;
+        applyTikTokPlayerMetadata(existing.player, cleanName, extractedTiktokId);
+        if (resolvedChar !== 'TBA' && isPlayerCharEmpty(existing.player.char)) {
+          existing.player.char = resolvedChar;
+        }
+        saveState();
+
+        tiktokAutoJoinCount += 1;
+        const countEl = document.getElementById('tiktok-autojoin-count');
+        if (countEl) countEl.textContent = `Masuk: ${tiktokAutoJoinCount} (${cleanName})`;
+
+        const msg = `💰 SociaBuzz Top-Up (${existing.location}): ${cleanName} Rp${amount.toLocaleString('id-ID')} → +${vipMatches} VIP (Total: ${existing.player.matchesLeft})${sisaText}${charNotice}`;
+        setTikTokStatusLog(msg);
+        showToast(msg);
+        return;
+      }
+
+      const newPlayer = {
+        id: `sb-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        name: cleanName,
+        char: resolvedChar,
+        matchesLeft: vipMatches,
+        ws: 0,
+        type: 'VIP'
+      };
+      if (extractedTiktokId) {
+        newPlayer.tiktokId = extractedTiktokId;
+      }
+
+      enqueueAtQueueEnd(state, newPlayer);
+      sortQueue();
+      const autoFilled = checkAutoFillArena();
+      if (!autoFilled) {
+        saveState();
+      }
+
+      tiktokAutoJoinCount += 1;
+      const countEl = document.getElementById('tiktok-autojoin-count');
+      if (countEl) countEl.textContent = `Masuk: ${tiktokAutoJoinCount} (${cleanName})`;
+
+      const destLabel = autoFilled ? 'Arena P1' : 'Match Queue';
+      const msg = `💰 SociaBuzz → VIP (${destLabel}): ${cleanName} Rp${amount.toLocaleString('id-ID')} → +${vipMatches}x VIP • Char: ${resolvedChar}${sisaText}${charNotice}`;
+      setTikTokStatusLog(msg);
+      showToast(msg);
+    }
+
     function handleIncomingTikTokJoin(rawPayload) {
       if (!tiktokAutoJoinEnabled) {
         setTikTokStatusLog('Pesan TikTok masuk, tapi Auto-Join sedang dimatikan (uncheck).');
@@ -3496,6 +3670,10 @@
         }
         if (action === 'upgrade_srobot') {
           handleTikTokUpgradeSrobotAction(cleanName, cleanTiktokId, payload.char);
+          return;
+        }
+        if (action === 'sociabuzz_donate') {
+          handleSociaBuzzDonateAction(payload, cleanName);
           return;
         }
 
@@ -4653,6 +4831,7 @@
           customCharacters: keepCustom,
           registeredUsers: keepUsers,
           freeLossCooldowns: {},
+          sociabuzzBalances: {},
           tournament: appData.tournament || makeEmptyTournamentData(),
           tournamentWinners: Array.isArray(appData.tournamentWinners) ? appData.tournamentWinners : []
         };

@@ -1,0 +1,9 @@
+{
+  "name": "naruto-koth-web",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Naruto Storm Connections KotH Queue & SociaBuzz Webhook Bridge",
+  "dependencies": {
+    "mqtt": "^5.10.1"
+  }
+}
