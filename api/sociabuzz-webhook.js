@@ -155,13 +155,17 @@ function extractSociaBuzzDonation(body, query) {
   );
 
   const eventName = String(data.event ?? root.event ?? '').toLowerCase();
+  const contentLink = String(data.content?.link ?? root.content?.link ?? '').toLowerCase();
   const isTest = Boolean(
     data.is_test ||
       root.is_test ||
       data.test ||
       root.test ||
       query?.test === '1' ||
-      eventName.includes('test')
+      eventName.includes('test') ||
+      email === 'jessica@example.com' ||
+      message.toLowerCase() === 'ini hanya test notifikasi' ||
+      contentLink.includes('sociabuzz.com/example/')
   );
 
   const donorKey = email
@@ -187,7 +191,8 @@ function publishToMqtt(brokerUrl, topic, payload) {
     const client = mqtt.connect(brokerUrl, {
       clientId: `sb_wh_${Math.random().toString(16).slice(2, 10)}`,
       clean: true,
-      connectTimeout: 5000
+      connectTimeout: 5000,
+      reconnectPeriod: 0
     });
 
     let settled = false;
@@ -195,20 +200,30 @@ function publishToMqtt(brokerUrl, topic, payload) {
       if (settled) return;
       settled = true;
       clearTimeout(timer);
+      if (err) {
+        try {
+          client.end(true);
+        } catch { }
+        reject(err);
+        return;
+      }
+      // Graceful close so broker receives DISCONNECT cleanly after PUBACK
       try {
-        client.end(true);
-      } catch { }
-      if (err) reject(err);
-      else resolve();
+        client.end(false, {}, () => resolve());
+        setTimeout(() => resolve(), 250);
+      } catch {
+        resolve();
+      }
     };
 
     const timer = setTimeout(() => {
-      finish(new Error('MQTT publish timeout (6s)'));
-    }, 6000);
+      finish(new Error('MQTT publish timeout (7s)'));
+    }, 7000);
 
     client.on('error', (err) => finish(err));
     client.on('connect', () => {
-      client.publish(topic, JSON.stringify(payload), { qos: 0, retain: false }, (err) => {
+      // qos: 1 ensures the broker sends PUBACK before the serverless function returns
+      client.publish(topic, JSON.stringify(payload), { qos: 1, retain: false }, (err) => {
         finish(err);
       });
     });
