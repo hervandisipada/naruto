@@ -46,14 +46,18 @@ function verifyWebhookToken(req, body, rawBody, expectedToken) {
   const headers = req.headers || {};
   const directCandidates = [
     headers['x-webhook-token'],
+    headers['x-webhook-secret'],
     headers['x-sociabuzz-token'],
+    headers['x-sociabuzz-webhook-token'],
     headers['sb-webhook-token'],
+    headers['x-sb-token'],
     headers['webhook-token'],
     headers['x-callback-token'],
     headers['token'],
     req.query?.token,
     body?.token,
-    body?.webhook_token
+    body?.webhook_token,
+    ...Object.values(headers).filter(v => typeof v === 'string')
   ];
 
   const authHeader = String(headers.authorization || '').trim();
@@ -267,10 +271,15 @@ async function handler(req, res) {
 
   const { body, rawBody } = normalizeRequestBody(req);
   if (!body || typeof body !== 'object') {
+    console.warn('[SociaBuzz 400] Invalid JSON body', { contentType: req.headers?.['content-type'] });
     return res.status(400).json({ ok: false, error: 'Invalid JSON body.' });
   }
 
   if (!verifyWebhookToken(req, body, rawBody, expectedToken)) {
+    console.warn('[SociaBuzz 401] Token mismatch', {
+      headerKeys: Object.keys(req.headers || {}),
+      bodyKeys: Object.keys(body || {})
+    });
     return res.status(401).json({
       ok: false,
       error: 'Webhook token tidak cocok.',
@@ -279,9 +288,18 @@ async function handler(req, res) {
   }
 
   const donationPayload = extractSociaBuzzDonation(body, req.query || {});
+  console.log('[SociaBuzz] Incoming donation:', {
+    name: donationPayload.name,
+    amount: donationPayload.amount,
+    currency: donationPayload.currency,
+    isTest: donationPayload.isTest,
+    msgId: donationPayload.msgId,
+    room
+  });
 
   try {
     await publishToMqtt(brokerUrl, topic, donationPayload);
+    console.log('[SociaBuzz 200] Forwarded to MQTT:', { topic, msgId: donationPayload.msgId });
     return res.status(200).json({
       ok: true,
       topic,
@@ -289,6 +307,7 @@ async function handler(req, res) {
       received: body
     });
   } catch (err) {
+    console.error('[SociaBuzz 502] MQTT error:', err?.message || err);
     return res.status(502).json({
       ok: false,
       error: `Gagal kirim ke MQTT: ${err?.message || err}`,
