@@ -1615,7 +1615,7 @@
         </div>
         <div id="tiktok-autojoin-bar"
           style="background: var(--panel-subtle); border: 1px solid var(--border-color); border-radius: 8px; padding: 8px 10px; margin-bottom: 0; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
-          <div style="min-width: 0; flex: 1;">
+          <div style="min-width: 0; flex: 1 1 260px;">
             <label
               style="display: flex; align-items: center; gap: 6px; margin: 0; cursor: pointer; font-size: 0.82rem; font-weight: 700; color: var(--text-light);">
               <input type="checkbox" id="toggle-tiktok-autojoin" checked
@@ -1624,12 +1624,12 @@
                 <code>!char</code>)</span>
             </label>
             <div id="tiktok-topic-info"
-              style="font-size: 0.72rem; color: var(--text-muted); margin-top: 2px; word-break: break-all;"></div>
+              style="font-size: 0.72rem; color: var(--text-muted); margin-top: 2px; overflow-wrap: anywhere; word-break: normal;"></div>
             <div id="tiktok-last-event"
-              style="font-size: 0.72rem; color: var(--text-muted); margin-top: 2px; word-break: break-word;">Status:
+              style="font-size: 0.72rem; color: var(--text-muted); margin-top: 2px; overflow-wrap: anywhere; word-break: normal;">Status:
               Menunggu koneksi MQTT...</div>
           </div>
-          <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+          <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap; flex: 0 1 auto;">
             <label for="free-cooldown-select"
               style="font-size: 0.72rem; font-weight: 700; color: var(--text-muted); margin: 0; white-space: nowrap;">Cooldown FREE:</label>
             <select id="free-cooldown-select" class="form-control"
