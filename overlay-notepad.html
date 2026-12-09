@@ -1,0 +1,1314 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KotH Live Overlay — Notepad Dark Theme</title>
+  <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+  <style>
+    :root {
+      --win-chrome: #1c2026;
+      --win-menubar: #202020;
+      --win-editor: #272727;
+      --win-line-hi: #2e2e2e;
+      --win-border: #141414;
+      --win-rule: #404040;
+      --win-text: #ffffff;
+      --win-caret: #ffffff;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: transparent;
+      color: var(--win-text);
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+
+    .notepad-window {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      width: 1280px;
+      height: 536px;
+      transform-origin: center center;
+      transform: translate(-50%, -50%) scale(var(--frame-scale, 1));
+      display: grid;
+      grid-template-rows: auto auto minmax(0, 1fr) auto;
+      overflow: hidden;
+      border: 1px solid #3a3a3a;
+      border-radius: 8px;
+      background: var(--win-editor);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, .72);
+    }
+
+    /* 1. WINDOWS 11 NOTEPAD TAB & TITLE BAR */
+    .np-titlebar {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      height: 30px;
+      padding: 4px 0 0 8px;
+      background: var(--win-chrome);
+      user-select: none;
+    }
+
+    .np-tabs {
+      display: flex;
+      align-items: flex-end;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .np-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      height: 26px;
+      padding: 0 12px;
+      border-radius: 6px 6px 0 0;
+      background: var(--win-editor);
+      color: var(--win-text);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: .01em;
+    }
+
+    .np-tab-plus {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 22px;
+      margin-bottom: 2px;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .np-win-btns {
+      display: flex;
+      align-items: center;
+      height: 100%;
+    }
+
+    .np-win-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 38px;
+      height: 100%;
+      color: #ffffff;
+      font-size: 12px;
+      font-family: "Segoe UI", sans-serif;
+    }
+
+    /* 2. WINDOWS NOTEPAD MENU BAR (File  Edit  View) */
+    .np-menubar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 28px;
+      padding: 0 12px;
+      background: var(--win-menubar);
+      border-bottom: 1px solid var(--win-border);
+      font-size: 13px;
+      color: var(--win-text);
+    }
+
+    .np-menus {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      font-weight: 400;
+    }
+
+    .np-meta-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-family: Consolas, "Cascadia Mono", "Courier New", monospace;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .np-caret {
+      display: inline-block;
+      width: 2px;
+      height: 1.05em;
+      vertical-align: text-bottom;
+      background: var(--win-caret);
+      animation: npBlink 1.05s steps(1, end) infinite;
+    }
+
+    @keyframes npBlink {
+
+      0%,
+      49% {
+        opacity: 1;
+      }
+
+      50%,
+      100% {
+        opacity: 0;
+      }
+    }
+
+    /* 3. MAIN NOTEPAD TEXT CANVAS */
+    .np-editor {
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 8px 14px 6px;
+      background: var(--win-editor);
+      font-family: Consolas, "Cascadia Mono", "Courier New", monospace;
+      color: var(--win-text);
+      overflow: hidden;
+    }
+
+    .np-line {
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 20px;
+      line-height: 1.2;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+
+    .np-prefix {
+      flex: 0 0 auto;
+      font-weight: 900;
+      letter-spacing: .02em;
+    }
+
+    .np-marquee-wrap {
+      flex: 1 1 auto;
+      min-width: 0;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      white-space: nowrap;
+    }
+
+    .np-marquee-content {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      white-space: nowrap;
+      will-change: transform;
+    }
+
+    .marquee-segment {
+      display: inline-flex;
+      align-items: center;
+      flex: 0 0 auto;
+      white-space: nowrap;
+    }
+
+    .np-divider {
+      flex: 0 0 auto;
+      border: 0;
+      border-top: 1px dashed var(--win-rule);
+      margin: 2px 0;
+    }
+
+    /* ARENA SECTION (PLAIN TEXT BLOCK) */
+    .np-arena {
+      flex: 0 0 auto;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      align-items: center;
+      gap: 12px;
+      padding: 5px 10px;
+      background: var(--win-line-hi);
+      border-left: 3px solid #ffffff;
+    }
+
+    .np-arena-slot {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .np-arena-slot.p2 {
+      align-items: flex-end;
+      text-align: right;
+    }
+
+    .np-arena-top {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    .np-arena-slot.p2 .np-arena-top {
+      justify-content: flex-end;
+    }
+
+    .np-arena-tag {
+      flex: 0 0 auto;
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: .02em;
+    }
+
+    .np-arena-name {
+      min-width: 0;
+      font-size: 28px;
+      line-height: 1.08;
+      font-weight: 900;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .np-arena-meta {
+      min-width: 0;
+      max-width: 100%;
+      font-size: 19px;
+      line-height: 1.15;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .np-vs {
+      font-size: 24px;
+      font-weight: 900;
+      letter-spacing: .08em;
+      padding: 0 4px;
+    }
+
+    /* QUEUE COLUMNS (2-COLUMN PLAIN TEXT LIST) */
+    .np-queue-grid {
+      min-width: 0;
+      min-height: 0;
+      flex: 1 1 auto;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      grid-template-rows: minmax(0, 1fr);
+      gap: 18px;
+      overflow: hidden;
+    }
+
+    .np-col {
+      min-width: 0;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      overflow: hidden;
+    }
+
+    .np-col+.np-col {
+      border-left: 1px dashed var(--win-rule);
+      padding-left: 18px;
+    }
+
+    .np-scroll {
+      min-width: 0;
+      min-height: 0;
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      overflow-x: hidden;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .np-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .np-scroll::-webkit-scrollbar-track {
+      background: #202020;
+    }
+
+    .np-scroll::-webkit-scrollbar-thumb {
+      background: #4b4b4b;
+      border-radius: 3px;
+    }
+
+    .np-sec {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      margin-bottom: 4px;
+    }
+
+    .np-sec-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 2px 4px;
+      border-bottom: 1px solid var(--win-rule);
+      font-size: 19px;
+      line-height: 1.2;
+      font-weight: 900;
+      letter-spacing: .02em;
+    }
+
+    .np-empty-line {
+      padding: 2px 6px;
+      font-size: 19px;
+      font-weight: 400;
+    }
+
+    .np-qrow {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 2px 6px;
+      font-size: 22px;
+      line-height: 1.22;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .np-qrow:nth-child(even) {
+      background: rgba(255, 255, 255, .035);
+    }
+
+    .np-qleft {
+      flex: 1 1 auto;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+
+    .np-qidx {
+      flex: 0 0 auto;
+      font-weight: 900;
+    }
+
+    .np-qmarquee {
+      flex: 1 1 auto;
+      min-width: 0;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      white-space: nowrap;
+    }
+
+    .np-qtext {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+      white-space: nowrap;
+      will-change: transform;
+    }
+
+    .np-qname {
+      font-weight: 900;
+    }
+
+    .np-qticket {
+      flex: 0 0 auto;
+      min-width: 36px;
+      text-align: right;
+      font-weight: 900;
+    }
+
+    .np-closed-note {
+      flex: 0 0 auto;
+      padding: 3px 8px;
+      border: 1px dashed #ffffff;
+      background: #1c1c1c;
+      font-size: 21px;
+      line-height: 1.2;
+      font-weight: 900;
+      letter-spacing: .05em;
+      text-align: center;
+      text-transform: uppercase;
+    }
+
+    /* 4. WINDOWS NOTEPAD BOTTOM STATUS BAR */
+    .np-statusbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 24px;
+      padding: 0 12px;
+      background: var(--win-menubar);
+      border-top: 1px solid var(--win-border);
+      font-size: 12px;
+      color: var(--win-text);
+      white-space: nowrap;
+    }
+
+    .np-status-group {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+  </style>
+</head>
+
+<body>
+  <main class="notepad-window" aria-label="Notepad KotH Live Overlay">
+    <!-- Title & Tab Bar -->
+    <div class="np-titlebar">
+      <div class="np-tabs">
+        <div class="np-tab">
+          <span id="np-tab-title">KOTH_LIVE.txt</span>
+          <span aria-hidden="true">×</span>
+        </div>
+        <span class="np-tab-plus" aria-hidden="true">+</span>
+      </div>
+      <div class="np-win-btns" aria-hidden="true">
+        <span class="np-win-btn">─</span>
+        <span class="np-win-btn">□</span>
+        <span class="np-win-btn">×</span>
+      </div>
+    </div>
+
+    <!-- Menu Bar -->
+    <div class="np-menubar">
+      <div class="np-menus" aria-hidden="true">
+        <span>File</span>
+        <span>Edit</span>
+        <span>View</span>
+      </div>
+      <div class="np-meta-right">
+        <span id="np-mode-text">MODE: SOLO</span>
+        <span>|</span>
+        <span id="np-sync-text">LIVE</span>
+      </div>
+    </div>
+
+    <!-- Notepad Text Editor Body -->
+    <div class="np-editor">
+      <!-- Top WS -->
+      <div class="np-line">
+        <span class="np-prefix">TOP WS :</span>
+        <div class="np-marquee-wrap">
+          <span id="np-record-text" class="np-marquee-content">#1 - (0 WS)</span>
+        </div>
+      </div>
+
+      <!-- Running Note (shown when announcement is set) -->
+      <div id="np-note-line" class="np-line" style="display:none;">
+        <span class="np-prefix">NOTE&nbsp;&nbsp; :</span>
+        <div class="np-marquee-wrap">
+          <span id="np-note-text" class="np-marquee-content"></span>
+        </div>
+      </div>
+
+      <hr class="np-divider">
+
+      <!-- Arena 1 vs 1 -->
+      <section class="np-arena" aria-label="Arena 1 vs 1">
+        <div class="np-arena-slot p1" id="np-slot-p1">
+          <div class="np-arena-top">
+            <span class="np-arena-tag" id="np-p1-tag">P1 [-]</span>
+            <span class="np-arena-name" id="np-p1-name">Menunggu...</span>
+          </div>
+          <div class="np-arena-meta" id="np-p1-meta">Char: - | WS: 0 | Match: -</div>
+        </div>
+
+        <div class="np-vs">VS</div>
+
+        <div class="np-arena-slot p2" id="np-slot-p2">
+          <div class="np-arena-top">
+            <span class="np-arena-tag" id="np-p2-tag">P2 [-]</span>
+            <span class="np-arena-name" id="np-p2-name">Menunggu...</span>
+          </div>
+          <div class="np-arena-meta" id="np-p2-meta">Char: - | WS: 0 | Match: -</div>
+        </div>
+      </section>
+
+      <hr class="np-divider">
+
+      <!-- Queue Columns -->
+      <section id="np-queue-grid" class="np-queue-grid" aria-label="Antrean Pemain"></section>
+    </div>
+
+    <!-- Status Bar -->
+    <footer class="np-statusbar">
+      <div class="np-status-group">
+        <span id="np-status-cursor">Ln 1, Col 1</span>
+        <span>|</span>
+        <span id="np-status-queue">Antrean: 0 Pemain</span>
+        <span>|</span>
+        <span id="np-status-free">FREE: AKTIF</span>
+      </div>
+      <div class="np-status-group">
+        <span>100%</span>
+        <span>|</span>
+        <span>Windows (CRLF)</span>
+        <span>|</span>
+        <span>UTF-8</span>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    function makeEmptyModeData() {
+      return {
+        p1: null,
+        p2: null,
+        queue: [],
+        saved: [],
+        topRecords: [
+          { rank: 1, name: '-', char: '-', ws: 0 },
+          { rank: 2, name: '-', char: '-', ws: 0 },
+          { rank: 3, name: '-', char: '-', ws: 0 }
+        ],
+        topRecord: { name: '-', char: '-', ws: 0 },
+        vipConsecutiveCount: 0,
+        tierStatus: { SROBOT: 'AKTIF', VIP: 'AKTIF', FREE: 'AKTIF' }
+      };
+    }
+
+    let appData = {
+      mode: 'solo',
+      solo: makeEmptyModeData(),
+      tim: makeEmptyModeData(),
+      announcement: '',
+      overlayListMode: 'queue',
+      customCharacters: [],
+      registeredUsers: []
+    };
+    let state = appData.solo;
+
+    function applyModeAlias() {
+      state = appData.mode === 'tim' ? appData.tim : appData.solo;
+    }
+
+    const CHAR_ABBR_MAP = {
+      'naruto': 'NRT', 'nrt': 'NRT',
+      'sasuke': 'SSK', 'ssk': 'SSK',
+      'sakura': 'SKR', 'skr': 'SKR',
+      'kakashi': 'KKS', 'kks': 'KKS',
+      'lee': 'LEE', 'rock lee': 'LEE',
+      'neji': 'NEJ', 'nej': 'NEJ',
+      'tenten': 'TEN', 'ten': 'TEN', 'tencil': 'TEN',
+      'shikamaru': 'SKM', 'skm': 'SKM',
+      'choji': 'CHJ', 'chōji': 'CHJ', 'chj': 'CHJ',
+      'ino': 'INO', 'inocil': 'INO',
+      'kiba': 'KBA', 'kibacil': 'KBA',
+      'shino': 'SHN', 'shn': 'SHN',
+      'hinata': 'HNT', 'hnt': 'HNT',
+      'sai': 'SAI',
+      'yamato': 'YMT',
+      'asuma': 'ASM',
+      'guy': 'GUY', 'guymalam': 'GUY', 'might guy': 'GUY',
+      'jiraiya': 'JRY',
+      'tsunade': 'TSN',
+      'orochimaru': 'ORO',
+      'minato': 'MNT',
+      'kushina': 'KSH',
+      'itachi': 'ITC',
+      'shisui': 'SSI',
+      'hiruzen': 'HRZ',
+      'tobirama': 'TBR',
+      'hashirama': 'HSH',
+      'gaara': 'GAR',
+      'kankuro': 'KNK', 'kankurō': 'KNK',
+      'temari': 'TMR',
+      'chiyo': 'CHY',
+      'pain': 'PAN',
+      'konan': 'KNN',
+      'nagato': 'NGT',
+      'kisame': 'KSM',
+      'sasori': 'SSR',
+      'deidara': 'DDR',
+      'hidan': 'HDN',
+      'kakuzu': 'KKZ',
+      'zabuza': 'ZBZ',
+      'haku': 'HAK',
+      'roshi': 'RSH', 'rōshi': 'RSH',
+      'hanzo': 'HNZ',
+      'darui': 'DRI',
+      'ay': 'RAI', 'raikage': 'RAI',
+      'bee': 'BEE', 'killer bee': 'BEE',
+      'ohnoki': 'OHN', 'onoki': 'OHN', 'tsuchikage': 'TSU',
+      'mei': 'MEI', 'mizukage': 'MZK',
+      'kaguya': 'KGY',
+      'hagoromo': 'HGR',
+      'hamura': 'HMR',
+      'ashura': 'ASR', 'asura': 'ASR',
+      'indra': 'IND',
+      'boruto': 'BRT', 'brt': 'BRT',
+      'sarada': 'SRD', 'srd': 'SRD',
+      'mitsuki': 'MTK', 'mtk': 'MTK',
+      'kawaki': 'KWK', 'kwk': 'KWK',
+      'ishiki': 'ISK', 'isshiki': 'ISK',
+      'momoshiki': 'MSH',
+      'kinshiki': 'KNS',
+      'jigen': 'JGN',
+      'delta': 'DLT',
+      'boro': 'BOR',
+      'code': 'CDE',
+      'koji': 'KOJ',
+      'suigetsu': 'SGT',
+      'karin': 'KRN',
+      'jugo': 'JUG',
+      'kabuto': 'KBT',
+      'kimimaro': 'KMM',
+      'tayuya': 'TYY',
+      'sakon/ukon': 'SKN',
+      'sakon': 'SKN',
+      'ukon': 'SKN',
+      'kidomaru': 'KDM',
+      'jirobo': 'JRB',
+      'hanabi': 'HNB',
+      'konohamaru': 'KNH',
+      'iruka': 'IRK',
+      'rin': 'RIN',
+      'yugito': 'YGT',
+      'yagura': 'YGR',
+      'utakata': 'UTK',
+      'fuu': 'FUU', 'fū': 'FUU',
+      'han': 'HAN',
+      'mifune': 'MFN',
+      'muu': 'MUU', 'mu': 'MUU',
+      'gengetsu': 'GNG',
+      'pakura': 'PKR',
+      'gari': 'GAR',
+      'toroi': 'TRO',
+      'kinkaku': 'KNK',
+      'ginkaku': 'GNK',
+      'kazekage': 'KZK'
+    };
+
+    function getCharAbbr(name) {
+      if (!name) return '';
+      let clean = String(name).replace(/\(.*?\)/g, '').trim().toLowerCase();
+      if (!clean) clean = String(name).trim().toLowerCase();
+      for (const [k, v] of Object.entries(CHAR_ABBR_MAP)) {
+        if (clean === k || clean.startsWith(k + ' ') || clean.startsWith(k)) {
+          return v;
+        }
+      }
+      const words = clean.split(/\s+/);
+      for (const w of words) {
+        if (CHAR_ABBR_MAP[w]) return CHAR_ABBR_MAP[w];
+      }
+      const alpha = clean.replace(/[^a-z0-9]/gi, '').toUpperCase();
+      return (alpha.length >= 3 ? alpha.slice(0, 3) : alpha) || 'CHR';
+    }
+
+    function splitCharPartsProtected(charText) {
+      const token = '__SAKON_UKON__';
+      const masked = String(charText || '').replace(/\bsakon\s*\/\s*ukon\b/gi, token);
+      return masked
+        .split('/')
+        .map(s => s.replaceAll(token, 'Sakon/Ukon').trim())
+        .filter(Boolean);
+    }
+
+    function formatChar(char) {
+      if (!char) return '-';
+      const c = String(char).trim();
+      if (!c || c === 'TBA' || c === 'Belum Pilih' || c === 'Belum Pilih / TBA' || c.toLowerCase() === 'tba') {
+        return '-';
+      }
+      const parts = splitCharPartsProtected(c);
+      if (parts.length >= 2) {
+        return parts.map(p => getCharAbbr(p)).join(' / ');
+      }
+      return parts[0] || c;
+    }
+
+    function applyMarquee(wrap, container) {
+      if (!wrap || !container) return;
+      if (wrap._marqueeAnim) {
+        try { wrap._marqueeAnim.cancel(); } catch (e) { }
+        wrap._marqueeAnim = null;
+      }
+      if (wrap._marqueeFrame !== null && wrap._marqueeFrame !== undefined) {
+        cancelAnimationFrame(wrap._marqueeFrame);
+        wrap._marqueeFrame = null;
+      }
+      wrap.style.transform = 'none';
+
+      const previousSegment = Array.from(wrap.children).find(child => child.classList.contains('marquee-segment'));
+      if (previousSegment) {
+        wrap.innerHTML = previousSegment.innerHTML;
+      }
+
+      wrap.style.removeProperty('display');
+      wrap.style.removeProperty('align-items');
+      wrap.style.removeProperty('flex');
+      wrap.style.removeProperty('gap');
+      wrap.style.removeProperty('width');
+      wrap.style.removeProperty('white-space');
+
+      const availableWidth = container.clientWidth;
+      const diff = wrap.scrollWidth - availableWidth;
+      if (diff <= 3) return;
+
+      const computedGap = getComputedStyle(wrap).gap;
+      const loopGap = Math.max(48, Math.ceil(availableWidth));
+      const segment = document.createElement('span');
+      segment.className = 'marquee-segment';
+      segment.style.gap = computedGap === 'normal' ? '0px' : computedGap;
+      segment.innerHTML = wrap.innerHTML;
+      const copy = segment.cloneNode(true);
+      copy.setAttribute('aria-hidden', 'true');
+
+      wrap.innerHTML = '';
+      wrap.append(segment, copy);
+      wrap.style.display = 'inline-flex';
+      wrap.style.alignItems = 'center';
+      wrap.style.flex = '0 0 auto';
+      wrap.style.gap = `${loopGap}px`;
+      wrap.style.width = 'max-content';
+      wrap.style.whiteSpace = 'nowrap';
+
+      const loopDistance = segment.offsetWidth + loopGap;
+      const dist = -loopDistance;
+      const pauseDuration = 2000;
+      const moveDuration = Math.max(2000, (loopDistance / 90) * 1000);
+      const duration = pauseDuration + moveDuration;
+      const pauseOffset = pauseDuration / duration;
+
+      try {
+        wrap._marqueeAnim = wrap.animate([
+          { transform: 'translateX(0px)', offset: 0 },
+          { transform: 'translateX(0px)', offset: pauseOffset },
+          { transform: `translateX(${dist}px)`, offset: 1 }
+        ], {
+          duration,
+          iterations: Infinity,
+          easing: 'linear'
+        });
+      } catch (err) {
+        let startTime = null;
+        const animateFallback = time => {
+          if (startTime === null) startTime = time;
+          const elapsed = (time - startTime) % duration;
+          const progress = elapsed <= pauseDuration ? 0 : (elapsed - pauseDuration) / moveDuration;
+          wrap.style.transform = `translateX(${dist * progress}px)`;
+          wrap._marqueeFrame = requestAnimationFrame(animateFallback);
+        };
+        wrap._marqueeFrame = requestAnimationFrame(animateFallback);
+      }
+    }
+
+    function getTierLabel(type) {
+      if (type === 'SROBOT' || type === 'SB' || type === 'SROBOT++' || type === 'FAST' || type === 'VVIP') return 'SB';
+      if (type === 'VIP') return 'VIP';
+      return 'FREE';
+    }
+
+    function getStatusLabel(status) {
+      if (status === 'TUTUP_SEMENTARA') return 'TUTUP SEMENTARA';
+      if (status === 'TUTUP') return 'TUTUP';
+      if (status === 'CLOSED' || status === 'PENUH') return 'PENUH';
+      return 'AKTIF';
+    }
+
+    function isTierStatusClosed(status) {
+      return status === 'CLOSED' || status === 'PENUH' || status === 'TUTUP' || status === 'TUTUP_SEMENTARA';
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function sanitizeState(st) {
+      if (!st || typeof st !== 'object') return;
+      if (!st.solo && !st.tim) {
+        const legacy = st;
+        const solo = makeEmptyModeData();
+        ['p1', 'p2', 'queue', 'saved', 'topRecords', 'topRecord', 'vipConsecutiveCount', 'tierStatus'].forEach(k => {
+          if (legacy[k] !== undefined) solo[k] = legacy[k];
+        });
+        ['p1', 'p2', 'queue', 'saved', 'topRecords', 'topRecord', 'vipConsecutiveCount', 'tierStatus',
+          'announcement', 'overlayListMode', 'customCharacters', 'registeredUsers', 'mode'].forEach(k => { delete legacy[k]; });
+        st.solo = solo;
+        st.tim = makeEmptyModeData();
+        st.mode = 'solo';
+        st.announcement = legacy.announcement !== undefined ? legacy.announcement : '';
+        st.overlayListMode = legacy.overlayListMode || 'queue';
+        st.customCharacters = Array.isArray(legacy.customCharacters) ? legacy.customCharacters : [];
+        st.registeredUsers = Array.isArray(legacy.registeredUsers) ? legacy.registeredUsers : [];
+      }
+
+      if (st.mode !== 'tim') st.mode = 'solo';
+      if (!st.solo || typeof st.solo !== 'object') st.solo = makeEmptyModeData();
+      if (!st.tim || typeof st.tim !== 'object') st.tim = makeEmptyModeData();
+      if (typeof st.announcement !== 'string') st.announcement = st.announcement || '';
+      if (!st.overlayListMode) st.overlayListMode = 'queue';
+      if (!Array.isArray(st.customCharacters)) st.customCharacters = [];
+      if (!Array.isArray(st.registeredUsers)) st.registeredUsers = [];
+
+      const fixMode = m => {
+        const fixP = p => {
+          if (!p) return;
+          if (p.type === 'VVIP' || p.type === 'FAST' || p.type === 'SROBOT++' || p.type === 'SB') p.type = 'SROBOT';
+          if (!p.type || p.type === 'SAVE' || (p.type !== 'SROBOT' && p.type !== 'VIP' && p.type !== 'FREE')) {
+            p.type = 'FREE';
+          }
+        };
+        fixP(m.p1);
+        fixP(m.p2);
+        if (Array.isArray(m.queue)) {
+          m.queue.forEach(fixP);
+          const queueOrderBase = Date.now();
+          m.queue.forEach((p, index) => {
+            if (p && !Number.isFinite(p.queueOrder)) p.queueOrder = queueOrderBase + index;
+          });
+        }
+        if (Array.isArray(m.saved)) {
+          m.saved.forEach(p => {
+            fixP(p);
+            if (!p.savedAt) {
+              const numId = Number(p.id);
+              p.savedAt = (!isNaN(numId) && numId > 1600000000000 && numId < 2500000000000) ? numId : Date.now();
+            }
+          });
+        }
+        if (!m.tierStatus || typeof m.tierStatus !== 'object') {
+          m.tierStatus = { SROBOT: 'AKTIF', VIP: 'AKTIF', FREE: 'AKTIF' };
+        } else {
+          if (m.tierStatus['SROBOT++'] || m.tierStatus.FAST || m.tierStatus.VVIP) {
+            if (!m.tierStatus.SROBOT) m.tierStatus.SROBOT = m.tierStatus['SROBOT++'] || m.tierStatus.FAST || m.tierStatus.VVIP;
+            delete m.tierStatus['SROBOT++'];
+            delete m.tierStatus.FAST;
+            delete m.tierStatus.VVIP;
+          }
+          ['SROBOT', 'VIP', 'FREE'].forEach(k => {
+            if (m.tierStatus[k] === 'OPEN') m.tierStatus[k] = 'AKTIF';
+            if (m.tierStatus[k] === 'CLOSED') m.tierStatus[k] = 'PENUH';
+            if (!m.tierStatus[k]) m.tierStatus[k] = 'AKTIF';
+          });
+        }
+
+        if (!m.topRecord || typeof m.topRecord !== 'object') m.topRecord = { name: '-', char: '-', ws: 0 };
+        if (!Array.isArray(m.topRecords) || m.topRecords.length < 3) {
+          const existing = Array.isArray(m.topRecords) ? m.topRecords.slice() : [];
+          if (existing.length === 0 && m.topRecord && m.topRecord.name && m.topRecord.name !== '-') {
+            existing.push({ rank: 1, name: m.topRecord.name, char: formatChar(m.topRecord.char), ws: Number(m.topRecord.ws) || 0 });
+          }
+          while (existing.length < 3) {
+            existing.push({ rank: existing.length + 1, name: '-', char: '-', ws: 0 });
+          }
+          m.topRecords = existing.slice(0, 3).map((r, i) => ({
+            rank: i + 1,
+            name: r.name || '-',
+            char: formatChar(r.char),
+            ws: Number(r.ws) || 0
+          }));
+        }
+        m.topRecord = m.topRecords[0];
+
+        if (typeof m.vipConsecutiveCount !== 'number' || isNaN(m.vipConsecutiveCount) || m.vipConsecutiveCount < 0) {
+          m.vipConsecutiveCount = 0;
+        } else if (m.vipConsecutiveCount > 3) {
+          m.vipConsecutiveCount = 3;
+        }
+      };
+
+      fixMode(st.solo);
+      fixMode(st.tim);
+    }
+
+    function interleaveVipFree(vipList, freeList, currentVipStreak = 0) {
+      const result = [];
+      let vIdx = 0;
+      let fIdx = 0;
+      let vipStreak = Math.min(3, Math.max(0, Number(currentVipStreak) || 0));
+      while (vIdx < vipList.length || fIdx < freeList.length) {
+        const nextVip = vipList[vIdx];
+        const nextFree = freeList[fIdx];
+        const vipIsAlreadyWaiting = nextVip && nextFree &&
+          Number(nextVip.queueOrder) < Number(nextFree.queueOrder);
+
+        if (nextVip && (!nextFree || vipStreak < 3 || vipIsAlreadyWaiting)) {
+          result.push(nextVip);
+          vIdx++;
+          vipStreak = Math.min(3, vipStreak + 1);
+        } else if (nextFree) {
+          result.push(freeList[fIdx++]);
+          vipStreak = 0;
+        }
+      }
+      return result;
+    }
+
+    function renderArenaSlot(prefix, player, defaultSlotLabel) {
+      const tagEl = document.getElementById(`np-${prefix}-tag`);
+      const nameEl = document.getElementById(`np-${prefix}-name`);
+      const metaEl = document.getElementById(`np-${prefix}-meta`);
+
+      if (!player) {
+        tagEl.textContent = `${defaultSlotLabel} [-]`;
+        nameEl.textContent = 'Menunggu...';
+        metaEl.textContent = 'Char: - | WS: 0 | Match: -';
+        return;
+      }
+
+      const tierLabel = getTierLabel(player.type);
+      tagEl.textContent = `${defaultSlotLabel} [${tierLabel}]`;
+      nameEl.textContent = player.name || '-';
+
+      const fChar = formatChar(player.char);
+      const ws = Number(player.ws) || 0;
+      const matches = Number(player.matchesLeft) || 0;
+      const isBonusActive = Boolean(player.bonusAnimUntil && Date.now() < player.bonusAnimUntil);
+      const bonusAmount = player.bonusAmount !== undefined ? Number(player.bonusAmount) : 1;
+      const base = player.bonusBase !== undefined ? Number(player.bonusBase) : Math.max(0, matches - bonusAmount);
+      let matchText = String(player.matchesLeft);
+      if (isBonusActive) {
+        if (bonusAmount > 0) matchText = `${base}+${bonusAmount}`;
+        setTimeout(() => renderOverlay(), (player.bonusAnimUntil - Date.now()) + 50);
+      }
+
+      const bonusSuffix = isBonusActive ? ` (${player.bonusLabel || `+${bonusAmount} MATCH`})` : '';
+      metaEl.textContent = `Char: ${fChar} | WS: ${ws} | Match: ${matchText}${bonusSuffix}`;
+      metaEl.title = player.char || fChar;
+    }
+
+    function createQueueRow(player, indexNumber) {
+      const row = document.createElement('div');
+      row.className = 'np-qrow';
+      row.innerHTML = `
+        <div class="np-qleft">
+          <span class="np-qidx">#${indexNumber}</span>
+          <div class="np-qmarquee">
+            <div class="np-qtext">
+              <span class="np-qname">${escapeHtml(player.name)}</span>
+              <span>|</span>
+              <span>${escapeHtml(formatChar(player.char))}</span>
+            </div>
+          </div>
+        </div>
+        <span class="np-qticket">${player.matchesLeft}</span>
+      `;
+      return row;
+    }
+
+    function createNoteColumns(container, freeClosedText) {
+      const leftCol = document.createElement('div');
+      leftCol.className = 'np-col';
+      const leftScroll = document.createElement('div');
+      leftScroll.className = 'np-scroll';
+      leftCol.appendChild(leftScroll);
+
+      const rightCol = document.createElement('div');
+      rightCol.className = 'np-col';
+      const rightScroll = document.createElement('div');
+      rightScroll.className = 'np-scroll';
+      rightCol.appendChild(rightScroll);
+
+      if (freeClosedText) {
+        const banner = document.createElement('div');
+        banner.className = 'np-closed-note';
+        banner.textContent = `*** ${freeClosedText} ***`;
+        rightCol.appendChild(banner);
+      }
+
+      container.append(leftCol, rightCol);
+      return { left: leftScroll, right: rightScroll };
+    }
+
+    function renderOverlay() {
+      if (!state) return;
+
+      const isTim = appData.mode === 'tim';
+      const modeTextEl = document.getElementById('np-mode-text');
+      const tabTitleEl = document.getElementById('np-tab-title');
+      if (modeTextEl) modeTextEl.textContent = isTim ? 'MODE: TIM' : 'MODE: SOLO';
+      if (tabTitleEl) tabTitleEl.textContent = isTim ? 'TIM.txt' : 'SOLO.txt';
+
+      // Top WS
+      const recWrap = document.querySelector('#np-record-text')?.parentElement;
+      const recTextEl = document.getElementById('np-record-text');
+      const recs = (Array.isArray(state.topRecords) && state.topRecords.length > 0)
+        ? state.topRecords
+        : [state.topRecord || { rank: 1, name: '-', char: '-', ws: 0 }];
+      const validRecs = recs.filter(r => r && ((r.name && r.name !== '-') || (Number(r.ws) > 0)));
+      const recSource = validRecs.length > 0 ? validRecs : [{ rank: 1, name: '-', char: '-', ws: 0 }];
+      recTextEl.textContent = recSource
+        .map((r, idx) => `#${idx + 1} ${Number(r.ws) || 0} WS - ${r.name || '-'} (${formatChar(r.char)})`)
+        .join('   ||   ');
+      applyMarquee(recTextEl, recWrap);
+
+      // Running Note
+      const noteLineEl = document.getElementById('np-note-line');
+      const noteTextEl = document.getElementById('np-note-text');
+      const noteWrap = noteTextEl ? noteTextEl.parentElement : null;
+      if (appData.announcement && appData.announcement.trim()) {
+        noteTextEl.innerHTML = `${escapeHtml(appData.announcement.trim())} <span class="np-caret" aria-hidden="true"></span>`;
+        noteLineEl.style.display = 'flex';
+        requestAnimationFrame(() => applyMarquee(noteTextEl, noteWrap));
+      } else {
+        noteLineEl.style.display = 'none';
+      }
+
+      // Arena
+      renderArenaSlot('p1', state.p1, 'P1');
+      renderArenaSlot('p2', state.p2, 'P2');
+
+      // Queue / Saved
+      const isSavedMode = appData.overlayListMode === 'saved';
+      const rawStatusFree = (state.tierStatus && state.tierStatus['FREE']) || 'AKTIF';
+      const isFreeClosed = !isSavedMode && isTierStatusClosed(rawStatusFree);
+      const freeClosedText = isFreeClosed
+        ? (rawStatusFree === 'TUTUP_SEMENTARA' ? 'FREE TUTUP SEMENTARA' : 'FREE TUTUP')
+        : '';
+
+      const grid = document.getElementById('np-queue-grid');
+      const statusQueueEl = document.getElementById('np-status-queue');
+      const statusFreeEl = document.getElementById('np-status-free');
+      const statusCursorEl = document.getElementById('np-status-cursor');
+      grid.innerHTML = '';
+
+      let lineCount = 5;
+      if (isSavedMode) {
+        const savedList = Array.isArray(state.saved) ? state.saved.slice() : [];
+        if (statusQueueEl) statusQueueEl.textContent = `Tabungan: ${savedList.length} Pemain`;
+        if (statusFreeEl) statusFreeEl.textContent = `FREE: ${getStatusLabel(rawStatusFree)}`;
+
+        if (savedList.length === 0) {
+          grid.innerHTML = '<div class="np-empty-line" style="grid-column:1/-1;">(List Tabungan Kosong)<span class="np-caret" aria-hidden="true"></span></div>';
+        } else {
+          const cols = createNoteColumns(grid, '');
+          const srobotPlayers = savedList.filter(p => getTierLabel(p.type) === 'SB');
+          const vipFreePlayers = savedList.filter(p => getTierLabel(p.type) !== 'SB');
+
+          if (srobotPlayers.length > 0) {
+            const sec = document.createElement('div');
+            sec.className = 'np-sec';
+            sec.innerHTML = `<div class="np-sec-head"><span>[SROBOT] (${srobotPlayers.length})</span><span>MATCH</span></div>`;
+            srobotPlayers.forEach((p, idx) => sec.appendChild(createQueueRow(p, idx + 1)));
+            cols.left.appendChild(sec);
+            lineCount += srobotPlayers.length + 1;
+          }
+
+          const rightSec = document.createElement('div');
+          rightSec.className = 'np-sec';
+          rightSec.innerHTML = `<div class="np-sec-head"><span>[VIP & FREE] (${vipFreePlayers.length})</span><span>MATCH</span></div>`;
+          if (vipFreePlayers.length === 0) {
+            rightSec.innerHTML += '<div class="np-empty-line">(Kosong)</div>';
+          } else {
+            vipFreePlayers.forEach((p, idx) => rightSec.appendChild(createQueueRow(p, idx + 1)));
+          }
+          cols.right.appendChild(rightSec);
+          lineCount += vipFreePlayers.length + 1;
+        }
+      } else {
+        const qList = Array.isArray(state.queue) ? state.queue.slice() : [];
+        if (statusQueueEl) statusQueueEl.textContent = `Antrean: ${qList.length} Pemain`;
+        if (statusFreeEl) statusFreeEl.textContent = `FREE: ${getStatusLabel(rawStatusFree)}`;
+
+        if (qList.length === 0) {
+          grid.innerHTML = '<div class="np-empty-line" style="grid-column:1/-1;">(Match Queue Kosong)<span class="np-caret" aria-hidden="true"></span></div>';
+        } else {
+          const fastPlayers = qList.filter(p => getTierLabel(p.type) === 'SB');
+          const vipPlayers = qList.filter(p => getTierLabel(p.type) === 'VIP');
+          const freePlayers = qList.filter(p => getTierLabel(p.type) === 'FREE');
+
+          const interleaved = interleaveVipFree(vipPlayers, freePlayers, state.vipConsecutiveCount || 0);
+          const orderedQueue = [...fastPlayers, ...interleaved];
+          const queuePositions = new Map();
+          orderedQueue.forEach((p, idx) => queuePositions.set(String(p.id), idx + 1));
+
+          const cols = createNoteColumns(grid, freeClosedText);
+
+          const rawStatusFast = (state.tierStatus && (state.tierStatus['SROBOT'] || state.tierStatus['SROBOT++'] || state.tierStatus['FAST'] || state.tierStatus['VVIP'])) || 'AKTIF';
+          const rawStatusVip = (state.tierStatus && state.tierStatus['VIP']) || 'AKTIF';
+
+          const appendSection = (parent, players, title, statusText) => {
+            const sec = document.createElement('div');
+            sec.className = 'np-sec';
+            sec.innerHTML = `<div class="np-sec-head"><span>[${title}] ${statusText} (${players.length})</span><span>MATCH</span></div>`;
+            if (players.length === 0) {
+              sec.innerHTML += '<div class="np-empty-line">(Kosong)</div>';
+            } else {
+              players.forEach(p => {
+                const globalIdx = queuePositions.get(String(p.id));
+                sec.appendChild(createQueueRow(p, globalIdx));
+              });
+            }
+            parent.appendChild(sec);
+          };
+
+          if (fastPlayers.length > 0) {
+            appendSection(cols.left, fastPlayers, 'SROBOT', getStatusLabel(rawStatusFast));
+          }
+          appendSection(cols.left, vipPlayers, 'VIP', getStatusLabel(rawStatusVip));
+          appendSection(cols.right, freePlayers, 'FREE', getStatusLabel(rawStatusFree));
+          lineCount += qList.length + 3;
+        }
+      }
+
+      if (statusCursorEl) statusCursorEl.textContent = `Ln ${lineCount}, Col 1`;
+
+      requestAnimationFrame(() => {
+        grid.querySelectorAll('.np-qrow').forEach(row => {
+          applyMarquee(row.querySelector('.np-qtext'), row.querySelector('.np-qmarquee'));
+        });
+      });
+    }
+
+    function applyIncomingData(incoming) {
+      if (!incoming || typeof incoming !== 'object') return;
+      sanitizeState(incoming);
+      appData = incoming;
+      applyModeAlias();
+      renderOverlay();
+      try {
+        localStorage.setItem('koth_naruto_state', JSON.stringify(appData));
+      } catch (e) { }
+    }
+
+    // 1. Initial localStorage load
+    try {
+      const localData = localStorage.getItem('koth_naruto_state');
+      if (localData) {
+        const parsed = JSON.parse(localData);
+        sanitizeState(parsed);
+        appData = parsed;
+      }
+    } catch (e) { }
+    applyModeAlias();
+    renderOverlay();
+
+    window.addEventListener('storage', e => {
+      if (e.key === 'koth_naruto_state' && e.newValue) {
+        try {
+          applyIncomingData(JSON.parse(e.newValue));
+        } catch (err) { }
+      }
+    });
+
+    // 2. Local Python Server Sync (when running via start.bat / localhost)
+    const isHostedStatic = window.location.hostname.includes('github.io') || window.location.hostname.includes('vercel.app');
+    if (window.location.protocol.startsWith('http') && !isHostedStatic) {
+      fetch('/api/state')
+        .then(res => res.ok ? res.json() : null)
+        .then(data => { if (data) applyIncomingData(data); })
+        .catch(() => { });
+
+      const evtSource = new EventSource('/api/events');
+      evtSource.onmessage = e => {
+        try {
+          applyIncomingData(JSON.parse(e.data));
+        } catch (err) { }
+      };
+    }
+
+    // 3. MQTT Cloud Realtime Sync
+    const urlParams = new URLSearchParams(window.location.search);
+    const streamKey = urlParams.get('room') || urlParams.get('key') || localStorage.getItem('koth_stream_key') || 'hervandisipada';
+    const MQTT_TOPIC = `koth/naruto/${streamKey}`;
+    const syncTextEl = document.getElementById('np-sync-text');
+
+    if (typeof mqtt !== 'undefined') {
+      try {
+        const client = mqtt.connect('wss://broker.emqx.io:8084/mqtt', {
+          clientId: 'ov_np_' + Math.random().toString(16).substring(2, 8),
+          clean: true,
+          reconnectPeriod: 2500
+        });
+        client.on('connect', () => {
+          if (syncTextEl) syncTextEl.textContent = 'LIVE';
+          client.subscribe(MQTT_TOPIC, { qos: 0 });
+        });
+        client.on('offline', () => {
+          if (syncTextEl) syncTextEl.textContent = 'OFFLINE';
+        });
+        client.on('message', (topic, payload) => {
+          if (topic !== MQTT_TOPIC) return;
+          try {
+            applyIncomingData(JSON.parse(payload.toString()));
+          } catch (e) { }
+        });
+      } catch (e) { }
+    }
+
+    // Auto-scroll overflowed columns smoothly
+    (() => {
+      const pauseDuration = 2000;
+      const scrollSpeed = 48;
+      let phase = 'start-pause';
+      let phaseStartedAt = null;
+      let startTime = null;
+
+      const tick = ts => {
+        const scrolls = Array.from(document.querySelectorAll('.np-scroll'));
+        const maxDist = scrolls.reduce((m, el) => Math.max(m, el.scrollHeight - el.clientHeight), 0);
+        if (maxDist <= 2) {
+          scrolls.forEach(el => { el.scrollTop = 0; });
+          phase = 'start-pause';
+          phaseStartedAt = null;
+          startTime = null;
+          requestAnimationFrame(tick);
+          return;
+        }
+        if (phaseStartedAt === null) phaseStartedAt = ts;
+        if (phase === 'start-pause') {
+          if (ts - phaseStartedAt >= pauseDuration) {
+            phase = 'scrolling';
+            phaseStartedAt = ts;
+            startTime = ts;
+          }
+        } else if (phase === 'scrolling') {
+          const dist = ((ts - startTime) / 1000) * scrollSpeed;
+          let allBottom = true;
+          scrolls.forEach(el => {
+            const limit = el.scrollHeight - el.clientHeight;
+            if (limit > 2) {
+              el.scrollTop = Math.min(limit, dist);
+              if (dist < limit) allBottom = false;
+            }
+          });
+          if (allBottom) {
+            phase = 'bottom-pause';
+            phaseStartedAt = ts;
+          }
+        } else if (ts - phaseStartedAt >= pauseDuration) {
+          scrolls.forEach(el => { el.scrollTop = 0; });
+          phase = 'start-pause';
+          phaseStartedAt = ts;
+        }
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    })();
+
+    // Responsive scale for 1280x536 OBS / TikTok Live Studio
+    (() => {
+      const updateScale = () => {
+        const vw = window.innerWidth || document.documentElement.clientWidth || 1280;
+        const vh = window.innerHeight || document.documentElement.clientHeight || 536;
+        const scale = Math.max(0.1, Math.min(vw / 1280, vh / 536));
+        document.documentElement.style.setProperty('--frame-scale', String(scale));
+      };
+      window.addEventListener('resize', updateScale);
+      window.addEventListener('load', updateScale);
+      updateScale();
+    })();
+  </script>
+</body>
+
+</html>
