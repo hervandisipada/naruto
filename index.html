@@ -1013,6 +1013,11 @@
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.24);
     }
 
+    .item-action-menu.dropup .item-action-menu-content {
+      top: auto;
+      bottom: calc(100% + 6px);
+    }
+
     .item-action-menu-content .btn,
     .item-action-menu-content .dropdown-icon-btn,
     .item-action-menu-content .dropdown-icon-btn .btn-select-face {
@@ -1595,17 +1600,21 @@
         </div>
       </div>
 
-      <!-- FORM TAMBAH PEMAIN -->
-      <div class="card">
+      <!-- TAMBAH PEMAIN & AUTO-JOIN -->
+      <div class="card full-width">
         <div class="card-title"
           style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
           <span>Tambah Pemain</span>
-          <span id="mqtt-sync-status-badge"
-            style="font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: rgba(148, 163, 184, 0.2); color: var(--text-muted); border: 1px solid var(--border-color);">MQTT:
-            Menghubungkan...</span>
+          <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+            <span id="mqtt-sync-status-badge"
+              style="font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: rgba(148, 163, 184, 0.2); color: var(--text-muted); border: 1px solid var(--border-color);">MQTT:
+              Menghubungkan...</span>
+            <button type="button" id="btn-open-add-player-modal" class="btn btn-sm btn-primary"
+              onclick="openAddPlayerModal()">+ Tambah Pemain</button>
+          </div>
         </div>
         <div id="tiktok-autojoin-bar"
-          style="background: var(--panel-subtle); border: 1px solid var(--border-color); border-radius: 8px; padding: 8px 10px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
+          style="background: var(--panel-subtle); border: 1px solid var(--border-color); border-radius: 8px; padding: 8px 10px; margin-bottom: 0; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
           <div style="min-width: 0; flex: 1;">
             <label
               style="display: flex; align-items: center; gap: 6px; margin: 0; cursor: pointer; font-size: 0.82rem; font-weight: 700; color: var(--text-light);">
@@ -1621,6 +1630,20 @@
               Menunggu koneksi MQTT...</div>
           </div>
           <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+            <label for="free-cooldown-select"
+              style="font-size: 0.72rem; font-weight: 700; color: var(--text-muted); margin: 0; white-space: nowrap;">Cooldown FREE:</label>
+            <select id="free-cooldown-select" class="form-control"
+              onchange="handleFreeCooldownSelectChange(this.value)"
+              style="width: auto; min-width: 94px; padding: 2px 6px; font-size: 0.74rem; height: 28px;"
+              title="Atur jeda waktu daftar ulang FREE setelah kalah dari arena">
+              <option value="0">OFF</option>
+              <option value="5">5 Menit</option>
+              <option value="10">10 Menit</option>
+              <option value="15" selected>15 Menit</option>
+              <option value="20">20 Menit</option>
+              <option value="30">30 Menit</option>
+              <option value="custom">Custom...</option>
+            </select>
             <span id="tiktok-autojoin-count"
               style="font-size: 0.74rem; font-weight: 700; color: var(--text-muted); white-space: nowrap;">Masuk:
               0</span>
@@ -1628,74 +1651,6 @@
               title="Kirim tes !join lewat MQTT untuk memastikan koneksi laptop <-> broker berjalan">Tes MQTT</button>
           </div>
         </div>
-        <form id="add-player-form" onsubmit="handleAddPlayer(event)">
-          <div class="form-group">
-            <label>Tier *</label>
-            <select id="input-type" class="form-control" required onchange="updateAddPlayerCharacterOptions()">
-              <option value="SROBOT">SROBOT (SB - Prioritas Tertinggi)</option>
-              <option value="VIP">VIP (Prioritas Menengah)</option>
-              <option value="FREE" selected>FREE (Normal)</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
-              <label style="margin: 0;">Username * (Pilih Terdaftar / Ketik Baru)</label>
-              <span id="registered-user-count"
-                style="font-size: 0.78rem; color: var(--text-muted); font-weight: 600;"></span>
-            </div>
-            <div style="display: flex; flex-direction: column; gap: 6px;">
-              <select id="select-registered-user" class="form-control"
-                style="background: var(--panel-subtle); cursor: pointer;"
-                onchange="handleSelectRegisteredUser(this.value)">
-                <option value="">▼ PILIH DARI USER TERDAFTAR (A-Z)...</option>
-              </select>
-              <input type="text" id="input-username" class="form-control"
-                placeholder="Atau ketik username pemain di sini..." list="registered-users-datalist" autocomplete="off"
-                required oninput="updatePlayerFormValidation()" onchange="updatePlayerFormValidation()">
-              <div id="username-duplicate-warning"
-                style="display:none; padding: 8px 10px; border-radius: 6px; font-size: 0.82rem; font-weight: 600; background: rgba(239, 68, 68, 0.15); border: 1px solid #ef4444; color: #fca5a5; line-height: 1.4;">
-              </div>
-              <datalist id="registered-users-datalist"></datalist>
-            </div>
-          </div>
-          <div class="form-group">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-              <label style="margin: 0;">Karakter:</label>
-            </div>
-
-            <!-- SLOT 1 (Karakter) -->
-            <div id="group-char-1" class="character-input-group"
-              style="display: flex; flex-direction: column; gap: 4px; margin-bottom: 6px;">
-              <select id="select-char-1" class="form-control char-dropdown-el"
-                style="background: var(--panel-subtle); cursor: pointer;" onchange="handleCharSelect(1, this.value)">
-                <option value="">▼ PILIH DARI DAFTAR KARAKTER...</option>
-              </select>
-              <input type="text" id="input-char-1" class="form-control"
-                placeholder="Atau ketik nama karakter di sini..." autocomplete="off"
-                oninput="updateTeamCharValue(); validateAddPlayerCharacter(); renderCharacterSuggestions('input-char-1', 'char-suggestions-solo', 'input-char')"
-                onblur="hideCharacterSuggestions('char-suggestions-solo')" aria-autocomplete="list"
-                aria-controls="char-suggestions-solo" aria-expanded="false">
-              <div id="char-suggestions-solo" class="character-suggestions" role="listbox"></div>
-            </div>
-            <div id="add-player-char-warning" aria-live="polite"
-              style="display:none; padding: 8px 10px; border-radius: 6px; font-size: 0.82rem; font-weight: 600; background: rgba(239, 68, 68, 0.15); border: 1px solid #ef4444; color: #fca5a5; line-height: 1.4;">
-            </div>
-
-            <!-- Hidden input kompatibilitas -->
-            <input type="hidden" id="input-char" value="">
-            <select id="select-char-picker" style="display: none;"></select>
-          </div>
-          <div class="form-group">
-            <label>Jumlah Match *</label>
-            <input type="number" id="input-matches" class="form-control" value="1" min="1" required>
-          </div>
-          <div style="display: flex; gap: 8px;">
-            <button type="submit" id="btn-add-queue" class="btn btn-primary" style="flex: 1;">+ Match Queue</button>
-            <button type="button" id="btn-add-saved" class="btn btn-blue" style="flex: 1;"
-              onclick="handleAddPlayerDirectSave()">+
-              Tabungan</button>
-          </div>
-        </form>
       </div>
 
       <!-- KELOLA MATCH QUEUE & LIST TABUNGAN -->
@@ -1769,7 +1724,7 @@
               TIM</button>
           </div>
           <p class="instructions" style="margin:6px 0 10px;">TUKAR memproses match pemain pada baris itu saja. SOLO →
-            TIM: 2 match menjadi 1. VIP → SROBOT: 3 match menjadi 1; arah sebaliknya 1 menjadi 3.</p>
+            TIM: 2 match menjadi 1. VIP → SROBOT: 6 match menjadi 1; arah sebaliknya 1 menjadi 6.</p>
           <div id="saved-list-container"></div>
         </div>
       </div>
@@ -1915,6 +1870,91 @@
     </div>
   </div>
 
+  <!-- MODAL TAMBAH PEMAIN -->
+  <div id="add-player-modal" class="modal-overlay" role="dialog" aria-modal="true"
+    aria-labelledby="add-player-modal-title" onclick="if (event.target === this) closeAddPlayerModal()">
+    <div class="modal-box" style="max-width: 500px; max-height: 90vh; overflow-y: auto;">
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px;">
+        <h3 id="add-player-modal-title" style="margin: 0; color: var(--accent-gold);">Tambah Pemain</h3>
+        <button type="button" class="btn btn-sm btn-danger" onclick="closeAddPlayerModal()"
+          aria-label="Tutup popup">✕</button>
+      </div>
+      <form id="add-player-form" onsubmit="handleAddPlayer(event)">
+        <div class="form-group">
+          <label>Tier *</label>
+          <select id="input-type" class="form-control" required onchange="updateAddPlayerCharacterOptions()">
+            <option value="SROBOT">SROBOT (SB - Prioritas Tertinggi)</option>
+            <option value="VIP">VIP (Prioritas Menengah)</option>
+            <option value="FREE" selected>FREE (Normal)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 4px; flex-wrap: wrap;">
+            <label style="margin: 0;">Username * (Pilih Terdaftar / Ketik Baru)</label>
+            <div style="display: flex; align-items: center; gap: 6px;">
+              <span id="registered-user-count"
+                style="font-size: 0.78rem; color: var(--text-muted); font-weight: 600;"></span>
+              <button type="button" class="btn btn-sm btn-danger" onclick="cleanAllRegisteredUsers()"
+                style="padding: 2px 7px; font-size: 0.7rem;"
+                title="Bersihkan semua riwayat nama player dari dropdown">🗑 Clean All</button>
+            </div>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 6px;">
+            <select id="select-registered-user" class="form-control"
+              style="background: var(--panel-subtle); cursor: pointer;"
+              onchange="handleSelectRegisteredUser(this.value)">
+              <option value="">▼ PILIH DARI USER TERDAFTAR (A-Z)...</option>
+            </select>
+            <input type="text" id="input-username" class="form-control"
+              placeholder="Atau ketik username pemain di sini..." list="registered-users-datalist" autocomplete="off"
+              required oninput="updatePlayerFormValidation()" onchange="updatePlayerFormValidation()">
+            <div id="username-duplicate-warning"
+              style="display:none; padding: 8px 10px; border-radius: 6px; font-size: 0.82rem; font-weight: 600; background: rgba(239, 68, 68, 0.15); border: 1px solid #ef4444; color: #fca5a5; line-height: 1.4;">
+            </div>
+            <datalist id="registered-users-datalist"></datalist>
+          </div>
+        </div>
+        <div class="form-group">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+            <label style="margin: 0;">Karakter:</label>
+          </div>
+
+          <!-- SLOT 1 (Karakter) -->
+          <div id="group-char-1" class="character-input-group"
+            style="display: flex; flex-direction: column; gap: 4px; margin-bottom: 6px;">
+            <select id="select-char-1" class="form-control char-dropdown-el"
+              style="background: var(--panel-subtle); cursor: pointer;" onchange="handleCharSelect(1, this.value)">
+              <option value="">▼ PILIH DARI DAFTAR KARAKTER...</option>
+            </select>
+            <input type="text" id="input-char-1" class="form-control"
+              placeholder="Atau ketik nama karakter di sini..." autocomplete="off"
+              oninput="updateTeamCharValue(); validateAddPlayerCharacter(); renderCharacterSuggestions('input-char-1', 'char-suggestions-solo', 'input-char')"
+              onblur="hideCharacterSuggestions('char-suggestions-solo')" aria-autocomplete="list"
+              aria-controls="char-suggestions-solo" aria-expanded="false">
+            <div id="char-suggestions-solo" class="character-suggestions" role="listbox"></div>
+          </div>
+          <div id="add-player-char-warning" aria-live="polite"
+            style="display:none; padding: 8px 10px; border-radius: 6px; font-size: 0.82rem; font-weight: 600; background: rgba(239, 68, 68, 0.15); border: 1px solid #ef4444; color: #fca5a5; line-height: 1.4;">
+          </div>
+
+          <!-- Hidden input kompatibilitas -->
+          <input type="hidden" id="input-char" value="">
+          <select id="select-char-picker" style="display: none;"></select>
+        </div>
+        <div class="form-group">
+          <label>Jumlah Match *</label>
+          <input type="number" id="input-matches" class="form-control" value="1" min="1" required>
+        </div>
+        <div style="display: flex; gap: 8px; margin-top: 12px;">
+          <button type="submit" id="btn-add-queue" class="btn btn-primary" style="flex: 1;">+ Match Queue</button>
+          <button type="button" id="btn-add-saved" class="btn btn-blue" style="flex: 1;"
+            onclick="handleAddPlayerDirectSave()">+ Tabungan</button>
+          <button type="button" class="btn btn-danger" onclick="closeAddPlayerModal()">Batal</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- MODAL EDIT CHAR -->
   <div id="modal-char" class="modal-overlay">
     <div class="modal-box">
@@ -2012,12 +2052,28 @@
       customCharacters: [],
       registeredUsers: [],
       freeLossCooldowns: {},
+      freeCooldownMinutes: 15,
       sociabuzzBalances: {},
       tournament: makeEmptyTournamentData(),
       tournamentWinners: []
     };
 
-    const FREE_REJOIN_COOLDOWN_MS = 15 * 60 * 1000; // 15 menit setelah kalah dari arena
+    const DEFAULT_FREE_COOLDOWN_MINUTES = 15; // Default jeda daftar ulang FREE setelah kalah (0 = OFF)
+
+    function normalizeFreeCooldownMinutes(val) {
+      if (val === undefined || val === null || val === '') return DEFAULT_FREE_COOLDOWN_MINUTES;
+      const num = Number(val);
+      if (!Number.isFinite(num)) return DEFAULT_FREE_COOLDOWN_MINUTES;
+      return Math.max(0, Math.min(180, Math.round(num)));
+    }
+
+    function getFreeCooldownMinutes() {
+      return normalizeFreeCooldownMinutes(appData.freeCooldownMinutes);
+    }
+
+    function getFreeCooldownMs() {
+      return getFreeCooldownMinutes() * 60 * 1000;
+    }
 
     let state = appData.solo;
     let savedListMode = appData.mode;
@@ -2031,9 +2087,6 @@
     function setMasterMode(mode) {
       if (mode !== 'solo' && mode !== 'tim') return;
       if (appData.mode === mode) return;
-      if (!confirm(`Pindah ke MODE ${mode.toUpperCase()}?\n\nData mode ${appData.mode.toUpperCase()} tetap tersimpan aman dan akan kembali saat mode itu dipilih lagi.`)) {
-        return;
-      }
       appData.mode = mode;
       savedListMode = mode;
       applyModeAlias();
@@ -2452,6 +2505,17 @@
       return list;
     }
 
+    function cleanAllRegisteredUsers() {
+      appData.registeredUsers = [];
+      try {
+        localStorage.removeItem('koth_registered_users');
+      } catch (e) { }
+      const selectEl = document.getElementById('select-registered-user');
+      if (selectEl) selectEl.value = '';
+      saveState();
+      showToast('🗑 Riwayat nama player di dropdown dibersihkan');
+    }
+
     function registerUserHistory(name) {
       if (!name || !name.trim() || name.trim() === '-' || name.trim() === 'Menunggu...') return;
       const cleanName = name.trim();
@@ -2712,6 +2776,11 @@
         st.freeLossCooldowns = {};
         changed = true;
       }
+      const normCooldown = normalizeFreeCooldownMinutes(st.freeCooldownMinutes);
+      if (st.freeCooldownMinutes !== normCooldown) {
+        st.freeCooldownMinutes = normCooldown;
+        changed = true;
+      }
       if (!st.sociabuzzBalances || typeof st.sociabuzzBalances !== 'object' || Array.isArray(st.sociabuzzBalances)) {
         st.sociabuzzBalances = {};
         changed = true;
@@ -2916,9 +2985,9 @@
       }
       const cur = modeData.tierStatus[tierKey] || 'AKTIF';
       const next = isTierStatusClosed(cur) ? 'AKTIF' : 'PENUH';
-      if (!confirm(`Ubah status tier ${tierKey} menjadi ${next}?`)) return;
       modeData.tierStatus[tierKey] = next;
       saveState();
+      showToast(`Status ${tierKey}: ${next}`);
     }
 
     function openFreeStatusModal(mode = appData.mode) {
@@ -3194,15 +3263,21 @@
       return { candidateChar, availability };
     }
 
+    function splitTeamCharPartsProtected(rawText, sepRegex = /\s*(?:\/|,|\+|&|\|)\s*/) {
+      const token = '__SAKON_UKON__';
+      const masked = String(rawText || '').replace(/\bsakon\s*\/\s*ukon\b/gi, token);
+      return masked
+        .split(sepRegex)
+        .map(p => sanitizeIncomingText(p.replaceAll(token, 'Sakon/Ukon'), 40))
+        .filter(Boolean);
+    }
+
     function resolveIncomingCharacter(rawChar, canonicalTier) {
       const cleanedChar = sanitizeIncomingText(rawChar, 80);
       if (!cleanedChar) return { char: 'TBA', notice: '' };
 
       if (appData.mode === 'tim') {
-        const parts = cleanedChar
-          .split(/\s*(?:\/|,|\+|&|\|)\s*/)
-          .map(p => sanitizeIncomingText(p, 40))
-          .filter(Boolean);
+        const parts = splitTeamCharPartsProtected(cleanedChar);
         if (parts.length === 0) return { char: 'TBA', notice: '' };
 
         const resolvedParts = [];
@@ -3407,14 +3482,89 @@
       showToast(`⛔ ${rejectMsg}`);
     }
 
+    function syncFreeCooldownUI() {
+      const selectEl = document.getElementById('free-cooldown-select');
+      if (!selectEl) return;
+      const mins = getFreeCooldownMinutes();
+      const strVal = String(mins);
+      Array.from(selectEl.options).forEach(opt => {
+        if (opt.dataset && opt.dataset.customCooldown === '1') {
+          opt.remove();
+        }
+      });
+      const hasPreset = Array.from(selectEl.options).some(opt => opt.value === strVal);
+      if (!hasPreset) {
+        const customOpt = document.createElement('option');
+        customOpt.value = strVal;
+        customOpt.textContent = `${mins} Menit`;
+        customOpt.dataset.customCooldown = '1';
+        const customTrigger = selectEl.querySelector('option[value="custom"]');
+        selectEl.insertBefore(customOpt, customTrigger || null);
+      }
+      selectEl.value = strVal;
+    }
+
+    function setFreeCooldownMinutes(minutesVal) {
+      const mins = normalizeFreeCooldownMinutes(minutesVal);
+      appData.freeCooldownMinutes = mins;
+      if (mins === 0) {
+        appData.freeLossCooldowns = {};
+      } else {
+        pruneFreeLossCooldowns();
+      }
+      saveState();
+      const msg = mins === 0
+        ? '⏱️ Cooldown FREE dimatikan (OFF)'
+        : `⏱️ Cooldown FREE diset ke ${mins} menit`;
+      setTikTokStatusLog(msg);
+      showToast(msg);
+    }
+
+    function handleFreeCooldownSelectChange(val) {
+      if (val === 'custom') {
+        promptSetFreeCooldown();
+        return;
+      }
+      setFreeCooldownMinutes(val);
+    }
+
+    function promptSetFreeCooldown() {
+      const currentMins = getFreeCooldownMinutes();
+      const raw = prompt(
+        'Masukkan durasi cooldown FREE setelah kalah dari arena (dalam menit, 0 untuk OFF / matikan):',
+        String(currentMins)
+      );
+      if (raw === null) {
+        syncFreeCooldownUI();
+        return;
+      }
+      const trimmed = raw.trim().toLowerCase();
+      if (trimmed === 'off' || trimmed === '0') {
+        setFreeCooldownMinutes(0);
+        return;
+      }
+      const parsed = Number(trimmed);
+      if (!Number.isFinite(parsed) || parsed < 0 || parsed > 180) {
+        alert('Masukkan angka menit antara 0 sampai 180 (isi 0 untuk OFF).');
+        syncFreeCooldownUI();
+        return;
+      }
+      setFreeCooldownMinutes(parsed);
+    }
+
     function pruneFreeLossCooldowns(now = Date.now()) {
       if (!appData.freeLossCooldowns || typeof appData.freeLossCooldowns !== 'object') {
         appData.freeLossCooldowns = {};
         return;
       }
+      const cooldownMs = getFreeCooldownMs();
+      if (cooldownMs <= 0) {
+        appData.freeLossCooldowns = {};
+        return;
+      }
       Object.keys(appData.freeLossCooldowns).forEach(key => {
         const lostAt = Number(appData.freeLossCooldowns[key]) || 0;
-        if (!lostAt || now - lostAt >= FREE_REJOIN_COOLDOWN_MS) {
+        if (!lostAt || now - lostAt >= cooldownMs) {
           delete appData.freeLossCooldowns[key];
         }
       });
@@ -3422,6 +3572,7 @@
 
     function recordFreeLossCooldown(player) {
       if (!player || getTierLabel(player.type) !== 'FREE') return;
+      if (getFreeCooldownMs() <= 0) return;
       pruneFreeLossCooldowns();
       const now = Date.now();
       const tiktokId = player.tiktokId ? String(player.tiktokId).trim().toLowerCase() : '';
@@ -3434,6 +3585,8 @@
     }
 
     function getFreeLossCooldownRemainingMs(cleanName, cleanTiktokId) {
+      const cooldownMs = getFreeCooldownMs();
+      if (cooldownMs <= 0) return 0;
       const now = Date.now();
       pruneFreeLossCooldowns(now);
       const cooldowns = appData.freeLossCooldowns || {};
@@ -3446,7 +3599,7 @@
         lostAt = Number(cooldowns[`name:${lowerName}`]) || 0;
       }
       if (!lostAt) return 0;
-      return Math.max(0, FREE_REJOIN_COOLDOWN_MS - (now - lostAt));
+      return Math.max(0, cooldownMs - (now - lostAt));
     }
 
     function formatCooldownDuration(ms) {
@@ -3492,10 +3645,7 @@
       if (!text) return { tiktokId, char: 'TBA', notice: '' };
 
       if (appData.mode === 'tim') {
-        const parts = text
-          .split(/\s*(?:\/|,|\+|&|\|)\s*/)
-          .map(p => sanitizeIncomingText(p, 40))
-          .filter(Boolean);
+        const parts = splitTeamCharPartsProtected(text);
         if (parts.length > 0 && parts.length <= 3) {
           const matchedParts = parts.map(findKnownCharacterMatch);
           if (matchedParts.every(Boolean)) {
@@ -3708,7 +3858,7 @@
           const cooldownLeftMs = getFreeLossCooldownRemainingMs(cleanName, cleanTiktokId);
           if (cooldownLeftMs > 0) {
             const waitText = formatCooldownDuration(cooldownLeftMs);
-            const msg = `Cooldown FREE (15m): ${cleanName} tunggu ${waitText} setelah kalah di arena`;
+            const msg = `Cooldown FREE (${getFreeCooldownMinutes()}m): ${cleanName} tunggu ${waitText} setelah kalah di arena`;
             setTikTokStatusLog(msg, true);
             showToast(`⏳ ${msg}`);
             return;
@@ -4019,6 +4169,24 @@
       });
     }
 
+    function openAddPlayerModal() {
+      const modal = document.getElementById('add-player-modal');
+      if (!modal) return;
+      updateAddPlayerCharacterOptions();
+      updatePlayerFormValidation();
+      modal.classList.add('active');
+      const usernameEl = document.getElementById('input-username');
+      if (usernameEl) {
+        setTimeout(() => usernameEl.focus(), 40);
+      }
+    }
+
+    function closeAddPlayerModal() {
+      const modal = document.getElementById('add-player-modal');
+      if (modal) modal.classList.remove('active');
+      hideCharacterSuggestions('char-suggestions-solo');
+    }
+
     // Handle Tambah Pemain
     function handleAddPlayer(e) {
       if (e) e.preventDefault();
@@ -4053,21 +4221,6 @@
       if (dup) {
         alert(`❌ GAGAL MENAMBAHKAN PEMAIN!\n\n${dup.message}.\n\nPenambahan ditolak untuk mencegah double user.`);
         updatePlayerFormValidation();
-        return;
-      }
-
-      if (getTierLabel(type) === 'FREE') {
-        const cooldownLeftMs = getFreeLossCooldownRemainingMs(name, '');
-        if (cooldownLeftMs > 0) {
-          const waitText = formatCooldownDuration(cooldownLeftMs);
-          if (!confirm(`⏳ ${name} baru kalah di arena (sisa cooldown FREE 15 menit: ${waitText}).\n\nTetap tambahkan ke ${target === 'saved' ? 'LIST TABUNGAN' : 'MATCH QUEUE'}?`)) {
-            return;
-          }
-        }
-      }
-
-      const targetLabel = target === 'saved' ? 'LIST TABUNGAN' : 'MATCH QUEUE';
-      if (!confirm(`Tambahkan [ ${name} ] (${getTierLabel(type)}, ${matchesLeft} match, Karakter: "${char}") ke ${targetLabel}?`)) {
         return;
       }
 
@@ -4106,6 +4259,7 @@
       if (userPicker) userPicker.value = '';
       updatePlayerFormValidation();
 
+      closeAddPlayerModal();
       saveState();
     }
 
@@ -4124,7 +4278,6 @@
           alert(`❌ Gagal Menaikkan Pemain!\n\nPemain "${player.name}" (${targetTierLabel}) sudah ada di Match Queue.`);
           return;
         }
-        if (!confirm(`Naikkan [ ${player.name} ] (${getTierLabel(player.type)}) dari Tabungan ke Match Queue?`)) return;
         modeData.saved.splice(index, 1);
         if (overrideType) {
           player.type = overrideType;
@@ -4152,7 +4305,6 @@
           alert(`❌ Gagal Menyimpan Pemain!\n\nPemain "${player.name}" (${playerTierLabel}) sudah ada di List Tabungan.`);
           return;
         }
-        if (!confirm(`Simpan [ ${player.name} ] (${getTierLabel(player.type)}) ke List Tabungan?`)) return;
         state.queue.splice(index, 1);
         if (!player.type || player.type === 'SAVE') player.type = 'FREE';
         player.savedAt = Date.now();
@@ -4168,7 +4320,7 @@
       if (!c || c === 'TBA' || c === 'Belum Pilih' || c === 'Belum Pilih / TBA' || c.toLowerCase() === 'tba') {
         return '-';
       }
-      c = c.split('/').map(s => s.trim()).filter(Boolean).join(' / ');
+      c = splitTeamCharPartsProtected(c, /\s*\/\s*/).join(' / ');
       return c || '-';
     }
 
@@ -4178,10 +4330,6 @@
       const list = listType === 'queue' ? modeData.queue : modeData.saved;
       const player = list.find(p => String(p.id) === String(id));
       if (!player) return;
-      if (!confirm(`Ubah tier [ ${player.name} ] menjadi ${newTier}?`)) {
-        renderAll();
-        return;
-      }
       player.type = newTier;
       if (listType === 'queue') {
         sortQueue(modeData);
@@ -4207,11 +4355,6 @@
       let targetList = (pTier === 'SB') ? fastList : ((pTier === 'VIP') ? vipList : freeList);
       const curIdx = targetList.findIndex(p => String(p.id) === String(id));
       if (curIdx === -1) return;
-
-      if (!confirm(`Ubah posisi urutan [ ${player.name} ] menjadi #${newPosInTier}?`)) {
-        renderAll();
-        return;
-      }
 
       // Geser posisi dalam tier sendiri
       targetList.splice(curIdx, 1);
@@ -4245,7 +4388,6 @@
       } else {
         nextTier = 'FREE';
       }
-      if (!confirm(`Ubah tier [ ${player.name} ] menjadi ${nextTier}?`)) return;
       player.type = nextTier;
       if (listType === 'queue') {
         sortQueue();
@@ -4257,10 +4399,6 @@
 
     function deletePlayer(listType, id, mode = appData.mode) {
       const modeData = appData[mode];
-      const list = listType === 'queue' ? modeData.queue : modeData.saved;
-      const p = list.find(x => String(x.id) === String(id));
-      const pName = p ? p.name : 'pemain ini';
-      if (!confirm(`Hapus [ ${pName} ] dari ${listType === 'queue' ? 'Match Queue' : 'List Tabungan'}?`)) return;
       if (listType === 'queue') {
         modeData.queue = modeData.queue.filter(x => String(x.id) !== String(id));
       } else if (listType === 'saved') {
@@ -4425,11 +4563,6 @@
       const playerCandidate = state.queue[index];
       const pTier = getTierLabel(playerCandidate.type);
       const existingSlotPlayer = targetSlot === 'p1' ? state.p1 : state.p2;
-      const confirmMsg = existingSlotPlayer
-        ? `Ganti [ ${existingSlotPlayer.name} ] di ${targetSlot.toUpperCase()} dengan [ ${playerCandidate.name} ] (${pTier}, ${playerCandidate.matchesLeft} match)?\n\n([ ${existingSlotPlayer.name} ] akan dikembalikan ke Match Queue dengan +1 match)`
-        : `Naikkan [ ${playerCandidate.name} ] (${pTier}, ${playerCandidate.matchesLeft} match) ke arena ${targetSlot.toUpperCase()}?`;
-
-      if (!confirm(confirmMsg)) return;
 
       const player = state.queue.splice(index, 1)[0];
       if (existingSlotPlayer) {
@@ -4463,11 +4596,6 @@
       const playerCandidate = state.saved[index];
       const pTier = getTierLabel(playerCandidate.type);
       const existingSlotPlayer = targetSlot === 'p1' ? state.p1 : state.p2;
-      const confirmMsg = existingSlotPlayer
-        ? `Naikkan [ ${playerCandidate.name} ] (${pTier}) dari Tabungan ke ${targetSlot.toUpperCase()} menggantikan [ ${existingSlotPlayer.name} ]?\n\n([ ${existingSlotPlayer.name} ] akan dikembalikan ke Match Queue dengan +1 match)`
-        : `Naikkan [ ${playerCandidate.name} ] (${pTier}, ${playerCandidate.matchesLeft} match) dari Tabungan ke arena ${targetSlot.toUpperCase()}?`;
-
-      if (!confirm(confirmMsg)) return;
 
       const player = state.saved.splice(index, 1)[0];
       delete player.savedAt;
@@ -4510,32 +4638,26 @@
     function removeSlotToQueue(slot) {
       const player = slot === 'p1' ? state.p1 : state.p2;
       if (!player) return;
-      const wsInfo = (player.ws && player.ws > 0) ? `\n(WS: ${player.ws} & Karakter: "${formatChar(player.char)}" tetap terjaga)` : '';
-      if (confirm(`Kembalikan [ ${player.name} ] (${slot.toUpperCase()}) ke match queue? Match 1 pertandingan akan dikembalikan.${wsInfo}`)) {
-        player.matchesLeft += 1;
-        // PENTING: BUKAN KALAH! player.ws dan player.char TIDAK DIRESET!
-        // Diturunkan admin -> otomatis masuk ke urutan terakhir sesuai tier-nya
-        const pTier = getTierLabel(player.type);
-        if (pTier === 'VIP' && (state.vipConsecutiveCount || 0) > 0) {
-          state.vipConsecutiveCount -= 1;
-        } else if (pTier === 'FREE') {
-          state.vipConsecutiveCount = 3;
-        }
-        enqueueAtQueueEnd(state, player);
-        sortQueue();
-        if (slot === 'p1') state.p1 = null;
-        else state.p2 = null;
-        saveState();
+      player.matchesLeft += 1;
+      // PENTING: BUKAN KALAH! player.ws dan player.char TIDAK DIRESET!
+      // Diturunkan admin -> otomatis masuk ke urutan terakhir sesuai tier-nya
+      const pTier = getTierLabel(player.type);
+      if (pTier === 'VIP' && (state.vipConsecutiveCount || 0) > 0) {
+        state.vipConsecutiveCount -= 1;
+      } else if (pTier === 'FREE') {
+        state.vipConsecutiveCount = 3;
       }
+      enqueueAtQueueEnd(state, player);
+      sortQueue();
+      if (slot === 'p1') state.p1 = null;
+      else state.p2 = null;
+      saveState();
     }
 
     // Hapus pemain dari arena total (tidak dikembalikan ke antrean)
     function deleteSlotFromArena(slot) {
       const player = slot === 'p1' ? state.p1 : state.p2;
       if (!player) return;
-      if (!confirm(`HAPUS [ ${player.name} ] dari arena ${slot.toUpperCase()}?\n\nPemain dikeluarkan total (tidak kembali ke match queue / tabungan). Tindakan ini tidak bisa dibatalkan kecuali lewat Undo.`)) {
-        return;
-      }
       if (slot === 'p1') state.p1 = null;
       else state.p2 = null;
       saveState();
@@ -4565,9 +4687,6 @@
         alert("Kedua slot arena masih kosong!");
         return;
       }
-      const p1Label = state.p1 ? state.p1.name : '(Kosong)';
-      const p2Label = state.p2 ? state.p2.name : '(Kosong)';
-      if (!confirm(`Tukar posisi pemain di arena?\n\nP1: ${p1Label} ⇄ P2: ${p2Label}`)) return;
 
       const temp = state.p1;
       state.p1 = state.p2;
@@ -4719,10 +4838,6 @@
         return;
       }
 
-      if (!confirm(`Konfirmasi kemenangan untuk [ ${winner.name} ] (${winnerRole.toUpperCase()})?\nWin streak akan menjadi ${(winner.ws || 0) + 1}.`)) {
-        return;
-      }
-
       // 1. UPDATE WINNER & CHALLENGE 10 WS (+10x VIP DI MODE YANG SEDANG DIMAINKAN)
       winner.ws += 1; // Win streak bertambah
       applyWs10ChallengeReward(winner);
@@ -4791,57 +4906,51 @@
     }
 
     function resetArena() {
-      if (confirm("Kosongkan arena pertandingan? Pemain di arena saat ini akan dikosongkan.")) {
-        state.p1 = null;
-        state.p2 = null;
-        state.vipConsecutiveCount = 0;
-        sortQueue();
-        saveState();
-      }
+      state.p1 = null;
+      state.p2 = null;
+      state.vipConsecutiveCount = 0;
+      sortQueue();
+      saveState();
     }
 
     function clearQueue() {
-      if (confirm("Kosongkan semua daftar match queue aktif?")) {
-        state.queue = [];
-        state.vipConsecutiveCount = 0;
-        saveState();
-      }
+      state.queue = [];
+      state.vipConsecutiveCount = 0;
+      saveState();
     }
 
     function clearSaved(mode = savedListMode) {
-      if (confirm(`Hapus semua daftar pemain yang disimpan di mode ${mode.toUpperCase()}?`)) {
-        appData[mode].saved = [];
-        saveState();
-      }
+      appData[mode].saved = [];
+      saveState();
     }
 
     function resetAllData() {
-      if (confirm("PERINGATAN: Yakin ingin mereset SEMUA data (Arena, Match Queue, dan List Tabungan) untuk memulai sesi streaming baru?")) {
-        const keepMode = appData.mode;
-        const keepOverlayListMode = appData.overlayListMode || 'queue';
-        const keepCustom = appData.customCharacters || [];
-        const keepUsers = appData.registeredUsers || [];
-        const keepAnnouncement = appData.announcement || '';
-        appData = {
-          mode: keepMode,
-          solo: makeEmptyModeData(),
-          tim: makeEmptyModeData(),
-          announcement: keepAnnouncement,
-          overlayListMode: keepOverlayListMode,
-          customCharacters: keepCustom,
-          registeredUsers: keepUsers,
-          freeLossCooldowns: {},
-          sociabuzzBalances: {},
-          tournament: appData.tournament || makeEmptyTournamentData(),
-          tournamentWinners: Array.isArray(appData.tournamentWinners) ? appData.tournamentWinners : []
-        };
-        applyModeAlias();
-        saveState();
-      }
+      const keepMode = appData.mode;
+      const keepOverlayListMode = appData.overlayListMode || 'queue';
+      const keepCustom = appData.customCharacters || [];
+      const keepUsers = appData.registeredUsers || [];
+      const keepAnnouncement = appData.announcement || '';
+      const keepFreeCooldownMinutes = getFreeCooldownMinutes();
+      appData = {
+        mode: keepMode,
+        solo: makeEmptyModeData(),
+        tim: makeEmptyModeData(),
+        announcement: keepAnnouncement,
+        overlayListMode: keepOverlayListMode,
+        customCharacters: keepCustom,
+        registeredUsers: keepUsers,
+        freeLossCooldowns: {},
+        freeCooldownMinutes: keepFreeCooldownMinutes,
+        sociabuzzBalances: {},
+        tournament: appData.tournament || makeEmptyTournamentData(),
+        tournamentWinners: Array.isArray(appData.tournamentWinners) ? appData.tournamentWinners : []
+      };
+      applyModeAlias();
+      saveState();
     }
 
     // === SISTEM PENUKARAN MATCH TABUNGAN ===
-    // Rasio: 2 match SOLO -> 1 TIM; 3 VIP -> 1 SROBOT; arah sebaliknya mengikuti kebalikan rasio.
+    // Rasio: 2 match SOLO -> 1 TIM; 6 VIP -> 1 SROBOT; arah sebaliknya mengikuti kebalikan rasio.
     function renderSavedModeTabs() {
       const soloTab = document.getElementById('saved-mode-solo-btn');
       const timTab = document.getElementById('saved-mode-tim-btn');
@@ -4898,7 +5007,6 @@
         alert('Jumlah hasil penukaran terlalu besar.');
         return;
       }
-      if (!confirm(`Tukar ${amount} match ${tier} milik ${selectedPlayer.name} dari ${fromMode.toUpperCase()} ke ${toMode.toUpperCase()}?\n${amount} match ${fromMode.toUpperCase()} → ${convertedMatches} match ${toMode.toUpperCase()}`)) return;
 
       if (applySavedMatchExchange(src, appData[toMode], selectedIndex, selectedPlayer, amount, convertedMatches, tier)) {
         showToast(`🔁 ${selectedPlayer.name}: ${amount} match ${fromMode.toUpperCase()} → ${convertedMatches} match ${toMode.toUpperCase()}`);
@@ -4921,14 +5029,14 @@
       const targetTier = sourceTierLabel === 'SB' ? 'VIP' : 'SROBOT';
       const vipToSrobot = sourceTier === 'VIP';
       const availableMatches = Number(selectedPlayer.matchesLeft);
-      const minimumAmount = vipToSrobot ? 3 : 1;
-      const maxExchangeable = vipToSrobot ? availableMatches - (availableMatches % 3) : availableMatches;
+      const minimumAmount = vipToSrobot ? 6 : 1;
+      const maxExchangeable = vipToSrobot ? availableMatches - (availableMatches % 6) : availableMatches;
       if (!Number.isSafeInteger(availableMatches) || maxExchangeable < minimumAmount) {
         alert(`Match ${sourceTier} milik ${selectedPlayer.name} tidak cukup untuk ditukar.`);
         return;
       }
 
-      const rule = vipToSrobot ? 'harus kelipatan 3' : '1 match SROBOT menjadi 3 match VIP';
+      const rule = vipToSrobot ? 'harus kelipatan 6' : '1 match SROBOT menjadi 6 match VIP';
       const rawAmount = prompt(`Masukkan jumlah match ${sourceTier} milik ${selectedPlayer.name} untuk ditukar ke ${targetTier} di mode ${mode.toUpperCase()} (tersedia ${availableMatches}; ${rule}${vipToSrobot ? `, maksimal ${maxExchangeable}` : ''}):`, String(minimumAmount));
       if (rawAmount === null) return;
 
@@ -4937,8 +5045,8 @@
         alert('Jumlah match yang ditukar harus berupa bilangan bulat lebih besar dari 0.');
         return;
       }
-      if (vipToSrobot && amount % 3 !== 0) {
-        alert('Jumlah match VIP yang ditukar harus kelipatan 3. Setiap 3 match VIP menjadi 1 match SROBOT.');
+      if (vipToSrobot && amount % 6 !== 0) {
+        alert('Jumlah match VIP yang ditukar harus kelipatan 6. Setiap 6 match VIP menjadi 1 match SROBOT.');
         return;
       }
       if (amount > availableMatches) {
@@ -4946,12 +5054,11 @@
         return;
       }
 
-      const convertedMatches = vipToSrobot ? amount / 3 : amount * 3;
+      const convertedMatches = vipToSrobot ? amount / 6 : amount * 6;
       if (!Number.isSafeInteger(convertedMatches)) {
         alert('Jumlah hasil penukaran terlalu besar.');
         return;
       }
-      if (!confirm(`Tukar ${amount} match ${sourceTier} milik ${selectedPlayer.name} di mode ${mode.toUpperCase()}?\n${amount} match ${sourceTier} → ${convertedMatches} match ${targetTier}`)) return;
 
       if (applySavedMatchExchange(source, source, selectedIndex, selectedPlayer, amount, convertedMatches, targetTier)) {
         showToast(`🔁 ${selectedPlayer.name}: ${amount} match ${sourceTier} → ${convertedMatches} match ${targetTier} (${mode.toUpperCase()})`);
@@ -5080,8 +5187,6 @@
       const rawVal = document.getElementById('modal-char-input').value.trim();
       const val = rawVal || 'Belum Pilih / TBA';
 
-      if (!confirm(`Simpan karakter "${val}"?`)) return;
-
       let updatedPlayer = null;
       if (editingTarget === 'p1' && state.p1) {
         state.p1.char = val;
@@ -5128,7 +5233,6 @@
       if (val !== null) {
         const parsed = parseInt(val);
         if (!isNaN(parsed) && parsed >= 0) {
-          if (!confirm(`Ubah match [ ${p.name} ] dari ${p.matchesLeft} menjadi ${parsed}?`)) return;
           p.matchesLeft = parsed;
           saveState();
         }
@@ -5143,7 +5247,6 @@
       if (val !== null) {
         const parsed = parseInt(val);
         if (!isNaN(parsed) && parsed >= 0) {
-          if (!confirm(`Ubah match [ ${p.name} ] dari ${p.matchesLeft} menjadi ${parsed}?`)) return;
           p.matchesLeft = parsed;
           saveState();
         }
@@ -5188,6 +5291,7 @@
       renderSavedModeTabs();
       updateUndoRedoUI();
       updatePlayerFormValidation();
+      syncFreeCooldownUI();
 
       const annInput = document.getElementById('input-announcement');
       if (annInput && appData.announcement !== undefined) {
@@ -5252,18 +5356,15 @@
         records.push({ rank: i, name, char: formatChar(char), ws });
       }
 
-      if (!confirm("Simpan perubahan TOP 3 WS?")) return;
-
       records.sort((a, b) => (b.ws || 0) - (a.ws || 0));
       state.topRecords = records.slice(0, 3).map((r, i) => ({ ...r, rank: i + 1 }));
       state.topRecord = state.topRecords[0];
 
       saveState();
-      alert("TOP 3 WS berhasil diperbarui!");
+      showToast('TOP 3 WS berhasil diperbarui!');
     }
 
     function resetTopRecord() {
-      if (!confirm("Reset semua rekor TOP 3 WS menjadi 0?")) return;
       state.topRecords = [
         { rank: 1, name: '-', char: '-', ws: 0 },
         { rank: 2, name: '-', char: '-', ws: 0 },
@@ -5281,15 +5382,14 @@
       }
 
       saveState();
-      alert("Semua rekor TOP 3 WS berhasil di-reset menjadi 0.");
+      showToast('Semua rekor TOP 3 WS di-reset menjadi 0.');
     }
 
     function saveAnnouncement() {
       const val = document.getElementById('input-announcement').value.trim();
-      if (!confirm("Simpan teks pengumuman running text overlay?")) return;
       appData.announcement = val;
       saveState();
-      alert("Pengumuman overlay berhasil diperbarui!");
+      showToast('Pengumuman overlay berhasil diperbarui!');
     }
 
     function renderArena() {
@@ -5526,10 +5626,13 @@
           const rawStatusFree = (state.tierStatus && state.tierStatus['FREE']) || 'AKTIF';
           const statusFreeLabel = getStatusLabel(rawStatusFree);
           const scFree = getStatusCls(rawStatusFree);
+          const cdMins = getFreeCooldownMinutes();
+          const cdLabel = cdMins === 0 ? '⏱️ CD: OFF' : `⏱️ CD: ${cdMins}m`;
           headerControls = `
             <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
               <span>${sec.label}</span>
               <button class="tier-status-btn ${scFree}" onclick="openFreeStatusModal()" title="Pilih FREE TUTUP atau FREE TUTUP SEMENTARA">FREE: ${statusFreeLabel}</button>
+              <button class="tier-status-btn ${cdMins === 0 ? 'closed' : 'open'}" onclick="promptSetFreeCooldown()" title="Atur jeda cooldown daftar ulang FREE setelah kalah dari arena (0 = OFF)">${cdLabel}</button>
             </div>
             <span>${sec.players.length}</span>
           `;
@@ -5568,7 +5671,7 @@
             item.className = `list-item ${itemCls}`;
 
             const arenaBtn = `
-              <button class="btn btn-sm btn-success" onclick="assignToArena('${p.id}', 'p1')" title="Naikkan ke P1">⬆ P1</button>
+              ${!state.p1 ? `<button class="btn btn-sm btn-success" onclick="assignToArena('${p.id}', 'p1')" title="Naikkan ke P1">⬆ P1</button>` : ''}
               <button class="btn btn-sm btn-primary" onclick="assignToArena('${p.id}', 'p2')" title="Naikkan ke P2">⬆ P2</button>
             `;
 
@@ -5709,14 +5812,14 @@
             const exchangeDisabled = !canExchangePlayer || !Number.isSafeInteger(availableMatches) || availableMatches < minimumExchangeAmount;
             const exchangeTitle = canExchangePlayer ? `Tukar pemain ini ke ${listMode === 'solo' ? 'TIM' : 'SOLO'}` : 'Hanya pemain VIP/SROBOT yang dapat ditukar';
             const canExchangeTier = pTierLabel === 'VIP' || pTierLabel === 'SB';
-            const minimumTierExchangeAmount = pTierLabel === 'VIP' ? 3 : 1;
+            const minimumTierExchangeAmount = pTierLabel === 'VIP' ? 6 : 1;
             const tierExchangeDisabled = !canExchangeTier || !Number.isSafeInteger(availableMatches) || availableMatches < minimumTierExchangeAmount;
             const tierExchangeTitle = !canExchangeTier
               ? 'Hanya pemain VIP/SROBOT yang dapat ditukar'
               : pTierLabel === 'VIP'
-                ? 'Tukar match VIP ke SROBOT dengan rasio 3:1'
-                : 'Tukar match SROBOT ke VIP dengan rasio 1:3';
-            const tierExchangeButtonText = pTierLabel === 'VIP' ? '3 VIP → 1 SB' : pTierLabel === 'SB' ? '1 SB → 3 VIP' : 'VIP ↔ SB';
+                ? 'Tukar match VIP ke SROBOT dengan rasio 6:1'
+                : 'Tukar match SROBOT ke VIP dengan rasio 1:6';
+            const tierExchangeButtonText = pTierLabel === 'VIP' ? '6 VIP → 1 SB' : pTierLabel === 'SB' ? '1 SB → 6 VIP' : 'VIP ↔ SB';
 
             let posOptions = '<option value="" disabled selected style="display:none;">Pilih Posisi</option>';
             for (let i = 1; i <= totalInSec; i++) {
@@ -5745,7 +5848,7 @@
                   <summary class="item-action-trigger" title="Aksi lainnya" aria-label="Aksi lainnya">⋮</summary>
                   <div class="item-action-menu-content">
                     ${listMode === appData.mode ? `
-                      <button class="btn btn-sm btn-success" onclick="assignSavedToArena('${p.id}', 'p1', '${listMode}')" title="Naikkan langsung ke Arena P1">⬆ P1</button>
+                      ${!appData[appData.mode].p1 ? `<button class="btn btn-sm btn-success" onclick="assignSavedToArena('${p.id}', 'p1', '${listMode}')" title="Naikkan langsung ke Arena P1">⬆ P1</button>` : ''}
                       <button class="btn btn-sm btn-primary" onclick="assignSavedToArena('${p.id}', 'p2', '${listMode}')" title="Naikkan langsung ke Arena P2">⬆ P2</button>
                     ` : ''}
                     <button class="btn btn-sm btn-primary" onclick="exchangeTickets('${listMode}', '${listMode === 'solo' ? 'tim' : 'solo'}', '${exchangeTier}', '${p.id}')" title="${exchangeTitle}" ${exchangeDisabled ? 'disabled' : ''}>🔁 TUKAR ${listMode === 'solo' ? 'TIM' : 'SOLO'}</button>
@@ -6050,6 +6153,45 @@
       } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') {
         e.preventDefault();
         redo();
+      }
+    });
+
+    // Auto dropup untuk menu titik tiga (⋮) & tutup saat klik di luar / tekan Escape
+    document.addEventListener('toggle', (e) => {
+      const menu = e.target;
+      if (!menu || !menu.classList || !menu.classList.contains('item-action-menu')) return;
+      if (!menu.open) {
+        menu.classList.remove('dropup');
+        return;
+      }
+      document.querySelectorAll('details.item-action-menu[open]').forEach(other => {
+        if (other !== menu) other.open = false;
+      });
+      menu.classList.remove('dropup');
+      const content = menu.querySelector('.item-action-menu-content');
+      if (!content) return;
+      const triggerRect = menu.getBoundingClientRect();
+      const menuHeight = content.offsetHeight || 260;
+      const spaceBelow = window.innerHeight - triggerRect.bottom;
+      const spaceAbove = triggerRect.top;
+      if (spaceBelow < menuHeight + 12 && spaceAbove > spaceBelow) {
+        menu.classList.add('dropup');
+      }
+    }, true);
+
+    document.addEventListener('click', (e) => {
+      if (e.target && e.target.closest && e.target.closest('details.item-action-menu')) return;
+      document.querySelectorAll('details.item-action-menu[open]').forEach(menu => {
+        menu.open = false;
+      });
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeAddPlayerModal();
+        document.querySelectorAll('details.item-action-menu[open]').forEach(menu => {
+          menu.open = false;
+        });
       }
     });
 

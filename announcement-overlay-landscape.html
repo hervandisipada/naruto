@@ -8,17 +8,15 @@
   <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
   <style>
     :root {
-      --frame-bg: rgba(15, 19, 26, .97);
-      --panel-bg: rgba(24, 30, 40, .96);
-      --card-bg: rgba(34, 42, 56, .98);
-      --code-bg: rgba(9, 13, 19, .86);
-      --border: rgba(148, 163, 184, .45);
-      --text: #f8fafc;
-      --muted: #cbd5e1;
-      --accent: #facc15;
-      --green: #4ade80;
-      --purple: #c084fc;
-      --red: #f87171;
+      --frame-bg: #1e1e1e;
+      --panel-bg: #272727;
+      --card-bg: #2f2f2f;
+      --code-bg: #0c0c0c;
+      --black: #000000;
+      --border: rgba(255, 255, 255, .22);
+      --border-strong: #000000;
+      --text: #ffffff;
+      --muted: #ffffff;
     }
 
     * {
@@ -59,10 +57,10 @@
       grid-template-rows: auto minmax(0, 1fr) auto;
       gap: 5px;
       overflow: hidden;
-      border: 2px solid var(--border);
+      border: 2px solid var(--black);
       border-radius: 10px;
       background: var(--frame-bg);
-      box-shadow: 0 10px 30px rgba(0, 0, 0, .65);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, .75);
     }
 
     .top-bar {
@@ -81,16 +79,16 @@
       justify-content: center;
       gap: 6px;
       padding: 4px 14px;
-      border: 1px solid rgba(250, 204, 21, .8);
+      border: 1px solid rgba(255, 255, 255, .25);
       border-radius: 7px;
-      background: linear-gradient(90deg, rgba(113, 63, 18, .9), rgba(161, 98, 7, .72), rgba(113, 63, 18, .9));
-      color: #fef08a;
+      background: #0d0d0d;
+      color: var(--text);
       font-size: 26px;
       line-height: 1.15;
       font-weight: 900;
       letter-spacing: .04em;
       white-space: nowrap;
-      text-shadow: 0 1px 2px rgba(0, 0, 0, .85);
+      text-shadow: 0 1px 2px rgba(0, 0, 0, .9);
     }
 
     .alert-status {
@@ -99,10 +97,10 @@
       align-items: center;
       gap: 8px;
       padding: 4px 11px;
-      border: 1px solid rgba(74, 222, 128, .7);
+      border: 1px solid rgba(255, 255, 255, .25);
       border-radius: 7px;
-      background: rgba(20, 83, 45, .68);
-      color: #dcfce7;
+      background: #272727;
+      color: var(--text);
       font-size: 20px;
       line-height: 1.15;
       font-weight: 900;
@@ -122,7 +120,7 @@
       min-width: 0;
       min-height: 0;
       padding: 6px 10px;
-      border: 1px solid var(--border);
+      border: 1px solid var(--black);
       border-radius: 8px;
       background: var(--panel-bg);
     }
@@ -140,12 +138,12 @@
       justify-content: space-between;
       gap: 8px;
       padding-bottom: 3px;
-      border-bottom: 1px solid rgba(148, 163, 184, .25);
+      border-bottom: 1px solid rgba(255, 255, 255, .16);
     }
 
     .section-label,
     .roster-heading {
-      color: var(--accent);
+      color: var(--text);
       font-size: 24px;
       line-height: 1.1;
       font-weight: 900;
@@ -168,19 +166,19 @@
       line-height: 1.1;
       font-weight: 900;
       letter-spacing: .04em;
-      border: 1px solid rgba(56, 189, 248, .65);
-      background: rgba(14, 116, 144, .45);
-      color: #bae6fd;
+      border: 1px solid rgba(255, 255, 255, .32);
+      background: #0a0a0a;
+      color: var(--text);
     }
 
     .mode-badge.tim {
-      border-color: rgba(250, 204, 21, .75);
-      background: rgba(161, 98, 7, .55);
-      color: #fef08a;
+      border-color: var(--black);
+      background: var(--text);
+      color: var(--black);
     }
 
     .section-sub {
-      color: var(--muted);
+      color: #ffffff;
       font-size: 18px;
       line-height: 1.1;
       font-weight: 800;
@@ -196,39 +194,40 @@
       justify-content: center;
       gap: 5px;
       padding: 6px 10px;
-      border: 1px solid var(--border);
+      border: 1px solid rgba(0, 0, 0, .85);
       border-radius: 7px;
       background: var(--card-bg);
       line-height: 1.12;
     }
 
     .free-card {
-      border-left: 6px solid var(--green);
+      border-left: 6px solid var(--black);
     }
 
     .vip-card {
-      border-left: 6px solid var(--accent);
+      border-left: 6px solid var(--black);
     }
 
     .srobot-card {
-      border-left: 6px solid var(--purple);
+      border-left: 6px solid var(--black);
     }
 
     .char-card {
-      border-left: 6px solid #38bdf8;
+      border-left: 6px solid var(--black);
       padding: 5px 10px;
       gap: 4px;
     }
 
     .char-card .tier {
-      background: #0284c7;
-      color: #ffffff;
+      background: #141414;
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, .28);
       font-size: 20px;
     }
 
     .char-card .cmd-box {
-      color: #bae6fd;
-      border-color: rgba(56, 189, 248, .55);
+      color: var(--text);
+      border-color: rgba(255, 255, 255, .28);
       font-size: 22px;
     }
 
@@ -237,7 +236,7 @@
     }
 
     .char-note {
-      color: #bae6fd;
+      color: #ffffff;
       font-size: 18px;
       font-weight: 700;
       line-height: 1.12;
@@ -273,7 +272,8 @@
 
     .vip-card .tier {
       background: #eab308;
-      color: #111827;
+      color: #ffffff;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, .75);
     }
 
     .srobot-card .tier {
@@ -283,7 +283,7 @@
 
     .card-desc,
     .gift {
-      color: #ffffff;
+      color: var(--text);
       font-size: 22px;
       line-height: 1.12;
       font-weight: 800;
@@ -292,12 +292,9 @@
       text-overflow: ellipsis;
     }
 
-    .vip-card .gift {
-      color: #fef08a;
-    }
-
+    .vip-card .gift,
     .srobot-card .gift {
-      color: #e9d5ff;
+      color: var(--text);
     }
 
     .cmd-row {
@@ -314,10 +311,10 @@
       width: fit-content;
       max-width: 100%;
       padding: 2px 10px;
-      border: 1px solid rgba(255, 255, 255, .24);
+      border: 1px solid rgba(255, 255, 255, .28);
       border-radius: 5px;
       background: var(--code-bg);
-      color: #ffffff;
+      color: var(--text);
       font-family: Consolas, "Courier New", monospace;
       font-size: 23px;
       line-height: 1.15;
@@ -326,24 +323,16 @@
       white-space: nowrap;
     }
 
-    .free-card .cmd-box {
-      color: #bbf7d0;
-      border-color: rgba(74, 222, 128, .55);
-    }
-
-    .vip-card .cmd-box {
-      color: #fef08a;
-      border-color: rgba(250, 204, 21, .55);
-    }
-
+    .free-card .cmd-box,
+    .vip-card .cmd-box,
     .srobot-card .cmd-box {
-      color: #e9d5ff;
-      border-color: rgba(192, 132, 252, .6);
+      color: var(--text);
+      border-color: rgba(255, 255, 255, .28);
     }
 
     .example {
       min-width: 0;
-      color: #e2e8f0;
+      color: #ffffff;
       font-size: 21px;
       line-height: 1.12;
       font-weight: 700;
@@ -353,7 +342,7 @@
     }
 
     .example strong {
-      color: #ffffff;
+      color: var(--text);
       font-family: Consolas, "Courier New", monospace;
       font-weight: 800;
     }
@@ -361,7 +350,7 @@
     .free-note,
     .vip-note {
       flex: 0 0 auto;
-      color: #fde68a;
+      color: #ffffff;
       font-size: 19px;
       font-weight: 700;
       line-height: 1.15;
@@ -371,7 +360,7 @@
     }
 
     .vip-note strong {
-      color: #ffffff;
+      color: var(--text);
       font-weight: 900;
     }
 
@@ -399,9 +388,9 @@
       overflow: hidden;
       margin: 0;
       padding: 6px 8px;
-      border: 1px solid rgba(148, 163, 184, .3);
+      border: 1px solid var(--black);
       border-radius: 6px;
-      background: rgba(10, 14, 20, .88);
+      background: #141414;
       list-style: none;
     }
 
@@ -410,9 +399,9 @@
       min-width: 0;
       padding: 5px 10px;
       border-radius: 5px;
-      background: rgba(255, 255, 255, .06);
-      border-left: 5px solid rgba(250, 204, 21, .7);
-      color: #ffffff;
+      background: #272727;
+      border-left: 5px solid var(--black);
+      color: var(--text);
       font-size: 26px;
       font-weight: 800;
       line-height: 1.15;
@@ -428,11 +417,11 @@
       justify-content: center;
       gap: 8px;
       padding: 5px 10px;
-      border: 1px solid rgba(248, 113, 113, .8);
-      border-left: 5px solid #ef4444;
+      border: 1px solid rgba(255, 255, 255, .38);
+      border-left: 5px solid var(--text);
       border-radius: 6px;
-      background: rgba(127, 29, 29, .82);
-      color: #fee2e2;
+      background: #0a0a0a;
+      color: var(--text);
       font-size: 22px;
       line-height: 1.15;
       font-weight: 800;
@@ -441,7 +430,7 @@
     }
 
     .banned strong {
-      color: #ffffff;
+      color: var(--text);
       font-weight: 900;
       text-decoration: underline;
       text-underline-offset: 2px;
@@ -449,19 +438,33 @@
 
     .alert-dot {
       flex: 0 0 auto;
-      width: 10px;
-      height: 10px;
+      width: 11px;
+      height: 11px;
       border-radius: 999px;
-      background: #4ade80;
+      background: #22c55e;
       box-shadow: 0 0 8px #4ade80;
+      animation: alertDotPulse 1.2s ease-in-out infinite;
+    }
+
+    @keyframes alertDotPulse {
+      0%, 100% {
+        transform: scale(0.85);
+        opacity: 0.6;
+        box-shadow: 0 0 4px rgba(74, 222, 128, .55);
+      }
+      50% {
+        transform: scale(1.24);
+        opacity: 1;
+        box-shadow: 0 0 12px #4ade80, 0 0 18px rgba(74, 222, 128, .7);
+      }
     }
 
     .alert-on-badge {
       flex: 0 0 auto;
       padding: 1px 8px;
       border-radius: 4px;
-      background: #22c55e;
-      color: #052e16;
+      background: #16a34a;
+      color: #ffffff;
       font-size: 18px;
       line-height: 1.1;
       font-weight: 900;
@@ -474,11 +477,11 @@
       align-items: center;
       overflow: hidden;
       padding: 5px 14px;
-      border: 1px solid rgba(148, 163, 184, .45);
-      border-left: 5px solid #38bdf8;
+      border: 1px solid var(--black);
+      border-left: 5px solid var(--text);
       border-radius: 7px;
-      background: rgba(10, 14, 20, .9);
-      color: #ffffff;
+      background: #0d0d0d;
+      color: var(--text);
       font-size: 26px;
       font-weight: 800;
       line-height: 1.15;
@@ -511,7 +514,7 @@
 <body>
   <main class="frame">
     <header class="top-bar">
-      <div class="ws-banner">🏆 10 WS = DAPAT 10× VIP</div>
+      <div class="ws-banner">10 WS = DAPAT 10× VIP</div>
       <div class="alert-status" aria-label="Status Alert Donate dan Mediashare Sociabuzz">
         <span class="alert-dot" aria-hidden="true"></span>
         <span>ALERT / MEDIASHARE</span>
@@ -532,12 +535,12 @@
         <section class="card free-card" aria-label="Pendaftaran FREE">
           <div class="card-top">
             <strong class="tier">FREE</strong>
-            <span class="card-desc">Follow + tap-tap (min. 10x)</span>
+            <span class="card-desc">Follow + tap-tap</span>
             <span class="cmd-box" id="free-cmd">!free NAMA CHAR</span>
           </div>
           <div class="cmd-row">
             <span class="example" id="free-example">Contoh: <strong>!free NARUTO LINK KURAMA</strong></span>
-            <span class="free-note">• Ulang 15 menit setelah kalah</span>
+            <span class="free-note" id="free-cooldown-note">• Ulang 15 menit setelah kalah</span>
           </div>
         </section>
 
@@ -554,7 +557,7 @@
         <section class="card srobot-card" aria-label="Pendaftaran SROBOT">
           <div class="card-top">
             <strong class="tier">SROBOT</strong>
-            <span class="gift" id="srobot-price">6 VIP → !sb = 1x Main SROBOT (30 coin / Rp5k = 5x VIP)</span>
+            <span class="gift" id="srobot-price">1x SB = 6x VIP → !sb (30 coin / Rp6k Sociabuzz)</span>
           </div>
           <div class="cmd-row">
             <span class="cmd-box" id="srobot-cmd">!sb NAMA CHAR</span>
@@ -606,7 +609,7 @@
 
     <footer class="donate-ticker" aria-label="Link Sociabuzz atau donasi">
       <div class="donate-marquee-wrap">
-        <span id="donate-text" class="donate-content">⚡ AUTO-VIP READY! Kirim Gift TikTok atau Donate di sociabuzz.com/herzg/tribe (tulis @username &amp; char di pesan) otomatis masuk antrean VIP!</span>
+        <span id="donate-text" class="donate-content">AUTO-VIP READY! Kirim Gift TikTok atau Donate di sociabuzz.com/herzg/tribe (tulis @username &amp; char di pesan) otomatis masuk antrean VIP!</span>
       </div>
     </footer>
   </main>
@@ -761,7 +764,7 @@
           freeCmd: '!free NAMA CHAR',
           freeExample: 'Contoh: <strong>!free NARUTO LINK KURAMA</strong>',
           vip: '5 coin / Rp1k Sociabuzz = 1x Main VIP (Auto Antrean)',
-          srobot: '6 VIP → !sb = 1x Main SROBOT (30 coin / Rp5k = 5x VIP)',
+          srobot: '1x SB = 6x VIP → !sb (30 coin / Rp6k Sociabuzz)',
           srobotCmd: '!sb NAMA CHAR',
           srobotExample: 'Contoh: <strong>!sb GAARA (BORUTO)</strong>',
           charCmd: '!char NAMA CHAR',
@@ -772,7 +775,7 @@
           freeCmd: '!free 3 NAMA CHAR',
           freeExample: 'Contoh: <strong>!free NARUTO, SASUKE, SAKURA</strong>',
           vip: '10 coin / Rp2k Sociabuzz = 1x Main VIP (Auto Antrean)',
-          srobot: '6 VIP → !sb = 1x Main SROBOT (60 coin / Rp10k = 5x VIP)',
+          srobot: '1x SB = 6x VIP → !sb (60 coin / Rp12k Sociabuzz)',
           srobotCmd: '!sb 3 NAMA CHAR',
           srobotExample: 'Contoh: <strong>!sb GAARA, SHISUI, MITSUKI</strong>',
           charCmd: '!char 3 NAMA CHAR',
@@ -783,6 +786,7 @@
       const modeBadge = document.getElementById('mode-badge');
       const freeCmd = document.getElementById('free-cmd');
       const freeExample = document.getElementById('free-example');
+      const freeCooldownNote = document.getElementById('free-cooldown-note');
       const vipPrice = document.getElementById('vip-price');
       const srobotPrice = document.getElementById('srobot-price');
       const srobotCmd = document.getElementById('srobot-cmd');
@@ -816,12 +820,28 @@
         setExampleText(charExample, pricing.charExample);
       };
 
+      const renderFreeCooldown = minsValue => {
+        if (!freeCooldownNote) return;
+        const parsed = Number(minsValue);
+        const mins = Number.isFinite(parsed) && parsed >= 0 ? Math.round(parsed) : 15;
+        if (mins <= 0) {
+          freeCooldownNote.style.display = 'none';
+          freeCooldownNote.textContent = '';
+        } else {
+          freeCooldownNote.style.display = '';
+          freeCooldownNote.textContent = `• Ulang ${mins} menit setelah kalah`;
+        }
+      };
+
       const applyIncomingState = (incoming, { fromStorage = false } = {}) => {
         if (!incoming || typeof incoming !== 'object') return;
         const incomingTs = Number(incoming._ts) || 0;
         if (incomingTs && incomingTs < lastStateTs) return;
         lastStateTs = incomingTs || Date.now();
         renderModePricing(incoming.mode);
+        if (incoming.freeCooldownMinutes !== undefined) {
+          renderFreeCooldown(incoming.freeCooldownMinutes);
+        }
         if (!fromStorage) {
           try {
             localStorage.setItem('koth_naruto_state', JSON.stringify(incoming));

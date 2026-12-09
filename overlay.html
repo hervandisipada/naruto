@@ -1241,7 +1241,9 @@
       'kabuto': 'KBT',
       'kimimaro': 'KMM',
       'tayuya': 'TYY',
+      'sakon/ukon': 'SKN',
       'sakon': 'SKN',
+      'ukon': 'SKN',
       'kidomaru': 'KDM',
       'jirobo': 'JRB',
       'hanabi': 'HNB',
@@ -1287,6 +1289,15 @@
       return (alpha.length >= 3 ? alpha.slice(0, 3) : alpha) || 'CHR';
     }
 
+    function splitCharPartsProtected(charText) {
+      const token = '__SAKON_UKON__';
+      const masked = String(charText || '').replace(/\bsakon\s*\/\s*ukon\b/gi, token);
+      return masked
+        .split('/')
+        .map(s => s.replaceAll(token, 'Sakon/Ukon').trim())
+        .filter(Boolean);
+    }
+
     function formatChar(char) {
       if (!char) return '-';
       let c = String(char).trim();
@@ -1294,7 +1305,7 @@
         return '-';
       }
 
-      const parts = c.split('/').map(s => s.trim()).filter(Boolean);
+      const parts = splitCharPartsProtected(c);
       // Khusus mode Duo (2) dan Trio (3): singkat tiap karakter ke maks 3 huruf
       if (parts.length >= 2) {
         return parts.map(p => getCharAbbr(p)).join(' / ');
