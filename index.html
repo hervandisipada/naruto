@@ -1629,16 +1629,18 @@
                 <code>!char</code>)</span>
             </label>
             <div id="tiktok-topic-info"
-              style="font-size: 0.72rem; color: var(--text-muted); margin-top: 2px; overflow-wrap: anywhere; word-break: normal;"></div>
+              style="font-size: 0.72rem; color: var(--text-muted); margin-top: 2px; overflow-wrap: anywhere; word-break: normal;">
+            </div>
             <div id="tiktok-last-event"
-              style="font-size: 0.72rem; color: var(--text-muted); margin-top: 2px; overflow-wrap: anywhere; word-break: normal;">Status:
+              style="font-size: 0.72rem; color: var(--text-muted); margin-top: 2px; overflow-wrap: anywhere; word-break: normal;">
+              Status:
               Menunggu koneksi MQTT...</div>
           </div>
           <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap; flex: 0 1 auto;">
             <label for="free-cooldown-select"
-              style="font-size: 0.72rem; font-weight: 700; color: var(--text-muted); margin: 0; white-space: nowrap;">Cooldown FREE:</label>
-            <select id="free-cooldown-select" class="form-control"
-              onchange="handleFreeCooldownSelectChange(this.value)"
+              style="font-size: 0.72rem; font-weight: 700; color: var(--text-muted); margin: 0; white-space: nowrap;">Cooldown
+              FREE:</label>
+            <select id="free-cooldown-select" class="form-control" onchange="handleFreeCooldownSelectChange(this.value)"
               style="width: auto; min-width: 94px; padding: 2px 6px; font-size: 0.74rem; height: 28px;"
               title="Atur jeda waktu daftar ulang FREE setelah kalah dari arena">
               <option value="0">OFF</option>
@@ -1894,7 +1896,8 @@
           </select>
         </div>
         <div class="form-group">
-          <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 4px; flex-wrap: wrap;">
+          <div
+            style="display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 4px; flex-wrap: wrap;">
             <label style="margin: 0;">Username * (Pilih Terdaftar / Ketik Baru)</label>
             <div style="display: flex; align-items: center; gap: 6px;">
               <span id="registered-user-count"
@@ -1931,8 +1934,8 @@
               style="background: var(--panel-subtle); cursor: pointer;" onchange="handleCharSelect(1, this.value)">
               <option value="">▼ PILIH DARI DAFTAR KARAKTER...</option>
             </select>
-            <input type="text" id="input-char-1" class="form-control"
-              placeholder="Atau ketik nama karakter di sini..." autocomplete="off"
+            <input type="text" id="input-char-1" class="form-control" placeholder="Atau ketik nama karakter di sini..."
+              autocomplete="off"
               oninput="updateTeamCharValue(); validateAddPlayerCharacter(); renderCharacterSuggestions('input-char-1', 'char-suggestions-solo', 'input-char')"
               onblur="hideCharacterSuggestions('char-suggestions-solo')" aria-autocomplete="list"
               aria-controls="char-suggestions-solo" aria-expanded="false">
@@ -4843,7 +4846,7 @@
         return;
       }
 
-      // 1. UPDATE WINNER & CHALLENGE 10 WS (+10x VIP DI MODE YANG SEDANG DIMAINKAN)
+      // 1. UPDATE WINNER & CHALLENGE WS10 (+10x VIP DI MODE YANG SEDANG DIMAINKAN)
       winner.ws += 1; // Win streak bertambah
       applyWs10ChallengeReward(winner);
 

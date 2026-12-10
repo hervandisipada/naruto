@@ -25,7 +25,7 @@ Sistem Antrean & Overlay Interaktif untuk Live Streaming TikTok / YouTube / Twit
    - Pemain pemenang otomatis menjadi King di slot P1 untuk match berikutnya.
    - P1 vs P2: Admin dapat memilih penantang dari antrean atau menukar posisi slot pemain kapan saja dengan tombol Swap (⇄).
 
-2. **Challenge Win Streak (10 WS = +10× VIP di Mode Aktif)**:
+2. **Challenge Win Streak (WS10 = +10× VIP di Mode Aktif)**:
    - Setiap kali pemain mencapai kelipatan 10x Win Streak (10x, 20x, 30x, dst) pada mode yang sedang dimainkan (`SOLO` atau `TIM`), sistem otomatis menambahkan **+10× VIP**.
    - Untuk pemain **FREE** dan **VIP**, +10 match langsung ditambahkan ke sisa match pemain; jika pemain **FREE** kalah setelah menyentuh WS $\ge 10$, tier-nya otomatis berubah menjadi **VIP** membawa perolehan match VIP tersebut.
    - Untuk pemain **SROBOT**, +10× VIP otomatis masuk ke **Tabungan** mode yang sedang dimainkan.
@@ -82,7 +82,7 @@ Sistem Antrean & Overlay Interaktif untuk Live Streaming TikTok / YouTube / Twit
 
 1. Tambahkan browser source baru dengan URL: `http://localhost:8000/announcement-overlay.html`.
 2. Atur ukuran source ke **400 × 740** seperti overlay KotH (atau sesuaikan antara 720–780 px).
-3. Pengumuman berisi cara daftar FREE/VIP/SROBOT, challenge 10 WS = 10× VIP, dan daftar karakter yang scroll berulang otomatis.
+3. Pengumuman berisi cara daftar FREE/VIP/SROBOT, challenge WS10 = 10× VIP, dan daftar karakter yang scroll berulang otomatis.
 
 ### Overlay Pengumuman Pendaftaran (Landscape 1280×536)
 

@@ -29,7 +29,7 @@ Mulai Live seperti biasa di akun TikTok **`@herzg1209`**.
 
 ### Langkah 2 — Buka Panel Admin Web di Laptop
 1. Buka Panel Admin web (lewat `start.bat` $\rightarrow$ `http://localhost:8000`, atau halaman GitHub Pages setelah di-push).
-2. Pilih mode yang sesuai: **🎮 SOLO** atau **👥 TIM** *(tarif coin VIP/SROBOT di Termux otomatis mengikuti mode ini)*.
+2. Pilih mode yang sesuai: **🎮 SOLO** atau **👥 TIM** *(tarifC VIP/SROBOT di Termux otomatis mengikuti mode ini)*.
 3. Pastikan di kartu **Tambah Pemain**:
    - Badge kanan atas tertulis **`MQTT: Terhubung`**.
    - Checkbox **`Auto-Join TikTok Live (!free / !vip / !sb / !char)`** dalam keadaan tercentang.
@@ -52,7 +52,7 @@ Jika berhasil terhubung, akan muncul log seperti ini:
 ```text
 [MQTT] Terhubung!
 [TikTok] Terhubung ke @herzg1209 (Room ID: ...)
-[INFO] Mode: SOLO (Gift 5 coin = 1 VIP, 6 VIP = 1 SROBOT/30 coin) | Cmd: !free, !vip, !sb, !char | Follow=YA, MinLike=1, Cooldown=30s
+[INFO] Mode: SOLO (Gift 5C = 1 VIP, 6 VIP = 1 SROBOT/30C) | Cmd: !free, !vip, !sb, !char | Follow=YA, MinLike=1, Cooldown=30s
 ```
 
 > **Catatan:** Jika dijalankan sesaat sebelum Live dimulai, script akan otomatis mencoba menyambung ulang setiap 12 detik sampai Live terdeteksi aktif.
@@ -81,9 +81,9 @@ Jika berhasil terhubung, akan muncul log seperti ini:
 | Perintah / Aksi Penonton | Cara Kerja Otomatis |
 |---|---|
 | **`!free`** atau **`!free [char]`** | Masuk antrean **FREE** (1 match). Wajib **Follow host** + **Tap-Tap/Like**, anti-duplikat, boleh ikut ulang **15 menit** setelah kalah dari arena. Karakter terlarang/khusus VIP otomatis jadi `TBA`. |
-| **Kirim Gift Coin** | **Otomatis masuk antrean VIP** (tanpa perlu komen dulu). **SOLO:** 5 coin = 1 VIP. **TIM:** 10 coin = 1 VIP. Jika sudah ada di VIP, jumlah match otomatis bertambah (dilacak lewat `@username`, tampil pakai Nama TikTok). |
+| **Kirim GiftC** | **Otomatis masuk antrean VIP** (tanpa perlu komen dulu). **SOLO:** 5C = 1 VIP. **TIM:** 10C = 1 VIP. Jika sudah ada di VIP, jumlah match otomatis bertambah (dilacak lewat `@username`, tampil pakai Nama TikTok). |
 | **`!vip [char]`** | Mengisi/mengatur karakter untuk pemain yang sudah masuk antrean **VIP** lewat gift. |
-| **`!sb`** atau **`!sb [char]`** | Menukar **6 match VIP $\rightarrow$ 1 match SROBOT** (setara 30 coin SOLO / 60 coin TIM) secara otomatis jika match VIP mencukupi, sekaligus mengisi karakter jika ditulis. |
+| **`!sb`** atau **`!sb [char]`** | Menukar **6 match VIP $\rightarrow$ 1 match SROBOT** (setara 30C SOLO / 60C TIM) secara otomatis jika match VIP mencukupi, sekaligus mengisi karakter jika ditulis. |
 | **`!char [char]`** | Mengganti karakter pemain yang sudah ada di antrean/arena/tabungan (tetap mengikuti aturan filter karakter tier masing-masing). |
 
 ---

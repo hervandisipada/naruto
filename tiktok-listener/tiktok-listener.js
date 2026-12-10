@@ -13,8 +13,8 @@ const PREFER_UNIQUE_ID = false;              // false: tampilkan Nama TikTok (ni
 const DEFAULT_REQUIRE_FOLLOW = true;         // true: wajib follow host untuk FREE
 const DEFAULT_MIN_LIKES = 1;                 // Minimal tap-tap/like untuk FREE (0 = tidak wajib like)
 
-// Harga Coin per 1x VIP sesuai announcement-overlay-landscape.html
-// (SROBOT = 6x match VIP: SOLO 30 coin, TIM 60 coin; konversi ditangani oleh web saat viewer ketik SROBOT)
+// HargaC per 1x VIP sesuai announcement-overlay-landscape.html
+// (SROBOT = 6x match VIP: SOLO 30C, TIM 60C; konversi ditangani oleh web saat viewer ketik SROBOT)
 const MODE_VIP_COIN_PRICES = {
   solo: 5,
   tim: 10
@@ -253,7 +253,7 @@ function handleGiftEvent(data) {
   if (nextCoins < vipPrice) {
     userCoinBalances.set(trackingId, nextCoins);
     console.log(
-      `[GIFT TABUNG] ${displayName} (@${uniqueId || trackingId}) kirim ${repeatCount}x ${giftName} (+${totalCoins} coin) -> Saldo: ${nextCoins}/${vipPrice} coin (${currentGameMode.toUpperCase()})`
+      `[GIFT TABUNG] ${displayName} (@${uniqueId || trackingId}) kirim ${repeatCount}x ${giftName} (+${totalCoins}C) -> Saldo: ${nextCoins}/${vipPrice}C (${currentGameMode.toUpperCase()})`
     );
     return;
   }
@@ -272,7 +272,7 @@ function handleGiftEvent(data) {
     matches: vipMatches,
     onPublished: () => {
       console.log(
-        `[GIFT -> VIP] ${displayName} (@${uniqueId || trackingId}) kirim ${repeatCount}x ${giftName} (+${totalCoins} coin) -> +${vipMatches} match VIP (sisa saldo: ${remainingCoins} coin)`
+        `[GIFT -> VIP] ${displayName} (@${uniqueId || trackingId}) kirim ${repeatCount}x ${giftName} (+${totalCoins}C) -> +${vipMatches} match VIP (sisa saldo: ${remainingCoins}C)`
       );
     },
     onFailed: () => {
@@ -330,7 +330,7 @@ mqttClient.on('message', (topic, payload) => {
       if (stateData.mode !== currentGameMode) {
         currentGameMode = stateData.mode;
         const vipPrice = MODE_VIP_COIN_PRICES[currentGameMode];
-        console.log(`[MODE] Berubah ke ${currentGameMode.toUpperCase()} (VIP=${vipPrice} coin, SROBOT=6 VIP / ${vipPrice * 6} coin)`);
+        console.log(`[MODE] Berubah ke ${currentGameMode.toUpperCase()} (VIP=${vipPrice}C, SROBOT=6 VIP / ${vipPrice * 6}C)`);
       }
     }
   } catch { }
@@ -504,7 +504,7 @@ async function connectTikTok() {
     const vipPrice = MODE_VIP_COIN_PRICES[currentGameMode] || MODE_VIP_COIN_PRICES.solo;
     console.log(`[TikTok] Terhubung ke @${TIKTOK_USERNAME} (Room ID: ${state?.roomId || '-'})`);
     console.log(
-      `[INFO] Mode: ${currentGameMode.toUpperCase()} (Gift ${vipPrice} coin = 1 VIP, 6 VIP = 1 SROBOT/${vipPrice * 6} coin) | Cmd: !free, !vip, !sb, !char | Follow=${REQUIRE_FOLLOW ? 'YA' : 'TIDAK'}, MinLike=${MIN_LIKES_REQUIRED}, Cooldown=${COOLDOWN_SECONDS}s`
+      `[INFO] Mode: ${currentGameMode.toUpperCase()} (Gift ${vipPrice}C = 1 VIP, 6 VIP = 1 SROBOT/${vipPrice * 6}C) | Cmd: !free, !vip, !sb, !char | Follow=${REQUIRE_FOLLOW ? 'YA' : 'TIDAK'}, MinLike=${MIN_LIKES_REQUIRED}, Cooldown=${COOLDOWN_SECONDS}s`
     );
   } catch (err) {
     scheduleTikTokReconnect(`Gagal terhubung (${err?.message || 'stream mungkin belum live'})`);
