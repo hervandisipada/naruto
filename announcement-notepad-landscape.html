@@ -223,7 +223,7 @@
       padding: 3px 8px;
       background: var(--win-line-hi);
       border-left: 3px solid #ffffff;
-      font-size: 21px;
+      font-size: 24px;
       line-height: 1.15;
       font-weight: 900;
       white-space: nowrap;
@@ -233,7 +233,7 @@
     .np-intro-line {
       flex: 0 0 auto;
       padding: 1px 8px;
-      font-size: 17px;
+      font-size: 20px;
       line-height: 1.15;
       font-weight: 700;
       white-space: nowrap;
@@ -271,12 +271,12 @@
 
     .np-block {
       min-width: 0;
-      flex: 1 1 0;
+      flex: 0 1 auto;
       display: flex;
       flex-direction: column;
       justify-content: center;
-      gap: 3px;
-      padding: 5px 10px;
+      gap: 2px;
+      padding: 4px 10px;
       background: rgba(255, 255, 255, .03);
       border-left: 3px solid #ffffff;
     }
@@ -284,14 +284,12 @@
     .np-block-head {
       display: flex;
       align-items: center;
-      gap: 10px;
+      flex-wrap: wrap;
+      gap: 8px;
       min-width: 0;
-      font-size: 19px;
-      line-height: 1.18;
+      font-size: 20px;
+      line-height: 1.15;
       font-weight: 900;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
     }
 
     .np-tag {
@@ -313,9 +311,10 @@
 
     .np-cmd-inline {
       flex: 0 0 auto;
-      padding: 0 6px;
-      background: #1b1b1b;
-      border: 1px solid #4a4a4a;
+      padding: 0 8px;
+      background: #ffffff;
+      color: #000000;
+      border: 1px solid #ffffff;
       border-radius: 3px;
       font-weight: 900;
     }
@@ -339,7 +338,7 @@
       gap: 8px;
       padding: 2px 4px;
       border-bottom: 1px solid var(--win-rule);
-      font-size: 20px;
+      font-size: 22px;
       line-height: 1.15;
       font-weight: 900;
       white-space: nowrap;
@@ -358,7 +357,7 @@
 
     .character-list li {
       flex: 0 0 auto;
-      font-size: 21px;
+      font-size: 23px;
       line-height: 1.22;
       font-weight: 700;
       white-space: nowrap;
@@ -376,7 +375,7 @@
       padding: 3px 6px;
       border: 1px dashed #ffffff;
       background: #1c1c1c;
-      font-size: 19px;
+      font-size: 21px;
       line-height: 1.15;
       font-weight: 900;
       text-align: center;
@@ -390,7 +389,7 @@
       display: flex;
       align-items: center;
       gap: 8px;
-      font-size: 21px;
+      font-size: 23px;
       line-height: 1.18;
       font-weight: 800;
       white-space: nowrap;
@@ -494,45 +493,45 @@
           <div class="np-block">
             <div class="np-block-head">
               <span class="np-tag">[FREE]</span>
-              <span>Follow + tap-tap</span>
+              <span>1x = Follow + tap-tap</span>
+            </div>
+            <div class="np-block-line">
               <span class="np-cmd-inline" id="free-cmd">!free NAMA CHAR</span>
             </div>
             <div class="np-block-line">
               <span id="free-example">Contoh: !free NARUTO LINK KURAMA</span>
-              <span id="free-cooldown-note">• Ulang 15 menit setelah kalah</span>
-            </div>
-          </div>
-
-          <div class="np-block">
-            <div class="np-block-head">
-              <span class="np-tag">[VIP]</span>
-              <span id="vip-price">5C / 1k Sociabuzz = 1x VIP</span>
-            </div>
-            <div class="np-block-line">
-              <span class="np-cmd-inline" id="vip-char-cmd">!char NAMA CHAR</span>
-              <span>Setelah gift/donate auto masuk antrean!</span>
-            </div>
-          </div>
-
-          <div class="np-block">
-            <div class="np-block-head">
-              <span class="np-tag">[SROBOT]</span>
-              <span id="srobot-price">1x SB = 6x VIP → !sb (30C / 6k Sociabuzz)</span>
-            </div>
-            <div class="np-block-line">
-              <span class="np-cmd-inline" id="srobot-cmd">!sb NAMA CHAR</span>
-              <span id="srobot-example">Contoh: !sb GAARA (BORUTO)</span>
             </div>
           </div>
 
           <div class="np-block">
             <div class="np-block-head">
               <span class="np-tag">[CHAR]</span>
+            </div>
+            <div class="np-block-line">
               <span class="np-cmd-inline" id="char-cmd">!char NAMA CHAR</span>
+            </div>
+            <div class="np-block-line">
               <span id="char-example">Contoh: !char TSUNADE</span>
             </div>
             <div class="np-block-line">
-              <span>Isi / ganti char saat nama sudah di antrean (berlaku semua tier).</span>
+              <span>Isi / ganti char saat nama sudah di antrean tapi char masih kosong (berlaku utk semua tier)</span>
+            </div>
+          </div>
+
+          <div class="np-block">
+            <div class="np-block-head">
+              <span class="np-tag">[VIP]</span>
+              <span id="vip-price">1x = 5C / 1k Sociabuzz</span>
+            </div>
+          </div>
+
+          <div class="np-block">
+            <div class="np-block-head">
+              <span class="np-tag">[SROBOT]</span>
+              <span id="srobot-price">1x = 30C / 6k</span>
+            </div>
+            <div class="np-block-line">
+              <span class="np-cmd-inline" id="srobot-cmd">!sb NAMA CHAR</span>
             </div>
           </div>
         </section>
@@ -745,10 +744,9 @@
           tab: 'CARA_DAFTAR_SOLO.txt',
           freeCmd: '!free NAMA CHAR',
           freeExample: 'Contoh: !free NARUTO LINK KURAMA',
-          vip: '5C / 1k Sociabuzz = 1x VIP',
-          srobot: '1x SB = 6x VIP → !sb (30C / 6k Sociabuzz)',
+          vip: '1x = 5C / 1k Sociabuzz',
+          srobot: '1x = 30C / 6k',
           srobotCmd: '!sb NAMA CHAR',
-          srobotExample: 'Contoh: !sb GAARA (BORUTO)',
           charCmd: '!char NAMA CHAR',
           charExample: 'Contoh: !char TSUNADE'
         },
@@ -757,10 +755,9 @@
           tab: 'CARA_DAFTAR_TIM.txt',
           freeCmd: '!free 3 NAMA CHAR',
           freeExample: 'Contoh: !free NARUTO, SASUKE, SAKURA',
-          vip: '10C / 2k Sociabuzz = 1x VIP',
-          srobot: '1x SB = 6x VIP → !sb (60C / Rp12k Sociabuzz)',
+          vip: '1x = 10C / 2k Sociabuzz',
+          srobot: '1x = 60C / 12k',
           srobotCmd: '!sb 3 NAMA CHAR',
-          srobotExample: 'Contoh: !sb GAARA, SHISUI, MITSUKI',
           charCmd: '!char 3 NAMA CHAR',
           charExample: 'Contoh: !char NARUTO, SASUKE, SAKURA'
         }
@@ -770,12 +767,9 @@
       const tabTitle = document.getElementById('np-tab-title');
       const freeCmd = document.getElementById('free-cmd');
       const freeExample = document.getElementById('free-example');
-      const freeCooldownNote = document.getElementById('free-cooldown-note');
       const vipPrice = document.getElementById('vip-price');
-      const vipCharCmd = document.getElementById('vip-char-cmd');
       const srobotPrice = document.getElementById('srobot-price');
       const srobotCmd = document.getElementById('srobot-cmd');
-      const srobotExample = document.getElementById('srobot-example');
       const charCmd = document.getElementById('char-cmd');
       const charExample = document.getElementById('char-example');
 
@@ -792,25 +786,10 @@
         if (freeCmd) freeCmd.textContent = pricing.freeCmd;
         if (freeExample) freeExample.textContent = pricing.freeExample;
         if (vipPrice) vipPrice.textContent = pricing.vip;
-        if (vipCharCmd) vipCharCmd.textContent = pricing.charCmd;
         if (srobotPrice) srobotPrice.textContent = pricing.srobot;
         if (srobotCmd) srobotCmd.textContent = pricing.srobotCmd;
-        if (srobotExample) srobotExample.textContent = pricing.srobotExample;
         if (charCmd) charCmd.textContent = pricing.charCmd;
         if (charExample) charExample.textContent = pricing.charExample;
-      };
-
-      const renderFreeCooldown = minsValue => {
-        if (!freeCooldownNote) return;
-        const parsed = Number(minsValue);
-        const mins = Number.isFinite(parsed) && parsed >= 0 ? Math.round(parsed) : 15;
-        if (mins <= 0) {
-          freeCooldownNote.style.display = 'none';
-          freeCooldownNote.textContent = '';
-        } else {
-          freeCooldownNote.style.display = '';
-          freeCooldownNote.textContent = `• Ulang ${mins} menit setelah kalah`;
-        }
       };
 
       const applyIncomingState = (incoming, { fromStorage = false } = {}) => {
@@ -819,9 +798,6 @@
         if (incomingTs && incomingTs < lastStateTs) return;
         lastStateTs = incomingTs || Date.now();
         renderModePricing(incoming.mode);
-        if (incoming.freeCooldownMinutes !== undefined) {
-          renderFreeCooldown(incoming.freeCooldownMinutes);
-        }
         if (!fromStorage) {
           try {
             localStorage.setItem('koth_naruto_state', JSON.stringify(incoming));

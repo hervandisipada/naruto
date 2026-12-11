@@ -258,15 +258,21 @@
       text-overflow: ellipsis;
     }
 
+    .np-arena-meta-wrap {
+      width: 100%;
+    }
+
+    .np-arena-slot.p2 .np-arena-meta-wrap {
+      justify-content: flex-end;
+    }
+
     .np-arena-meta {
-      min-width: 0;
-      max-width: 100%;
+      display: inline-block;
       font-size: 15px;
       line-height: 1.18;
       font-weight: 700;
       white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      will-change: transform;
     }
 
     .np-vs-row {
@@ -473,7 +479,9 @@
             <span class="np-arena-tag" id="np-p1-tag">P1 [-]</span>
             <span class="np-arena-name" id="np-p1-name">Menunggu...</span>
           </div>
-          <div class="np-arena-meta" id="np-p1-meta">Char: - | WS: 0 | Match: -</div>
+          <div class="np-marquee-wrap np-arena-meta-wrap">
+            <div class="np-arena-meta" id="np-p1-meta">Char: - | WS: 0 | Match: -</div>
+          </div>
         </div>
 
         <div class="np-vs-row">--- VS ---</div>
@@ -483,7 +491,9 @@
             <span class="np-arena-tag" id="np-p2-tag">P2 [-]</span>
             <span class="np-arena-name" id="np-p2-name">Menunggu...</span>
           </div>
-          <div class="np-arena-meta" id="np-p2-meta">Char: - | WS: 0 | Match: -</div>
+          <div class="np-marquee-wrap np-arena-meta-wrap">
+            <div class="np-arena-meta" id="np-p2-meta">Char: - | WS: 0 | Match: -</div>
+          </div>
         </div>
       </section>
 
@@ -670,10 +680,7 @@
         return '-';
       }
       const parts = splitCharPartsProtected(c);
-      if (parts.length >= 2) {
-        return parts.map(p => getCharAbbr(p)).join(' / ');
-      }
-      return parts[0] || c;
+      return parts.join(' / ') || c;
     }
 
     function applyMarquee(wrap, container) {
@@ -687,6 +694,7 @@
         wrap._marqueeFrame = null;
       }
       wrap.style.transform = 'none';
+      container.style.removeProperty('justify-content');
 
       const previousSegment = Array.from(wrap.children).find(child => child.classList.contains('marquee-segment'));
       if (previousSegment) {
@@ -703,6 +711,7 @@
       const availableWidth = container.clientWidth;
       const diff = wrap.scrollWidth - availableWidth;
       if (diff <= 3) return;
+      container.style.justifyContent = 'flex-start';
 
       const computedGap = getComputedStyle(wrap).gap;
       const loopGap = Math.max(36, Math.ceil(availableWidth));
@@ -904,6 +913,7 @@
         tagEl.textContent = `${defaultSlotLabel} [-]`;
         nameEl.textContent = 'Menunggu...';
         metaEl.textContent = 'Char: - | WS: 0 | Match: -';
+        applyMarquee(metaEl, metaEl.parentElement);
         return;
       }
 
@@ -926,6 +936,7 @@
       const bonusSuffix = isBonusActive ? ` (${player.bonusLabel || `+${bonusAmount} MATCH`})` : '';
       metaEl.textContent = `Char: ${fChar} | WS: ${ws} | Match: ${matchText}${bonusSuffix}`;
       metaEl.title = player.char || fChar;
+      requestAnimationFrame(() => applyMarquee(metaEl, metaEl.parentElement));
     }
 
     function createQueueRow(player, indexNumber) {
