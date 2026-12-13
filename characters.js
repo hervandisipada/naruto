@@ -167,7 +167,7 @@ window.NARUTO_VIP_SROBOT_CHARACTERS = [
   "Hanzou",
   "Hashirama (Edo Tensei)",
   "Ino (Kecil)",
-  "Kabuto Enam Jalan",
+  "Kabuto Sage",
   "Kakashi DMS",
   "Kiba (Semua)",
   "Lee (Semua)",
@@ -226,27 +226,29 @@ window.NARUTO_CHARACTER_RULES = (() => {
     'darui', 'darui boruto', 'darui shippuden', 'darui perang', 'darui raikage', 'raikage darui', 'darui semua',
     // Gaara (Boruto)
     'gaara boruto', 'gaara brt', 'gaara dewasa', 'gaara adult', 'gaara era boruto', 'kazekage gaara boruto',
+    'gaara pomed', 'gara pomed', 'gara boruto',
     // Guy PDS / Guy (Perang Ninja)
     'guy perang ninja', 'guy perang', 'guy pds', 'guy 8 gate', 'guy 8 gates', 'guy eight gates',
     'guy gerbang 8', 'guy gerbang delapan', 'guy night guy', 'might guy pds', 'might guy perang',
     'might guy perang ninja', 'might guy 8 gate', 'gai pds', 'gai perang', 'gai perang ninja', 'gai 8 gate',
+    'guy pdn', 'guy malam', 'guymalam',
     // Hanzou
     'hanzou', 'hanzo', 'hanzou salamander', 'hanzo salamander', 'hanzou of the salamander',
     // Hashirama (Edo Tensei)
     'hashirama edo tensei', 'hashirama edo', 'hashirama et', 'hashirama edotensei',
     'senju hashirama edo', 'hashirama senju edo', 'hokage 1 edo', 'hokage pertama edo',
-    'hasindo',
+    'hasindo', 'hasido', 'hashido', 'hashi edo', 'hasi edo',
     // Ino (Kecil)
     'ino kecil', 'ino pts', 'ino kid', 'ino genin', 'ino young', 'ino child',
-    'inocil', 'ino cil', 'ino cilik',
-    // Kabuto Enam Jalan / Kabuto (Petapa)
-    'kabuto petapa', 'kabuto enam jalan', 'kabuto 6 jalan', 'kabuto sage', 'kabuto sage mode',
+    'inocil', 'ino cil', 'ino cilik', 'inokid',
+    // Kabuto Sage / Kabuto (Petapa)
+    'kabuto petapa', 'Kabuto Sage', 'kabuto 6 jalan', 'kabuto sage', 'kabuto sage mode',
     'kabuto senin', 'kabuto sennin', 'kabuto dragon sage', 'kabuto rikudo', 'kabuto naga',
-    'kabuto sg',
+    'kabuto sg', 'kbt sg', 'kabuto putih', 'kbt ptp', 'kabuto enam jalan',
     // Kakashi DMS / Kakashi (Dua Sharingan)
     'kakashi dua sharingan', 'kakashi 2 sharingan', 'kakashi double sharingan', 'kakashi dual sharingan',
     'kakashi dms', 'kakashi susanoo', 'kakashi susano', 'kakashi double ms', 'kakashi dual ms',
-    'kakashi kilat', 'kks kilat', 'kilat', 'kks dms',
+    'kakashi kilat', 'kks kilat', 'kilat', 'kks dms', 'kakashi klt', 'kks klt', 'klt',
     // Kiba (Semua)
     'kiba', 'kiba boruto', 'kiba kecil', 'kiba pts', 'kiba kid', 'kiba shippuden', 'kiba akamaru', 'kiba inuzuka', 'kiba semua',
     // Lee (Semua)
@@ -256,9 +258,10 @@ window.NARUTO_CHARACTER_RULES = (() => {
     'minato edo tensei', 'minato edo', 'minato et', 'minato edotensei',
     'minato kcm', 'minato kurama', 'minato kyubi', 'minato jinchuriki', 'minato chakra kurama',
     'hokage 4 edo', 'namikaze minato edo',
-    'mindo',
+    'mindo', 'mnt edo', 'mnto edo', 'mntdo',
     // Mitsuki
     'mitsuki', 'mitsuki sage', 'mitsuki sage mode', 'mitsuki boruto', 'mitsuki ular',
+    'mtski',
     // Raikage Ketiga
     'raikage ketiga', 'raikage 3', 'raikage ke 3', 'raikage ke3', 'raikage tiga',
     '3rd raikage', 'third raikage', 'raikage iii', 'ay ketiga',
@@ -275,7 +278,8 @@ window.NARUTO_CHARACTER_RULES = (() => {
     'sasuke ms', 'ssk ms', 'ssk dms', 'sasuke dms', 'sasuke mangekyou abadi', 'sasuke mangekyo abadi', 'sasuke ems',
     'sasuke pertemuan lima kage', 'sasuke 5 kage', 'sasuke kage summit',
     // Shisui
-    'shisui', 'shisui uchiha', 'uchiha shisui', 'sisui', 'shisui susanoo', 'shisui kotoamatsukami'
+    'shisui', 'shisui uchiha', 'uchiha shisui', 'sisui', 'shisui susanoo', 'shisui kotoamatsukami',
+    'susi', 'sisu', 'susiu'
   ]);
 
   const isBanned = character => {

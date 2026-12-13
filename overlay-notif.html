@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notifikasi Antrean — 1 Baris Single Notif (760×52)</title>
+  <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+  <style>
+    :root {
+      --win-chrome: #1c2026;
+      --win-menubar: #202020;
+      --win-editor: #272727;
+      --win-line-hi: #2e2e2e;
+      --win-border: #3a3a3a;
+      --win-rule: #404040;
+      --win-text: #ffffff;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: transparent;
+      color: var(--win-text);
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      pointer-events: none;
+    }
+
+    .notif-stage {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      width: 760px;
+      height: 52px;
+      padding: 4px;
+      transform-origin: center center;
+      transform: translate(-50%, -50%) scale(var(--frame-scale, 1));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .notif-card {
+      width: 100%;
+      height: 100%;
+      display: grid;
+      grid-template-rows: minmax(0, 1fr) auto;
+      border: 1px solid var(--win-border);
+      border-radius: 7px;
+      background: var(--win-editor);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.65);
+      overflow: hidden;
+      opacity: 0;
+      transform: translateY(-6px) scale(0.99);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .notif-card.show {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .notif-card.hide {
+      opacity: 0;
+      transform: translateY(6px) scale(0.99);
+    }
+
+    .notif-line {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      height: 100%;
+      padding: 0 12px;
+      border-left: 4px solid #ffffff;
+      background: var(--win-editor);
+    }
+
+    .notif-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 3px;
+      background: #ffffff;
+      color: #000000;
+      font-family: Consolas, "Cascadia Mono", "Courier New", monospace;
+      font-size: 13px;
+      line-height: 1.15;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      flex: 0 0 auto;
+    }
+
+    .notif-card[data-level="ok"] .notif-badge {
+      background: #22c55e;
+      color: #052e16;
+    }
+
+    .notif-card[data-level="warn"] .notif-badge {
+      background: #f59e0b;
+      color: #1c1917;
+    }
+
+    .notif-card[data-level="danger"] .notif-badge {
+      background: #ef4444;
+      color: #ffffff;
+    }
+
+    .notif-card[data-level="vip"] .notif-badge {
+      background: #fbbf24;
+      color: #1c1917;
+    }
+
+    .notif-card[data-level="srobot"] .notif-badge {
+      background: #a855f7;
+      color: #ffffff;
+    }
+
+    .notif-text-wrap {
+      flex: 1 1 auto;
+      min-width: 0;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+    }
+
+    .notif-text {
+      display: inline-block;
+      white-space: nowrap;
+      font-family: Consolas, "Cascadia Mono", "Courier New", monospace;
+      font-size: 18px;
+      line-height: 1.2;
+      font-weight: 800;
+      color: var(--win-text);
+    }
+
+    .notif-card[data-level="ok"] .notif-line {
+      border-left-color: #22c55e;
+    }
+
+    .notif-card[data-level="warn"] .notif-line {
+      border-left-color: #f59e0b;
+    }
+
+    .notif-card[data-level="danger"] .notif-line {
+      border-left-color: #ef4444;
+    }
+
+    .notif-card[data-level="vip"] .notif-line {
+      border-left-color: #fbbf24;
+    }
+
+    .notif-card[data-level="srobot"] .notif-line {
+      border-left-color: #a855f7;
+    }
+
+    .notif-progress-track {
+      width: 100%;
+      height: 3px;
+      background: #1b1b1b;
+      overflow: hidden;
+    }
+
+    .notif-progress-fill {
+      width: 100%;
+      height: 100%;
+      background: #ffffff;
+      transform-origin: left center;
+      animation: notifCountdown var(--notif-duration, 5500ms) linear forwards;
+    }
+
+    .notif-card[data-level="ok"] .notif-progress-fill {
+      background: #22c55e;
+    }
+
+    .notif-card[data-level="warn"] .notif-progress-fill {
+      background: #f59e0b;
+    }
+
+    .notif-card[data-level="danger"] .notif-progress-fill {
+      background: #ef4444;
+    }
+
+    .notif-card[data-level="vip"] .notif-progress-fill {
+      background: #fbbf24;
+    }
+
+    .notif-card[data-level="srobot"] .notif-progress-fill {
+      background: #a855f7;
+    }
+
+    @keyframes notifCountdown {
+      from {
+        transform: scaleX(1);
+      }
+
+      to {
+        transform: scaleX(0);
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main id="notif-stage" class="notif-stage" aria-live="polite" aria-label="Notifikasi Perubahan Antrean"></main>
+
+  <script>
+    (() => {
+      const urlParams = new URLSearchParams(window.location.search);
+      const streamKey = urlParams.get('room') || urlParams.get('key') || 'hervandisipada';
+      const mqttStateTopic = `koth/naruto/${streamKey}`;
+      const mqttNotifTopic = `${mqttStateTopic}/notif`;
+
+      const parsedDuration = Number(urlParams.get('duration'));
+      const CUSTOM_DURATION_MS = Number.isFinite(parsedDuration) && parsedDuration >= 1500
+        ? Math.min(30000, Math.round(parsedDuration))
+        : null;
+
+      const MAX_QUEUE = 25;
+      const stage = document.getElementById('notif-stage');
+      const seenEventIds = new Set();
+      const recentTextMap = new Map();
+      const notifQueue = [];
+      let isShowingNotif = false;
+      let prevState = null;
+      let lastStateTs = 0;
+
+      const updateFrameScale = () => {
+        const vw = window.innerWidth || document.documentElement.clientWidth || 760;
+        const vh = window.innerHeight || document.documentElement.clientHeight || 52;
+        const scale = Math.max(0.1, Math.min(vw / 760, vh / 52));
+        document.documentElement.style.setProperty('--frame-scale', String(scale));
+      };
+      window.addEventListener('resize', updateFrameScale);
+      window.addEventListener('load', updateFrameScale);
+      updateFrameScale();
+
+      const escapeHtml = str => String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+
+      const formatClock = ts => {
+        const d = ts ? new Date(ts) : new Date();
+        const hh = String(d.getHours()).padStart(2, '0');
+        const mm = String(d.getMinutes()).padStart(2, '0');
+        const ss = String(d.getSeconds()).padStart(2, '0');
+        return `${hh}:${mm}:${ss}`;
+      };
+
+      const getTierLabel = type => {
+        const t = String(type || 'FREE').toUpperCase();
+        if (t === 'SROBOT' || t === 'SB' || t === 'FAST' || t === 'VVIP') return 'SROBOT';
+        if (t === 'VIP') return 'VIP';
+        return 'FREE';
+      };
+
+      const getStatusLabel = status => {
+        const s = String(status || 'AKTIF').toUpperCase();
+        if (s === 'TUTUP_SEMENTARA') return 'TUTUP SEMENTARA';
+        if (s === 'TUTUP' || s === 'CLOSED') return 'TUTUP';
+        if (s === 'PENUH') return 'PENUH';
+        return 'AKTIF';
+      };
+
+      const formatCharText = c => {
+        const s = String(c || '').trim();
+        if (!s || s === '-' || s === 'Belum Pilih' || s === 'Belum Pilih / TBA' || s.toLowerCase() === 'tba') {
+          return 'TBA';
+        }
+        return s;
+      };
+
+      const levelForTier = tier => {
+        const t = getTierLabel(tier);
+        if (t === 'SROBOT') return 'srobot';
+        if (t === 'VIP') return 'vip';
+        return 'ok';
+      };
+
+      const rememberId = id => {
+        if (!id) return true;
+        if (seenEventIds.has(id)) return false;
+        seenEventIds.add(id);
+        if (seenEventIds.size > 300) {
+          const oldest = seenEventIds.values().next().value;
+          seenEventIds.delete(oldest);
+        }
+        return true;
+      };
+
+      const computeDuration = (message, explicitDuration) => {
+        if (Number.isFinite(explicitDuration) && explicitDuration >= 1500) {
+          return Math.round(explicitDuration);
+        }
+        if (CUSTOM_DURATION_MS !== null) return CUSTOM_DURATION_MS;
+        const len = String(message || '').length;
+        return Math.min(6200, Math.max(3600, 2600 + len * 45));
+      };
+
+      const fitNotifLineText = (textEl, wrapEl) => {
+        if (!textEl || !wrapEl) return;
+        let size = 18;
+        textEl.style.fontSize = `${size}px`;
+        while (textEl.scrollWidth > wrapEl.clientWidth && size > 11) {
+          size -= 0.5;
+          textEl.style.fontSize = `${size}px`;
+        }
+      };
+
+      const renderNextNotif = () => {
+        if (isShowingNotif || notifQueue.length === 0) return;
+        isShowingNotif = true;
+        stage.innerHTML = '';
+
+        const item = notifQueue.shift();
+        const duration = item.duration;
+
+        const card = document.createElement('article');
+        card.className = 'notif-card';
+        card.setAttribute('data-level', item.level);
+        card.style.setProperty('--notif-duration', `${duration}ms`);
+        card.innerHTML = `
+          <div class="notif-line">
+            <span class="notif-badge">${escapeHtml(item.category)}</span>
+            <div class="notif-text-wrap">
+              <span class="notif-text">${escapeHtml(item.message)}</span>
+            </div>
+          </div>
+          <div class="notif-progress-track"><div class="notif-progress-fill"></div></div>
+        `;
+
+        stage.appendChild(card);
+        const textEl = card.querySelector('.notif-text');
+        const wrapEl = card.querySelector('.notif-text-wrap');
+        fitNotifLineText(textEl, wrapEl);
+
+        requestAnimationFrame(() => {
+          card.classList.add('show');
+        });
+
+        setTimeout(() => {
+          card.classList.remove('show');
+          card.classList.add('hide');
+          setTimeout(() => {
+            card.remove();
+            isShowingNotif = false;
+            if (notifQueue.length > 0) {
+              setTimeout(renderNextNotif, 140);
+            }
+          }, 220);
+        }, duration);
+      };
+
+      const pushNotif = ({ id, category = 'INFO', title = 'Update', message = '', level = 'info', ts = Date.now(), duration }) => {
+        if (!message) return;
+        if (id && !rememberId(id)) return;
+
+        const dedupKey = `${category}|${title}|${message}`;
+        const prevShownAt = recentTextMap.get(dedupKey) || 0;
+        if (Date.now() - prevShownAt < 900) return;
+        recentTextMap.set(dedupKey, Date.now());
+        if (recentTextMap.size > 150) {
+          const oldestKey = recentTextMap.keys().next().value;
+          recentTextMap.delete(oldestKey);
+        }
+
+        if (notifQueue.length >= MAX_QUEUE) {
+          notifQueue.shift();
+        }
+        notifQueue.push({
+          category,
+          title,
+          message,
+          level,
+          ts,
+          duration: computeDuration(message, duration)
+        });
+        renderNextNotif();
+      };
+
+      const normalizeModeSnapshot = raw => {
+        const m = raw && typeof raw === 'object' ? raw : {};
+        return {
+          p1: m.p1 ? { ...m.p1 } : null,
+          p2: m.p2 ? { ...m.p2 } : null,
+          queue: Array.isArray(m.queue) ? m.queue.map(p => ({ ...p })) : [],
+          saved: Array.isArray(m.saved) ? m.saved.map(p => ({ ...p })) : [],
+          tierStatus: {
+            FREE: (m.tierStatus && m.tierStatus.FREE) || 'AKTIF',
+            VIP: (m.tierStatus && m.tierStatus.VIP) || 'AKTIF',
+            SROBOT: (m.tierStatus && m.tierStatus.SROBOT) || 'AKTIF'
+          },
+          topRecords: Array.isArray(m.topRecords)
+            ? m.topRecords.map(r => ({ ...r }))
+            : [m.topRecord ? { ...m.topRecord, rank: 1 } : { rank: 1, name: '-', char: '-', ws: 0 }]
+        };
+      };
+
+      const normalizeAppSnapshot = raw => {
+        if (!raw || typeof raw !== 'object') return null;
+        return {
+          _ts: Number(raw._ts) || 0,
+          mode: raw.mode === 'tim' ? 'tim' : 'solo',
+          freeCooldownMinutes: raw.freeCooldownMinutes !== undefined ? Number(raw.freeCooldownMinutes) : 15,
+          announcement: String(raw.announcement || '').trim(),
+          overlayListMode: raw.overlayListMode === 'saved' ? 'saved' : 'queue',
+          solo: normalizeModeSnapshot(raw.solo || raw),
+          tim: normalizeModeSnapshot(raw.tim)
+        };
+      };
+
+      const buildEntityMap = modeSnap => {
+        const map = new Map();
+        if (modeSnap.p1 && modeSnap.p1.id !== undefined) {
+          map.set(String(modeSnap.p1.id), { loc: 'p1', idx: -1, player: modeSnap.p1 });
+        }
+        if (modeSnap.p2 && modeSnap.p2.id !== undefined) {
+          map.set(String(modeSnap.p2.id), { loc: 'p2', idx: -1, player: modeSnap.p2 });
+        }
+        modeSnap.queue.forEach((p, idx) => {
+          if (p && p.id !== undefined) map.set(String(p.id), { loc: 'queue', idx, player: p });
+        });
+        modeSnap.saved.forEach((p, idx) => {
+          if (p && p.id !== undefined) map.set(String(p.id), { loc: 'saved', idx, player: p });
+        });
+        return map;
+      };
+
+      const diffModeSnapshot = (prevModeSnap, nextModeSnap, modeKey, isActiveMode) => {
+        const events = [];
+        const modeTag = isActiveMode ? '' : ` (Mode ${modeKey.toUpperCase()})`;
+
+        // 1. Status tier
+        ['FREE', 'VIP', 'SROBOT'].forEach(tier => {
+          const oldStatus = getStatusLabel(prevModeSnap.tierStatus[tier]);
+          const newStatus = getStatusLabel(nextModeSnap.tierStatus[tier]);
+          if (oldStatus !== newStatus) {
+            let msg = `Antrean ${tier} sekarang ${newStatus}${modeTag}`;
+            if (newStatus === 'AKTIF') msg = `Antrean ${tier} sekarang BUKA!${modeTag}`;
+            else if (newStatus === 'TUTUP SEMENTARA') msg = `Antrean ${tier} tutup sementara (yg sudah daftar tetap main)${modeTag}`;
+            else if (newStatus === 'PENUH') msg = `Antrean ${tier} penuh${modeTag}`;
+            events.push({
+              category: newStatus === 'AKTIF' ? 'BUKA' : 'TUTUP',
+              message: msg,
+              level: newStatus === 'AKTIF' ? 'ok' : 'danger'
+            });
+          }
+        });
+
+        // 2. Pemain di Arena / Antrean / Tabungan
+        const oldMap = buildEntityMap(prevModeSnap);
+        const newMap = buildEntityMap(nextModeSnap);
+        const swappedP1P2 =
+          prevModeSnap.p1 && prevModeSnap.p2 && nextModeSnap.p1 && nextModeSnap.p2 &&
+          String(prevModeSnap.p1.id) === String(nextModeSnap.p2.id) &&
+          String(prevModeSnap.p2.id) === String(nextModeSnap.p1.id);
+
+        if (swappedP1P2) {
+          events.push({
+            category: 'ARENA',
+            message: `Posisi ditukar: P1 ${nextModeSnap.p1.name} vs P2 ${nextModeSnap.p2.name}${modeTag}`,
+            level: 'info'
+          });
+        }
+
+        let playerMutationCount = 0;
+        const playerEvents = [];
+
+        const describeChar = c => (c === 'TBA' ? 'belum pilih char' : `Char: ${c}`);
+
+        for (const [id, nextInfo] of newMap.entries()) {
+          const np = nextInfo.player;
+          const oldInfo = oldMap.get(id);
+          const tier = getTierLabel(np.type);
+          const charText = formatCharText(np.char);
+
+          if (!oldInfo) {
+            playerMutationCount++;
+            if (nextInfo.loc === 'p1' || nextInfo.loc === 'p2') {
+              playerEvents.push({
+                category: 'ARENA',
+                message: `${np.name} masuk Arena ${nextInfo.loc.toUpperCase()} (${tier}, ${describeChar(charText)})${modeTag}`,
+                level: levelForTier(tier)
+              });
+            } else if (nextInfo.loc === 'queue') {
+              playerEvents.push({
+                category: 'ANTREAN',
+                message: `${np.name} masuk antrean #${nextInfo.idx + 1} (${tier} ${np.matchesLeft}x, ${describeChar(charText)})${modeTag}`,
+                level: levelForTier(tier)
+              });
+            } else {
+              playerEvents.push({
+                category: 'TABUNGAN',
+                message: `${np.name} simpan ${np.matchesLeft}x main ke Tabungan (${tier})${modeTag}`,
+                level: levelForTier(tier)
+              });
+            }
+            continue;
+          }
+
+          const op = oldInfo.player;
+
+          if (oldInfo.loc !== nextInfo.loc) {
+            const isArenaSwap = swappedP1P2 && (oldInfo.loc === 'p1' || oldInfo.loc === 'p2') && (nextInfo.loc === 'p1' || nextInfo.loc === 'p2');
+            if (!isArenaSwap) {
+              playerMutationCount++;
+              if (nextInfo.loc === 'p1' || nextInfo.loc === 'p2') {
+                playerEvents.push({
+                  category: 'ARENA',
+                  message: `${np.name} naik ke Arena ${nextInfo.loc.toUpperCase()} (${tier}, ${describeChar(charText)})${modeTag}`,
+                  level: levelForTier(tier)
+                });
+              } else if (oldInfo.loc === 'p1' || oldInfo.loc === 'p2') {
+                const dest = nextInfo.loc === 'saved' ? 'Tabungan' : `antrean #${nextInfo.idx + 1}`;
+                playerEvents.push({
+                  category: 'ARENA',
+                  message: `${np.name} pindah dari Arena ke ${dest}${modeTag}`,
+                  level: 'info'
+                });
+              } else if (nextInfo.loc === 'saved') {
+                playerEvents.push({
+                  category: 'TABUNGAN',
+                  message: `${np.name} pindah ke Tabungan (${np.matchesLeft}x ${tier})${modeTag}`,
+                  level: 'info'
+                });
+              } else if (oldInfo.loc === 'saved' && nextInfo.loc === 'queue') {
+                playerEvents.push({
+                  category: 'ANTREAN',
+                  message: `${np.name} masuk antrean #${nextInfo.idx + 1} dari Tabungan (${tier} ${np.matchesLeft}x)${modeTag}`,
+                  level: levelForTier(tier)
+                });
+              }
+            }
+          }
+
+          if (String(op.name || '') !== String(np.name || '')) {
+            playerMutationCount++;
+            playerEvents.push({
+              category: 'INFO',
+              message: `Nama ${op.name} diganti jadi ${np.name}${modeTag}`,
+              level: 'info'
+            });
+          }
+
+          const oldChar = formatCharText(op.char);
+          const newChar = formatCharText(np.char);
+          if (oldChar !== newChar) {
+            playerMutationCount++;
+            playerEvents.push({
+              category: 'CHAR',
+              message: oldChar === 'TBA'
+                ? `${np.name} memilih char: ${newChar}${modeTag}`
+                : `${np.name} ganti char ke ${newChar}${modeTag}`,
+              level: 'info'
+            });
+          }
+
+          const oldTier = getTierLabel(op.type);
+          if (oldTier !== tier) {
+            playerMutationCount++;
+            playerEvents.push({
+              category: 'TIER',
+              message: `${np.name} naik dari ${oldTier} ke ${tier}${modeTag}`,
+              level: levelForTier(tier)
+            });
+          }
+
+          const oldWs = Number(op.ws) || 0;
+          const newWs = Number(np.ws) || 0;
+          if (oldWs !== newWs) {
+            playerMutationCount++;
+            playerEvents.push({
+              category: newWs > oldWs ? 'MENANG' : 'INFO',
+              message: newWs > oldWs
+                ? `${np.name} menang! Win Streak jadi ${newWs}${modeTag}`
+                : `Win Streak ${np.name} diubah jadi ${newWs}${modeTag}`,
+              level: newWs > oldWs ? 'vip' : 'info'
+            });
+          }
+
+          const oldMatches = Number(op.matchesLeft) || 0;
+          const newMatches = Number(np.matchesLeft) || 0;
+          if (oldMatches !== newMatches) {
+            playerMutationCount++;
+            const delta = newMatches - oldMatches;
+            playerEvents.push({
+              category: 'MATCH',
+              message: delta > 0
+                ? `${np.name} tambah +${delta} match (total ${newMatches}x ${tier})${modeTag}`
+                : `Sisa main ${np.name} sekarang ${newMatches}x (${tier})${modeTag}`,
+              level: delta > 0 ? levelForTier(tier) : 'info'
+            });
+          }
+        }
+
+        for (const [id, oldInfo] of oldMap.entries()) {
+          if (newMap.has(id)) continue;
+          const op = oldInfo.player;
+          const tier = getTierLabel(op.type);
+          playerMutationCount++;
+          if (oldInfo.loc === 'p1' || oldInfo.loc === 'p2') {
+            playerEvents.push({
+              category: 'ARENA',
+              message: `${op.name} selesai bertanding di Arena ${oldInfo.loc.toUpperCase()}${modeTag}`,
+              level: 'danger'
+            });
+          } else if (oldInfo.loc === 'queue') {
+            playerEvents.push({
+              category: 'ANTREAN',
+              message: `${op.name} keluar dari antrean (${tier})${modeTag}`,
+              level: 'danger'
+            });
+          } else {
+            playerEvents.push({
+              category: 'TABUNGAN',
+              message: `${op.name} dihapus dari Tabungan (${tier})${modeTag}`,
+              level: 'danger'
+            });
+          }
+        }
+
+        if (
+          prevModeSnap.queue.length === nextModeSnap.queue.length &&
+          prevModeSnap.queue.length > 1
+        ) {
+          const oldOrder = prevModeSnap.queue.map(p => String(p.id));
+          const newOrder = nextModeSnap.queue.map(p => String(p.id));
+          if (
+            oldOrder.join(',') !== newOrder.join(',') &&
+            oldOrder.slice().sort().join(',') === newOrder.slice().sort().join(',')
+          ) {
+            let bestMove = null;
+            let bestDelta = 0;
+            nextModeSnap.queue.forEach((p, newIdx) => {
+              const oldIdx = oldOrder.indexOf(String(p.id));
+              const delta = Math.abs(newIdx - oldIdx);
+              if (delta > bestDelta) {
+                bestDelta = delta;
+                bestMove = { name: p.name, from: oldIdx + 1, to: newIdx + 1 };
+              }
+            });
+            if (bestMove) {
+              playerMutationCount++;
+              playerEvents.push({
+                category: 'URUTAN',
+                message: `Antrean ${bestMove.name} pindah dari #${bestMove.from} ke #${bestMove.to}${modeTag}`,
+                level: 'info'
+              });
+            }
+          }
+        }
+
+        if (playerMutationCount >= 6 && playerEvents.length >= 5) {
+          events.push({
+            category: 'INFO',
+            message: `Daftar antrean diperbarui (${playerMutationCount} data berubah)${modeTag}`,
+            level: 'warn'
+          });
+        } else {
+          events.push(...playerEvents);
+        }
+
+        for (let i = 0; i < 3; i++) {
+          const oldRec = prevModeSnap.topRecords[i] || { name: '-', char: '-', ws: 0 };
+          const newRec = nextModeSnap.topRecords[i] || { name: '-', char: '-', ws: 0 };
+          if (
+            String(oldRec.name || '-') !== String(newRec.name || '-') ||
+            Number(oldRec.ws || 0) !== Number(newRec.ws || 0) ||
+            String(oldRec.char || '-') !== String(newRec.char || '-')
+          ) {
+            events.push({
+              category: 'TOP WS',
+              message: Number(newRec.ws || 0) > 0
+                ? `Rekor #${i + 1} baru: ${newRec.name} (${newRec.ws} Win Streak)${modeTag}`
+                : `Rekor TOP WS #${i + 1} di-reset${modeTag}`,
+              level: Number(newRec.ws || 0) > 0 ? 'vip' : 'warn'
+            });
+          }
+        }
+
+        return events;
+      };
+
+      const diffAppStates = (prev, next) => {
+        const events = [];
+
+        if (prev.mode !== next.mode) {
+          events.push({
+            category: 'MODE',
+            message: `Mode permainan berubah ke ${next.mode.toUpperCase()}`,
+            level: 'info'
+          });
+        }
+
+        if (prev.freeCooldownMinutes !== next.freeCooldownMinutes) {
+          events.push({
+            category: 'COOLDOWN',
+            message: next.freeCooldownMinutes === 0
+              ? 'Cooldown FREE dimatikan (OFF)'
+              : `Cooldown FREE sekarang ${next.freeCooldownMinutes} Menit`,
+            level: next.freeCooldownMinutes === 0 ? 'warn' : 'ok'
+          });
+        }
+
+        if (prev.announcement !== next.announcement) {
+          events.push({
+            category: 'INFO',
+            message: next.announcement ? `Info Admin: ${next.announcement}` : 'Catatan admin dihapus',
+            level: 'info'
+          });
+        }
+
+        if (prev.overlayListMode !== next.overlayListMode) {
+          events.push({
+            category: 'INFO',
+            message: next.overlayListMode === 'saved'
+              ? 'Layar sekarang menampilkan daftar Tabungan'
+              : 'Layar sekarang menampilkan daftar Antrean',
+            level: 'info'
+          });
+        }
+
+        events.push(...diffModeSnapshot(prev.solo, next.solo, 'solo', next.mode === 'solo'));
+        events.push(...diffModeSnapshot(prev.tim, next.tim, 'tim', next.mode === 'tim'));
+
+        return events;
+      };
+
+      const handleIncomingState = raw => {
+        const next = normalizeAppSnapshot(raw);
+        if (!next) return;
+        if (next._ts && next._ts < lastStateTs) return;
+        lastStateTs = next._ts || Date.now();
+
+        if (!prevState) {
+          prevState = next;
+          return;
+        }
+
+        const events = diffAppStates(prevState, next);
+        prevState = next;
+        events.forEach(ev => pushNotif(ev));
+      };
+
+      const handleExplicitNotif = raw => {
+        if (!raw || typeof raw !== 'object' || !raw.message) return;
+        pushNotif(raw);
+      };
+
+      pushNotif({
+        category: 'NOTIF',
+        message: 'Notifikasi antrean aktif',
+        level: 'ok',
+        duration: 3600
+      });
+
+      // Only seed baseline from recent localStorage (< 15s old) so stale cache doesn't trigger startup burst
+      try {
+        const raw = localStorage.getItem('koth_naruto_state');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed._ts && (Date.now() - Number(parsed._ts)) < 15000) {
+            prevState = normalizeAppSnapshot(parsed);
+            lastStateTs = prevState ? prevState._ts : 0;
+          }
+        }
+      } catch (e) { }
+
+      window.addEventListener('storage', event => {
+        if (!event.newValue) return;
+        if (event.key === 'koth_naruto_state') {
+          try {
+            handleIncomingState(JSON.parse(event.newValue));
+          } catch (e) { }
+        } else if (event.key === 'koth_naruto_notif') {
+          try {
+            handleExplicitNotif(JSON.parse(event.newValue));
+          } catch (e) { }
+        }
+      });
+
+      const isHostedStatic = window.location.hostname.includes('github.io') || window.location.hostname.includes('vercel.app');
+      if (window.location.protocol.startsWith('http') && !isHostedStatic) {
+        fetch('/api/state')
+          .then(res => res.ok ? res.json() : null)
+          .then(data => {
+            if (data && !prevState) {
+              prevState = normalizeAppSnapshot(data);
+              lastStateTs = prevState ? prevState._ts : 0;
+            }
+          })
+          .catch(() => { });
+
+        const connectSSE = () => {
+          const evtSource = new EventSource('/api/events');
+          evtSource.onmessage = event => {
+            try {
+              handleIncomingState(JSON.parse(event.data));
+            } catch (e) { }
+          };
+          evtSource.onerror = () => {
+            evtSource.close();
+            setTimeout(connectSSE, 3000);
+          };
+        };
+        connectSSE();
+      }
+
+      if (typeof window.mqtt !== 'undefined') {
+        try {
+          const client = window.mqtt.connect('wss://broker.emqx.io:8084/mqtt', {
+            clientId: `notif_np_${Math.random().toString(16).slice(2, 8)}`,
+            clean: true,
+            reconnectPeriod: 2500
+          });
+          client.on('connect', () => {
+            client.subscribe(mqttStateTopic, { qos: 0 });
+            client.subscribe(mqttNotifTopic, { qos: 0 });
+          });
+          client.on('message', (topic, payload) => {
+            try {
+              const parsed = JSON.parse(payload.toString());
+              if (topic === mqttNotifTopic) {
+                handleExplicitNotif(parsed);
+              } else if (topic === mqttStateTopic) {
+                handleIncomingState(parsed);
+              }
+            } catch (e) { }
+          });
+        } catch (e) { }
+      }
+
+      if (urlParams.get('test') === '1') {
+        const samples = [
+          { category: 'ANTREAN', message: 'Budi masuk antrean #1 (FREE 1x, Char: Naruto)', level: 'ok' },
+          { category: 'CHAR', message: 'Budi ganti char ke Sasuke Uchiha', level: 'info' },
+          { category: 'MENANG', message: 'Budi menang! Win Streak jadi 3', level: 'vip' },
+          { category: 'TUTUP', message: 'Antrean FREE tutup sementara (yg sudah daftar tetap main)', level: 'danger' },
+          { category: 'COOLDOWN', message: 'Budi masih cooldown FREE, tunggu 4 menit lagi', level: 'warn' }
+        ];
+        let idx = 0;
+        setInterval(() => {
+          pushNotif({ ...samples[idx % samples.length], ts: Date.now() });
+          idx++;
+        }, 1800);
+      }
+    })();
+  </script>
+</body>
+
+</html>

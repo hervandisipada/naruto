@@ -133,7 +133,7 @@
       align-items: center;
       gap: 10px;
       font-family: Consolas, "Cascadia Mono", "Courier New", monospace;
-      font-size: 14px;
+      font-size: 15px;
       font-weight: 700;
     }
 
@@ -223,7 +223,7 @@
       padding: 3px 8px;
       background: var(--win-line-hi);
       border-left: 3px solid #ffffff;
-      font-size: 24px;
+      font-size: 26px;
       line-height: 1.15;
       font-weight: 900;
       white-space: nowrap;
@@ -233,7 +233,7 @@
     .np-intro-line {
       flex: 0 0 auto;
       padding: 1px 8px;
-      font-size: 20px;
+      font-size: 22px;
       line-height: 1.15;
       font-weight: 700;
       white-space: nowrap;
@@ -253,19 +253,20 @@
       min-height: 0;
       flex: 1 1 auto;
       display: grid;
-      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+      grid-template-columns: minmax(0, 2.08fr) minmax(0, 0.92fr);
       grid-template-rows: minmax(0, 1fr);
-      gap: 16px;
+      gap: 14px;
       overflow: hidden;
     }
 
     .np-left-col {
+      --left-font-scale: 1;
       min-width: 0;
       min-height: 0;
       display: flex;
       flex-direction: column;
       justify-content: flex-start;
-      gap: 5px;
+      gap: 4px;
       overflow: hidden;
     }
 
@@ -285,9 +286,9 @@
       display: flex;
       align-items: center;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 6px 8px;
       min-width: 0;
-      font-size: 20px;
+      font-size: calc(23px * var(--left-font-scale, 1));
       line-height: 1.15;
       font-weight: 900;
     }
@@ -303,8 +304,8 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 4px 8px;
-      font-size: 18px;
-      line-height: 1.18;
+      font-size: calc(20px * var(--left-font-scale, 1));
+      line-height: 1.16;
       font-weight: 700;
       white-space: normal;
     }
@@ -326,7 +327,7 @@
       flex-direction: column;
       gap: 4px;
       border-left: 1px dashed var(--win-rule);
-      padding-left: 16px;
+      padding-left: 14px;
       overflow: hidden;
     }
 
@@ -338,7 +339,7 @@
       gap: 8px;
       padding: 2px 4px;
       border-bottom: 1px solid var(--win-rule);
-      font-size: 22px;
+      font-size: 23px;
       line-height: 1.15;
       font-weight: 900;
       white-space: nowrap;
@@ -357,8 +358,8 @@
 
     .character-list li {
       flex: 0 0 auto;
-      font-size: 23px;
-      line-height: 1.22;
+      font-size: 24px;
+      line-height: 1.2;
       font-weight: 700;
       white-space: nowrap;
       overflow: hidden;
@@ -375,7 +376,7 @@
       padding: 3px 6px;
       border: 1px dashed #ffffff;
       background: #1c1c1c;
-      font-size: 21px;
+      font-size: 22px;
       line-height: 1.15;
       font-weight: 900;
       text-align: center;
@@ -389,8 +390,8 @@
       display: flex;
       align-items: center;
       gap: 8px;
-      font-size: 23px;
-      line-height: 1.18;
+      font-size: 25px;
+      line-height: 1.16;
       font-weight: 800;
       white-space: nowrap;
       overflow: hidden;
@@ -425,11 +426,11 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      height: 24px;
+      height: 25px;
       padding: 0 12px;
       background: var(--win-menubar);
       border-top: 1px solid var(--win-border);
-      font-size: 12px;
+      font-size: 13px;
       color: var(--win-text);
       white-space: nowrap;
     }
@@ -493,7 +494,8 @@
           <div class="np-block">
             <div class="np-block-head">
               <span class="np-tag">[FREE]</span>
-              <span>1x = Follow + tap-tap</span>
+              <span>1x = Follow + tap-tap<span id="free-cooldown-comma" style="display:none;">,</span></span>
+              <span class="np-cmd-inline" id="free-cooldown-badge" style="display:none;">Cooldown: 15 Menit</span>
             </div>
             <div class="np-block-line">
               <span class="np-cmd-inline" id="free-cmd">!free NAMA CHAR</span>
@@ -514,14 +516,14 @@
               <span id="char-example">Contoh: !char TSUNADE</span>
             </div>
             <div class="np-block-line">
-              <span>Isi / ganti char saat nama sudah di antrean tapi char masih kosong (berlaku utk semua tier)</span>
+              <span>Ganti/ isi char saat nama sudah di antrean tapi char masih kosong (berlaku utk semua tier)</span>
             </div>
           </div>
 
           <div class="np-block">
             <div class="np-block-head">
               <span class="np-tag">[VIP]</span>
-              <span id="vip-price">1x = 5C / 1k Sociabuzz</span>
+              <span id="vip-price">1x = 5C / 1k</span>
             </div>
           </div>
 
@@ -529,9 +531,6 @@
             <div class="np-block-head">
               <span class="np-tag">[SROBOT]</span>
               <span id="srobot-price">1x = 30C / 6k</span>
-            </div>
-            <div class="np-block-line">
-              <span class="np-cmd-inline" id="srobot-cmd">!sb NAMA CHAR</span>
             </div>
           </div>
         </section>
@@ -548,18 +547,18 @@
             <li>- Hanzou</li>
             <li>- Hashirama (Edo Tensei)</li>
             <li>- Ino (Kecil)</li>
-            <li>- Kabuto Enam Jalan</li>
+            <li>- Kabuto Sage</li>
             <li>- Kakashi DMS</li>
             <li>- Kiba (Semua)</li>
             <li>- Lee (Semua)</li>
             <li>- Minato (Edo Tensei)</li>
             <li>- Mitsuki</li>
             <li>- Raikage Ketiga</li>
-            <li>- Rasa</li>
+            <li>- Rasa (Kazekage 4)</li>
             <li>- Sai (Semua)</li>
             <li>- Sarada (Kanan)</li>
             <li>- Sasuke Kirin</li>
-            <li>- Sasuke Mangekyo Sharingan</li>
+            <li>- Sasuke MSA</li>
             <li>- Shisui</li>
           </ul>
           <div class="np-banned">CHAR BANNED: KONOHAMARU</div>
@@ -744,9 +743,8 @@
           tab: 'CARA_DAFTAR_SOLO.txt',
           freeCmd: '!free NAMA CHAR',
           freeExample: 'Contoh: !free NARUTO LINK KURAMA',
-          vip: '1x = 5C / 1k Sociabuzz',
+          vip: '1x = 5C / 1k',
           srobot: '1x = 30C / 6k',
-          srobotCmd: '!sb NAMA CHAR',
           charCmd: '!char NAMA CHAR',
           charExample: 'Contoh: !char TSUNADE'
         },
@@ -755,9 +753,8 @@
           tab: 'CARA_DAFTAR_TIM.txt',
           freeCmd: '!free 3 NAMA CHAR',
           freeExample: 'Contoh: !free NARUTO, SASUKE, SAKURA',
-          vip: '1x = 10C / 2k Sociabuzz',
+          vip: '1x = 10C / 2k',
           srobot: '1x = 60C / 12k',
-          srobotCmd: '!sb 3 NAMA CHAR',
           charCmd: '!char 3 NAMA CHAR',
           charExample: 'Contoh: !char NARUTO, SASUKE, SAKURA'
         }
@@ -769,14 +766,48 @@
       const freeExample = document.getElementById('free-example');
       const vipPrice = document.getElementById('vip-price');
       const srobotPrice = document.getElementById('srobot-price');
-      const srobotCmd = document.getElementById('srobot-cmd');
       const charCmd = document.getElementById('char-cmd');
       const charExample = document.getElementById('char-example');
+      const freeCooldownComma = document.getElementById('free-cooldown-comma');
+      const freeCooldownBadge = document.getElementById('free-cooldown-badge');
+      const leftCol = document.querySelector('.np-left-col');
+
+      const DEFAULT_FREE_COOLDOWN_MINUTES = 15;
+      const normalizeCooldownMinutes = val => {
+        if (val === undefined || val === null || val === '') return DEFAULT_FREE_COOLDOWN_MINUTES;
+        const num = Number(val);
+        if (!Number.isFinite(num)) return DEFAULT_FREE_COOLDOWN_MINUTES;
+        return Math.max(0, Math.min(180, Math.round(num)));
+      };
+
+      const fitLeftColumn = () => {
+        if (!leftCol) return;
+        let scale = 1;
+        leftCol.style.setProperty('--left-font-scale', '1');
+        while (leftCol.scrollHeight > leftCol.clientHeight + 1 && scale > 0.72) {
+          scale = Number((scale - 0.02).toFixed(2));
+          leftCol.style.setProperty('--left-font-scale', String(scale));
+        }
+      };
 
       const urlParams = new URLSearchParams(window.location.search);
       const streamKey = urlParams.get('room') || urlParams.get('key') || 'hervandisipada';
       const mqttTopic = `koth/naruto/${streamKey}`;
       let lastStateTs = 0;
+
+      const renderFreeCooldown = minutesVal => {
+        const mins = normalizeCooldownMinutes(minutesVal);
+        const isActive = mins > 0;
+        if (freeCooldownComma) {
+          freeCooldownComma.style.display = isActive ? 'inline' : 'none';
+        }
+        if (freeCooldownBadge) {
+          freeCooldownBadge.style.display = isActive ? 'inline-block' : 'none';
+          if (isActive) {
+            freeCooldownBadge.textContent = `Cooldown: ${mins} Menit`;
+          }
+        }
+      };
 
       const renderModePricing = mode => {
         const activeMode = mode === 'tim' ? 'tim' : 'solo';
@@ -787,7 +818,6 @@
         if (freeExample) freeExample.textContent = pricing.freeExample;
         if (vipPrice) vipPrice.textContent = pricing.vip;
         if (srobotPrice) srobotPrice.textContent = pricing.srobot;
-        if (srobotCmd) srobotCmd.textContent = pricing.srobotCmd;
         if (charCmd) charCmd.textContent = pricing.charCmd;
         if (charExample) charExample.textContent = pricing.charExample;
       };
@@ -798,6 +828,8 @@
         if (incomingTs && incomingTs < lastStateTs) return;
         lastStateTs = incomingTs || Date.now();
         renderModePricing(incoming.mode);
+        renderFreeCooldown(incoming.freeCooldownMinutes);
+        requestAnimationFrame(fitLeftColumn);
         if (!fromStorage) {
           try {
             localStorage.setItem('koth_naruto_state', JSON.stringify(incoming));
@@ -806,6 +838,10 @@
       };
 
       renderModePricing(urlParams.get('mode'));
+      renderFreeCooldown(urlParams.get('cooldown'));
+      window.addEventListener('load', fitLeftColumn);
+      window.addEventListener('resize', fitLeftColumn);
+      requestAnimationFrame(fitLeftColumn);
 
       try {
         const raw = localStorage.getItem('koth_naruto_state');

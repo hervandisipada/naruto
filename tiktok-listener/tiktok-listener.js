@@ -292,7 +292,7 @@ function parseChatCommand(comment) {
     return { action: 'set_char', char: cleanText(vipMatch[1] || '', 80) };
   }
 
-  const gantiMatch = comment.match(/^!char\s+([\s\S]+)$/i);
+  const gantiMatch = comment.match(/^!char(?:\s+|[:=-]\s*)([\s\S]+)$/i);
   if (gantiMatch) {
     return { action: 'change_char', char: cleanText(gantiMatch[1] || '', 80) };
   }

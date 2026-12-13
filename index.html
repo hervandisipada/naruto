@@ -1471,6 +1471,7 @@
           Landscape ↗</a>
         <a href="announcement-notepad-landscape.html" target="_blank" rel="noopener" onclick="closeHeaderMenu()">Info
           Notepad ↗</a>
+        <a href="overlay-notif.html" target="_blank" rel="noopener" onclick="closeHeaderMenu()">Overlay Notif ↗</a>
         <a href="tournament.html" target="_blank" rel="noopener" onclick="closeHeaderMenu()">TOUR Admin ↗</a>
         <a href="tournament-overlay.html" target="_blank" rel="noopener" onclick="closeHeaderMenu()">TOUR Overlay ↗</a>
         <button id="theme-toggle-btn" onclick="toggleTheme(); closeHeaderMenu()" class="btn btn-sm header-theme-toggle"
@@ -2552,11 +2553,15 @@
     // sehingga dua viewer berbeda dengan Nama TikTok sama tidak saling bentrok.
     function isSamePlayerIdentityInTier(p, cleanNameLower, cleanTiktokId, targetTierLabel) {
       if (!p || getTierLabel(p.type) !== targetTierLabel) return false;
-      const pTiktokId = p.tiktokId ? String(p.tiktokId).trim().toLowerCase() : '';
-      if (cleanTiktokId && pTiktokId) {
-        return pTiktokId === cleanTiktokId;
+      const pTiktokId = p.tiktokId ? String(p.tiktokId).trim().replace(/^@+/, '').toLowerCase() : '';
+      const cleanId = cleanTiktokId ? String(cleanTiktokId).trim().replace(/^@+/, '').toLowerCase() : '';
+      if (cleanId && pTiktokId) {
+        return pTiktokId === cleanId;
       }
-      return Boolean(p.name && p.name.trim().toLowerCase() === cleanNameLower);
+      const pNameLower = p.name ? String(p.name).trim().toLowerCase() : '';
+      if (pNameLower && pNameLower === cleanNameLower) return true;
+      if (cleanId && pNameLower && pNameLower.replace(/^@+/, '') === cleanId) return true;
+      return false;
     }
 
     function checkDuplicatePlayer(name, targetType, tiktokId) {
@@ -2707,6 +2712,7 @@
     let streamKey = urlParams.get('room') || urlParams.get('key') || localStorage.getItem('koth_stream_key') || 'hervandisipada';
     const MQTT_TOPIC = `koth/naruto/${streamKey}`;
     const MQTT_TIKTOK_JOIN_TOPIC = `${MQTT_TOPIC}/tiktok-join`;
+    const MQTT_NOTIF_TOPIC = `${MQTT_TOPIC}/notif`;
     let tiktokAutoJoinEnabled = localStorage.getItem('koth_tiktok_auto_join') !== 'false';
     let tiktokAutoJoinCount = 0;
     const processedTikTokJoinIds = new Set();
@@ -2943,7 +2949,7 @@
     // Load Data & Server Sync
     function loadState() {
       if (window.location.search.includes('room=') || window.location.search.includes('key=')) {
-        ['overlay.html', 'overlay-landscape.html', 'overlay-notepad.html', 'overlay-notepad-portrait.html', 'tournament.html', 'tournament-overlay.html', 'announcement-overlay-landscape.html', 'announcement-notepad-landscape.html'].forEach(page => {
+        ['overlay.html', 'overlay-landscape.html', 'overlay-notepad.html', 'overlay-notepad-portrait.html', 'overlay-notif.html', 'tournament.html', 'tournament-overlay.html', 'announcement-overlay-landscape.html', 'announcement-notepad-landscape.html'].forEach(page => {
           const link = document.querySelector(`a[href="${page}"]`);
           if (link) link.href = `${page}${window.location.search}`;
         });
@@ -3193,6 +3199,26 @@
       el.style.color = isError ? '#f87171' : 'var(--text-muted)';
     }
 
+    function emitOverlayNotif(category, title, message, level = 'info') {
+      const payload = {
+        id: `ntf-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+        category: String(category || 'INFO'),
+        title: String(title || ''),
+        message: String(message || ''),
+        level: String(level || 'info'),
+        mode: appData && appData.mode ? appData.mode : 'solo',
+        ts: Date.now()
+      };
+      try {
+        localStorage.setItem('koth_naruto_notif', JSON.stringify(payload));
+      } catch (e) { }
+      if (cloudMqttClient && cloudMqttClient.connected) {
+        try {
+          cloudMqttClient.publish(MQTT_NOTIF_TOPIC, JSON.stringify(payload), { retain: false, qos: 0 });
+        } catch (e) { }
+      }
+    }
+
     function testTikTokMqttJoin() {
       if (!cloudMqttClient || !cloudMqttClient.connected) {
         setTikTokStatusLog('Tes gagal: MQTT belum terhubung di browser ini.', true);
@@ -3363,6 +3389,7 @@
       if (char === 'TBA') {
         setTikTokStatusLog(`Ubah char ${cleanName} ditolak${notice}`, true);
         showToast(`⛔ Char untuk ${cleanName} ditolak${notice}`);
+        emitOverlayNotif('CHAR', 'Ubah Char Ditolak', `${cleanName}: char tidak valid${notice}`, 'warn');
         return false;
       }
 
@@ -3392,6 +3419,7 @@
       }
       if (candidates.length === 0) {
         setTikTokStatusLog(`Komen !char diabaikan: ${cleanName} belum ada di antrean/arena.`);
+        emitOverlayNotif('CHAR', '!char Diabaikan', `${cleanName} belum ada di antrean (daftar !free dulu)`, 'warn');
         return;
       }
       // Prioritaskan slot yang char-nya masih kosong/TBA sebelum menimpa slot yang sudah terisi
@@ -3406,6 +3434,7 @@
         const msg = `Upgrade SROBOT ditolak: ${cleanName} (Tier SROBOT sedang ${getStatusLabel(rawSrobotStatus)})`;
         setTikTokStatusLog(msg, true);
         showToast(`⛔ ${msg}`);
+        emitOverlayNotif('SROBOT', 'Upgrade SROBOT Ditolak', `${cleanName} gagal ke SROBOT, antrean sedang ${getStatusLabel(rawSrobotStatus)}`, 'warn');
         return;
       }
 
@@ -3680,9 +3709,10 @@
 
       if (isTest) {
         const msgPreview = rawMessage ? ` • Pesan: "${rawMessage}"` : '';
-        const msg = `🧪 Tes Webhook SociaBuzz masuk: ${cleanName} (${currency} ${amount.toLocaleString('id-ID')})${msgPreview}`;
-        setTikTokStatusLog(msg);
-        showToast(msg);
+        const msg = `Tes Webhook SociaBuzz masuk: ${cleanName} (${currency} ${amount.toLocaleString('id-ID')})${msgPreview}`;
+        setTikTokStatusLog(`🧪 ${msg}`);
+        showToast(`🧪 ${msg}`);
+        emitOverlayNotif('DONATE', 'Tes SociaBuzz', `Tes donasi SociaBuzz masuk dari ${cleanName} (Rp${amount.toLocaleString('id-ID')})`, 'info');
         return;
       }
 
@@ -3711,6 +3741,7 @@
         const msg = `💛 Tabungan SociaBuzz: ${cleanName} +Rp${amount.toLocaleString('id-ID')} (${totalAmount.toLocaleString('id-ID')}/${vipPrice.toLocaleString('id-ID')})`;
         setTikTokStatusLog(msg);
         showToast(msg);
+        emitOverlayNotif('DONATE', 'Tabungan SociaBuzz', `Tabungan SociaBuzz ${cleanName}: Rp${totalAmount.toLocaleString('id-ID')} / Rp${vipPrice.toLocaleString('id-ID')}`, 'info');
         return;
       }
 
@@ -3721,6 +3752,7 @@
         const msg = `⛔ SociaBuzz ${cleanName} (Rp${amount.toLocaleString('id-ID')}): Tier VIP sedang ${getStatusLabel(rawTierStatus)}, saldo Rp${totalAmount.toLocaleString('id-ID')} disimpan`;
         setTikTokStatusLog(msg, true);
         showToast(msg);
+        emitOverlayNotif('DONATE', 'Saldo SociaBuzz Disimpan', `Donasi ${cleanName} Rp${totalAmount.toLocaleString('id-ID')} disimpan dulu (VIP ${getStatusLabel(rawTierStatus)})`, 'warn');
         return;
       }
 
@@ -3784,11 +3816,6 @@
     }
 
     function handleIncomingTikTokJoin(rawPayload) {
-      if (!tiktokAutoJoinEnabled) {
-        setTikTokStatusLog('Pesan TikTok masuk, tapi Auto-Join sedang dimatikan (uncheck).');
-        return;
-      }
-
       let payload;
       try {
         payload = JSON.parse(rawPayload.toString());
@@ -3816,6 +3843,12 @@
       }
       const cleanTiktokId = sanitizeIncomingText(payload.tiktokId || '', 40).toLowerCase();
       const action = sanitizeIncomingText(payload.action || '', 30).toLowerCase();
+
+      // Izinkan !char / !vip ubah char untuk pemain yg sudah di antrean meski Auto-Join dijeda
+      if (!tiktokAutoJoinEnabled && action !== 'change_char' && action !== 'set_char') {
+        setTikTokStatusLog('Pesan TikTok masuk, tapi Auto-Join sedang dimatikan (uncheck).');
+        return;
+      }
 
       try {
         if (action === 'set_char') {
@@ -3846,6 +3879,7 @@
           const msg = `Ditolak: ${cleanName} (Tier ${getTierLabel(canonicalTier)} sedang ${getStatusLabel(rawTierStatus)})`;
           setTikTokStatusLog(msg, true);
           showToast(`⛔ TikTok Join ditolak: ${cleanName} (Tier ${getTierLabel(canonicalTier)} sedang ${getStatusLabel(rawTierStatus)})`);
+          emitOverlayNotif('DITOLAK', 'Antrean Tutup', `${cleanName} gagal daftar, antrean ${getTierLabel(canonicalTier)} sedang ${getStatusLabel(rawTierStatus)}`, 'warn');
           return;
         }
 
@@ -3859,6 +3893,7 @@
           const msg = `Duplikat diabaikan: ${cleanName} sudah ada di ${existing.location}`;
           setTikTokStatusLog(msg, true);
           showToast(`⚠️ TikTok Join duplikat: ${cleanName} sudah ada di ${existing.location}`);
+          emitOverlayNotif('ANTREAN', 'Sudah Terdaftar', `${cleanName} sudah ada di ${existing.location}`, 'warn');
           return;
         }
 
@@ -3869,6 +3904,7 @@
             const msg = `Cooldown FREE (${getFreeCooldownMinutes()}m): ${cleanName} tunggu ${waitText} setelah kalah di arena`;
             setTikTokStatusLog(msg, true);
             showToast(`⏳ ${msg}`);
+            emitOverlayNotif('COOLDOWN', 'Cooldown FREE', `${cleanName} masih cooldown FREE, tunggu ${waitText} lagi`, 'warn');
             return;
           }
         }

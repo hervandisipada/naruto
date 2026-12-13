@@ -243,9 +243,18 @@
 
     .np-arena-tag {
       flex: 0 0 auto;
-      font-size: 14px;
-      line-height: 1.1;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px;
+      max-width: 100%;
+      font-size: 13.5px;
+      line-height: 1.15;
       font-weight: 900;
+    }
+
+    .np-arena-slot.p2 .np-arena-tag {
+      justify-content: flex-end;
     }
 
     .np-arena-name {
@@ -476,11 +485,11 @@
       <section class="np-arena" aria-label="Arena 1 vs 1">
         <div class="np-arena-slot p1">
           <div class="np-arena-top">
-            <span class="np-arena-tag" id="np-p1-tag">P1 [-]</span>
+            <span class="np-arena-tag" id="np-p1-tag">P1 [-] | WS: 0 | Match: -</span>
             <span class="np-arena-name" id="np-p1-name">Menunggu...</span>
           </div>
           <div class="np-marquee-wrap np-arena-meta-wrap">
-            <div class="np-arena-meta" id="np-p1-meta">Char: - | WS: 0 | Match: -</div>
+            <div class="np-arena-meta" id="np-p1-meta">Char: -</div>
           </div>
         </div>
 
@@ -488,11 +497,11 @@
 
         <div class="np-arena-slot p2">
           <div class="np-arena-top">
-            <span class="np-arena-tag" id="np-p2-tag">P2 [-]</span>
+            <span class="np-arena-tag" id="np-p2-tag">Match: - | WS: 0 | [-] P2</span>
             <span class="np-arena-name" id="np-p2-name">Menunggu...</span>
           </div>
           <div class="np-marquee-wrap np-arena-meta-wrap">
-            <div class="np-arena-meta" id="np-p2-meta">Char: - | WS: 0 | Match: -</div>
+            <div class="np-arena-meta" id="np-p2-meta">Char: -</div>
           </div>
         </div>
       </section>
@@ -909,16 +918,18 @@
       const nameEl = document.getElementById(`np-${prefix}-name`);
       const metaEl = document.getElementById(`np-${prefix}-meta`);
 
+      const isP2 = prefix === 'p2';
       if (!player) {
-        tagEl.textContent = `${defaultSlotLabel} [-]`;
+        tagEl.textContent = isP2
+          ? `Match: - | WS: 0 | [-] ${defaultSlotLabel}`
+          : `${defaultSlotLabel} [-] | WS: 0 | Match: -`;
         nameEl.textContent = 'Menunggu...';
-        metaEl.textContent = 'Char: - | WS: 0 | Match: -';
+        metaEl.textContent = 'Char: -';
         applyMarquee(metaEl, metaEl.parentElement);
         return;
       }
 
       const tierLabel = getTierLabel(player.type);
-      tagEl.textContent = `${defaultSlotLabel} [${tierLabel}]`;
       nameEl.textContent = player.name || '-';
 
       const fChar = formatChar(player.char);
@@ -934,7 +945,10 @@
       }
 
       const bonusSuffix = isBonusActive ? ` (${player.bonusLabel || `+${bonusAmount} MATCH`})` : '';
-      metaEl.textContent = `Char: ${fChar} | WS: ${ws} | Match: ${matchText}${bonusSuffix}`;
+      tagEl.textContent = isP2
+        ? `Match: ${matchText}${bonusSuffix} | WS: ${ws} | [${tierLabel}] ${defaultSlotLabel}`
+        : `${defaultSlotLabel} [${tierLabel}] | WS: ${ws} | Match: ${matchText}${bonusSuffix}`;
+      metaEl.textContent = `Char: ${fChar}`;
       metaEl.title = player.char || fChar;
       requestAnimationFrame(() => applyMarquee(metaEl, metaEl.parentElement));
     }
