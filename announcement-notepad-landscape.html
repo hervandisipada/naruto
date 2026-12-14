@@ -494,14 +494,16 @@
           <div class="np-block">
             <div class="np-block-head">
               <span class="np-tag">[FREE]</span>
-              <span>1x = Follow + tap-tap<span id="free-cooldown-comma" style="display:none;">,</span></span>
-              <span class="np-cmd-inline" id="free-cooldown-badge" style="display:none;">Cooldown: 15 Menit</span>
+              <span>1x = Follow + tap-tap</span>
             </div>
             <div class="np-block-line">
               <span class="np-cmd-inline" id="free-cmd">!free NAMA CHAR</span>
             </div>
             <div class="np-block-line">
               <span id="free-example">Contoh: !free NARUTO LINK KURAMA</span>
+            </div>
+            <div class="np-block-line">
+              <span id="free-cooldown-line">Cooldown: 15 Menit (untuk yg join ke 2x nya)</span>
             </div>
           </div>
 
@@ -516,7 +518,7 @@
               <span id="char-example">Contoh: !char TSUNADE</span>
             </div>
             <div class="np-block-line">
-              <span>Ganti/ isi char saat nama sudah di antrean tapi char masih kosong (berlaku utk semua tier)</span>
+              <span>Ganti / isi char saat nama sudah di antrean tapi char masih kosong (berlaku utk semua tier)</span>
             </div>
           </div>
 
@@ -768,8 +770,7 @@
       const srobotPrice = document.getElementById('srobot-price');
       const charCmd = document.getElementById('char-cmd');
       const charExample = document.getElementById('char-example');
-      const freeCooldownComma = document.getElementById('free-cooldown-comma');
-      const freeCooldownBadge = document.getElementById('free-cooldown-badge');
+      const freeCooldownLine = document.getElementById('free-cooldown-line');
       const leftCol = document.querySelector('.np-left-col');
 
       const DEFAULT_FREE_COOLDOWN_MINUTES = 15;
@@ -797,16 +798,10 @@
 
       const renderFreeCooldown = minutesVal => {
         const mins = normalizeCooldownMinutes(minutesVal);
-        const isActive = mins > 0;
-        if (freeCooldownComma) {
-          freeCooldownComma.style.display = isActive ? 'inline' : 'none';
-        }
-        if (freeCooldownBadge) {
-          freeCooldownBadge.style.display = isActive ? 'inline-block' : 'none';
-          if (isActive) {
-            freeCooldownBadge.textContent = `Cooldown: ${mins} Menit`;
-          }
-        }
+        if (!freeCooldownLine) return;
+        freeCooldownLine.textContent = mins > 0
+          ? `Cooldown: ${mins} Menit (untuk yg join ke 2x nya)`
+          : 'Cooldown: OFF';
       };
 
       const renderModePricing = mode => {

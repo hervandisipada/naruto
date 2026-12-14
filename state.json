@@ -129,7 +129,7 @@
     }
   ],
   "_clientId": "tt_bot_1795851863",
-  "_ts": 1797147776769,
+  "_ts": 1797207588293,
   "solo": {
     "p1": {
       "id": "1797126664019",
@@ -141,7 +141,17 @@
       "queueOrder": 1797126664019
     },
     "p2": null,
-    "queue": [],
+    "queue": [
+      {
+        "id": "1797151492371",
+        "name": "CAPTEN M ALDO ALVIANSYAH",
+        "char": "Gaara (Pertemuan Lima Kage)",
+        "matchesLeft": 1,
+        "ws": 0,
+        "type": "FREE",
+        "queueOrder": 1797151492371
+      }
+    ],
     "saved": [
       {
         "id": "1795845120800",
