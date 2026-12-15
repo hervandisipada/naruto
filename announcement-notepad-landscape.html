@@ -230,17 +230,6 @@
       overflow: hidden;
     }
 
-    .np-intro-line {
-      flex: 0 0 auto;
-      padding: 1px 8px;
-      font-size: 22px;
-      line-height: 1.15;
-      font-weight: 700;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
     .np-divider {
       flex: 0 0 auto;
       border: 0;
@@ -249,18 +238,18 @@
     }
 
     .np-columns {
+      --uniform-body-size: 40px;
       min-width: 0;
       min-height: 0;
       flex: 1 1 auto;
       display: grid;
-      grid-template-columns: minmax(0, 2.08fr) minmax(0, 0.92fr);
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
       grid-template-rows: minmax(0, 1fr);
       gap: 14px;
       overflow: hidden;
     }
 
     .np-left-col {
-      --left-font-scale: 1;
       min-width: 0;
       min-height: 0;
       display: flex;
@@ -277,7 +266,7 @@
       flex-direction: column;
       justify-content: center;
       gap: 2px;
-      padding: 4px 10px;
+      padding: 3px 10px;
       background: rgba(255, 255, 255, .03);
       border-left: 3px solid #ffffff;
     }
@@ -288,9 +277,9 @@
       flex-wrap: wrap;
       gap: 6px 8px;
       min-width: 0;
-      font-size: calc(23px * var(--left-font-scale, 1));
-      line-height: 1.15;
-      font-weight: 900;
+      font-size: var(--uniform-body-size, 40px);
+      line-height: 1.12;
+      font-weight: 800;
     }
 
     .np-tag {
@@ -304,9 +293,9 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 4px 8px;
-      font-size: calc(20px * var(--left-font-scale, 1));
-      line-height: 1.16;
-      font-weight: 700;
+      font-size: var(--uniform-body-size, 40px);
+      line-height: 1.12;
+      font-weight: 800;
       white-space: normal;
     }
 
@@ -339,8 +328,8 @@
       gap: 8px;
       padding: 2px 4px;
       border-bottom: 1px solid var(--win-rule);
-      font-size: 23px;
-      line-height: 1.15;
+      font-size: var(--uniform-body-size, 40px);
+      line-height: 1.12;
       font-weight: 900;
       white-space: nowrap;
     }
@@ -358,9 +347,9 @@
 
     .character-list li {
       flex: 0 0 auto;
-      font-size: 24px;
-      line-height: 1.2;
-      font-weight: 700;
+      font-size: var(--uniform-body-size, 40px);
+      line-height: 1.15;
+      font-weight: 800;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -376,8 +365,8 @@
       padding: 3px 6px;
       border: 1px dashed #ffffff;
       background: #1c1c1c;
-      font-size: 22px;
-      line-height: 1.15;
+      font-size: var(--uniform-body-size, 40px);
+      line-height: 1.12;
       font-weight: 900;
       text-align: center;
       white-space: nowrap;
@@ -485,7 +474,6 @@
         <span>WS10 = 10× VIP</span>
         <span>H4rg4 tertera = 1x naik • !free • !sb • !char</span>
       </div>
-      <div class="np-intro-line">Di bawah ini adalah cara daftar dan format komentar untuk masuk list antrian:</div>
 
       <hr class="np-divider">
 
@@ -510,8 +498,6 @@
           <div class="np-block">
             <div class="np-block-head">
               <span class="np-tag">[CHAR]</span>
-            </div>
-            <div class="np-block-line">
               <span class="np-cmd-inline" id="char-cmd">!char NAMA CHAR</span>
             </div>
             <div class="np-block-line">
@@ -749,8 +735,8 @@
           tab: 'CARA_DAFTAR_SOLO.txt',
           freeCmd: '!free NAMA CHAR',
           freeExample: 'Contoh: !free NARUTO LINK KURAMA',
-          vip: '1x = 5C / 1k',
-          srobot: '1x = 30C / 6k',
+          vip: '= 5C / 1k',
+          srobot: '= 30C / 6k',
           charCmd: '!char NAMA CHAR',
           charExample: 'Contoh: !char TSUNADE'
         },
@@ -759,8 +745,8 @@
           tab: 'CARA_DAFTAR_TIM.txt',
           freeCmd: '!free 3 NAMA CHAR',
           freeExample: 'Contoh: !free NARUTO, SASUKE, SAKURA',
-          vip: '1x = 10C / 2k',
-          srobot: '1x = 60C / 12k',
+          vip: '= 10C / 2k',
+          srobot: '= 60C / 12k',
           charCmd: '!char 3 NAMA CHAR',
           charExample: 'Contoh: !char NARUTO, SASUKE, SAKURA'
         }
@@ -775,7 +761,12 @@
       const charCmd = document.getElementById('char-cmd');
       const charExample = document.getElementById('char-example');
       const freeCooldownLine = document.getElementById('free-cooldown-line');
+      const columnsEl = document.querySelector('.np-columns');
       const leftCol = document.querySelector('.np-left-col');
+      const rightCol = document.querySelector('.np-right-col');
+      const secHeadEl = document.querySelector('.np-sec-head');
+      const charListEl = document.querySelector('.character-list');
+      const bannedEl = document.querySelector('.np-banned');
 
       const DEFAULT_FREE_COOLDOWN_MINUTES = 15;
       const normalizeCooldownMinutes = val => {
@@ -785,13 +776,34 @@
         return Math.max(0, Math.min(180, Math.round(num)));
       };
 
-      const fitLeftColumn = () => {
-        if (!leftCol) return;
-        let scale = 1;
-        leftCol.style.setProperty('--left-font-scale', '1');
-        while (leftCol.scrollHeight > leftCol.clientHeight + 1 && scale > 0.72) {
-          scale = Number((scale - 0.02).toFixed(2));
-          leftCol.style.setProperty('--left-font-scale', String(scale));
+      const fitUniformColumns = () => {
+        if (!columnsEl || !leftCol) return;
+        let size = 40;
+        columnsEl.style.setProperty('--uniform-body-size', `${size}px`);
+        const fitsAll = () => {
+          if (leftCol.scrollHeight > leftCol.clientHeight + 1 || leftCol.scrollWidth > leftCol.clientWidth + 1) {
+            return false;
+          }
+          if (rightCol && rightCol.scrollWidth > rightCol.clientWidth + 1) {
+            return false;
+          }
+          if (secHeadEl && secHeadEl.scrollWidth > secHeadEl.clientWidth + 1) {
+            return false;
+          }
+          if (bannedEl && bannedEl.scrollWidth > bannedEl.clientWidth + 1) {
+            return false;
+          }
+          if (charListEl) {
+            const listItems = Array.from(charListEl.children);
+            if (listItems.some(li => li.scrollWidth > li.clientWidth + 1)) {
+              return false;
+            }
+          }
+          return true;
+        };
+        while (!fitsAll() && size > 15) {
+          size -= 0.5;
+          columnsEl.style.setProperty('--uniform-body-size', `${size}px`);
         }
       };
 
@@ -828,7 +840,7 @@
         lastStateTs = incomingTs || Date.now();
         renderModePricing(incoming.mode);
         renderFreeCooldown(incoming.freeCooldownMinutes);
-        requestAnimationFrame(fitLeftColumn);
+        requestAnimationFrame(fitUniformColumns);
         if (!fromStorage) {
           try {
             localStorage.setItem('koth_naruto_state', JSON.stringify(incoming));
@@ -838,9 +850,12 @@
 
       renderModePricing(urlParams.get('mode'));
       renderFreeCooldown(urlParams.get('cooldown'));
-      window.addEventListener('load', fitLeftColumn);
-      window.addEventListener('resize', fitLeftColumn);
-      requestAnimationFrame(fitLeftColumn);
+      window.addEventListener('load', fitUniformColumns);
+      window.addEventListener('resize', fitUniformColumns);
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(fitUniformColumns);
+      }
+      requestAnimationFrame(fitUniformColumns);
 
       try {
         const raw = localStorage.getItem('koth_naruto_state');
