@@ -129,29 +129,20 @@
     }
   ],
   "_clientId": "tt_bot_1795851863",
-  "_ts": 1797207588293,
+  "_ts": 1797391539300,
   "solo": {
     "p1": {
-      "id": "1797126664019",
-      "name": "ariff",
-      "char": "Naruto (Petapa Enam Jalan)",
+      "id": "tt-1797255629166-ojgl",
+      "name": "Jecki🇵🇭",
+      "char": "Sasuke (Kecil)",
       "matchesLeft": 0,
-      "ws": 1,
+      "ws": 3,
       "type": "FREE",
-      "queueOrder": 1797126664019
+      "tiktokId": "jecki__",
+      "queueOrder": 1797255629166
     },
     "p2": null,
-    "queue": [
-      {
-        "id": "1797151492371",
-        "name": "CAPTEN M ALDO ALVIANSYAH",
-        "char": "Gaara (Pertemuan Lima Kage)",
-        "matchesLeft": 1,
-        "ws": 0,
-        "type": "FREE",
-        "queueOrder": 1797151492371
-      }
-    ],
+    "queue": [],
     "saved": [
       {
         "id": "1795845120800",
@@ -163,17 +154,6 @@
         "type": "VIP",
         "ticketMode": "1v1",
         "savedAt": 1795847131383
-      },
-      {
-        "id": "tt-1797121256457-sg0t",
-        "name": "ariff",
-        "char": "-",
-        "matchesLeft": 4,
-        "ws": 0,
-        "type": "VIP",
-        "tiktokId": "nurarif229",
-        "queueOrder": 1797125427910,
-        "savedAt": 1797125433040
       },
       {
         "id": "1796475075473",
@@ -371,7 +351,7 @@
     "vipConsecutiveCount": 0,
     "tierStatus": {
       "VIP": "AKTIF",
-      "FREE": "AKTIF",
+      "FREE": "TUTUP",
       "SROBOT": "AKTIF"
     }
   },
@@ -514,6 +494,7 @@
   "registeredUsers": [
     "-Shanz-",
     "{Naro x Kings}",
+    "{Naro x KingsNICEE}",
     "`Arzqi",
     "⏤͟͟͞͞★𝙆𝙖𝙣𝙯𝙕𝙯`—",
     "💤💤",
@@ -522,6 +503,7 @@
     "16",
     "A$0H0\"25",
     "abczed",
+    "adadeh",
     "ADADEH AKUN LAIN",
     "𝘼𝘿𝘿々𝘾𝙇𝙄𝙋𝙕𝙕",
     "Akbar",
@@ -541,6 +523,7 @@
     "DAMNM",
     "Desyang",
     "Dexv",
+    "Dicky 👑",
     "Djjdjj",
     "ES ABC KLEPON",
     "es klepon.",
@@ -548,6 +531,7 @@
     "Freqqy",
     "Herz",
     "Ibzzy nak mie ayam😹",
+    "indra rizky",
     "Ini yg ori",
     "itu dia dit",
     "Jecki🇵🇭",
@@ -576,6 +560,7 @@
     "pandy4mate",
     "panggil nama aja",
     "papoy mahatir",
+    "pororo",
     "pp peot",
     "prikitiw",
     "Pupuyu babanam",
@@ -587,6 +572,8 @@
     "𝕣𝕕𝕚𝕜𝕒",
     "RENO.RH",
     "rh",
+    "ridoo💫",
+    "Rossy",
     "saitama",
     "samuel",
     "shanz",
@@ -742,5 +729,5 @@
   "tournamentWinners": [],
   "freeLossCooldowns": {},
   "sociabuzzBalances": {},
-  "freeCooldownMinutes": 5
+  "freeCooldownMinutes": 0
 }

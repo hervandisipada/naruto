@@ -8,7 +8,7 @@ import * as tiktokConnector from 'tiktok-live-connector';
 const DEFAULT_TIKTOK_USERNAME = 'herzg1209'; // Ganti dengan username TikTok yang sedang LIVE (tanpa @)
 const DEFAULT_STREAM_KEY = 'hervandisipada'; // Harus sama dengan ?room= / ?key= di web
 const DEFAULT_MQTT_BROKER = 'wss://broker.emqx.io:8084/mqtt';
-const DEFAULT_COOLDOWN_SEC = 30;             // Cooldown anti-spam untuk perintah FREE (!join / DAFTAR FREE)
+const DEFAULT_COOLDOWN_SEC = 30;             // Cooldown anti-spam untuk perintah FREE (free)
 const PREFER_UNIQUE_ID = false;              // false: tampilkan Nama TikTok (nickname) di antrean; tracking tetap pakai @username (uniqueId)
 const DEFAULT_REQUIRE_FOLLOW = true;         // true: wajib follow host untuk FREE
 const DEFAULT_MIN_LIKES = 1;                 // Minimal tap-tap/like untuk FREE (0 = tidak wajib like)
@@ -84,9 +84,11 @@ if (!TikTokConnectionClass) {
 }
 
 let currentGameMode = (String(cli.mode || process.env.KOTH_MODE || 'solo').toLowerCase() === 'tim') ? 'tim' : 'solo';
+let latestStateData = null;
 
 const userCooldowns = new Map();
 const userLastFreeHadNoChar = new Map();
+const userLastFreeChar = new Map();
 const sessionFollowers = new Set();
 const userLikeCounts = new Map();
 const userCoinBalances = new Map();
@@ -96,8 +98,36 @@ function pruneExpiredCooldowns(now) {
     if (now - ts >= COOLDOWN_MS) {
       userCooldowns.delete(userKey);
       userLastFreeHadNoChar.delete(userKey);
+      userLastFreeChar.delete(userKey);
     }
   }
+}
+
+function getTierLabelSimple(type) {
+  if (type === 'SROBOT' || type === 'SB' || type === 'SROBOT++' || type === 'FAST' || type === 'VVIP') return 'SROBOT';
+  if (type === 'VIP') return 'VIP';
+  return 'FREE';
+}
+
+function isPlayerInFreeQueueOrSavedFromState(trackingId, displayName) {
+  const modeState = latestStateData?.[currentGameMode];
+  if (!modeState || typeof modeState !== 'object') return false;
+  const cleanId = String(trackingId || '').trim().replace(/^@+/, '').toLowerCase();
+  const cleanNameLower = String(displayName || '').trim().toLowerCase();
+
+  const matchesFreePlayer = (p) => {
+    if (!p || getTierLabelSimple(p.type) !== 'FREE') return false;
+    const pTiktokId = p.tiktokId ? String(p.tiktokId).trim().replace(/^@+/, '').toLowerCase() : '';
+    if (cleanId && pTiktokId) return pTiktokId === cleanId;
+    const pNameLower = p.name ? String(p.name).trim().toLowerCase() : '';
+    if (pNameLower && pNameLower === cleanNameLower) return true;
+    if (cleanId && pNameLower && pNameLower.replace(/^@+/, '') === cleanId) return true;
+    return false;
+  };
+
+  if (Array.isArray(modeState.queue) && modeState.queue.some(matchesFreePlayer)) return true;
+  if (Array.isArray(modeState.saved) && modeState.saved.some(matchesFreePlayer)) return true;
+  return false;
 }
 
 function cleanText(text, maxLength) {
@@ -282,22 +312,17 @@ function handleGiftEvent(data) {
 }
 
 function parseChatCommand(comment) {
-  const sbMatch = comment.match(/^!sb(?:\s+([\s\S]+))?$/i);
+  const sbMatch = comment.match(/^sb(?:\s+([\s\S]+))?$/i);
   if (sbMatch) {
     return { action: 'upgrade_srobot', char: cleanText(sbMatch[1] || '', 80) };
   }
 
-  const vipMatch = comment.match(/^!vip\s+([\s\S]+)$/i);
+  const vipMatch = comment.match(/^vip\s+([\s\S]+)$/i);
   if (vipMatch) {
     return { action: 'set_char', char: cleanText(vipMatch[1] || '', 80) };
   }
 
-  const gantiMatch = comment.match(/^!char(?:\s+|[:=-]\s*)([\s\S]+)$/i);
-  if (gantiMatch) {
-    return { action: 'change_char', char: cleanText(gantiMatch[1] || '', 80) };
-  }
-
-  const freeMatch = comment.match(/^!free(?:\s+([\s\S]+))?$/i);
+  const freeMatch = comment.match(/^free(?:\s+([\s\S]+))?$/i);
   if (freeMatch) {
     return { action: 'free_join', char: cleanText(freeMatch[1] || '', 80) };
   }
@@ -326,6 +351,9 @@ mqttClient.on('message', (topic, payload) => {
   if (topic !== MQTT_STATE_TOPIC) return;
   try {
     const stateData = JSON.parse(payload.toString());
+    if (stateData && typeof stateData === 'object') {
+      latestStateData = stateData;
+    }
     if (stateData && (stateData.mode === 'solo' || stateData.mode === 'tim')) {
       if (stateData.mode !== currentGameMode) {
         currentGameMode = stateData.mode;
@@ -384,22 +412,6 @@ function handleChatMessage(data) {
     return;
   }
 
-  if (cmd.action === 'change_char') {
-    if (!cmd.char) return;
-    publishJoinPayload({
-      action: 'change_char',
-      displayName,
-      trackingId,
-      char: cmd.char,
-      tier: '',
-      matches: 0,
-      onPublished: () => {
-        console.log(`[GANTI CHAR] ${displayName} (@${uniqueId || trackingId}) -> Char: ${cmd.char}`);
-      }
-    });
-    return;
-  }
-
   if (cmd.action === 'upgrade_srobot') {
     publishJoinPayload({
       action: 'upgrade_srobot',
@@ -415,26 +427,35 @@ function handleChatMessage(data) {
     return;
   }
 
-  // === TIER FREE (!free) ===
-  const missingReqs = [];
-  if (REQUIRE_FOLLOW && !isUserFollowingHost(trackingId, followStatus)) {
-    missingReqs.push('belum follow host');
-  }
-  const currentLikes = userLikeCounts.get(trackingId) || 0;
-  if (MIN_LIKES_REQUIRED > 0 && currentLikes < MIN_LIKES_REQUIRED) {
-    missingReqs.push(`belum tap-tap/like (${currentLikes}/${MIN_LIKES_REQUIRED})`);
-  }
-  if (missingReqs.length > 0) {
-    console.log(`[TOLAK FREE] ${displayName} (@${uniqueId || trackingId}) | ${missingReqs.join(' & ')}`);
-    return;
+  // === TIER FREE (free) ===
+  const isInFreeQueueOrSaved = isPlayerInFreeQueueOrSavedFromState(trackingId, displayName);
+  const bypassFreeEntryChecks = Boolean(cmd.char) && isInFreeQueueOrSaved;
+  if (!bypassFreeEntryChecks) {
+    const missingReqs = [];
+    if (REQUIRE_FOLLOW && !isUserFollowingHost(trackingId, followStatus)) {
+      missingReqs.push('belum follow host');
+    }
+    const currentLikes = userLikeCounts.get(trackingId) || 0;
+    if (MIN_LIKES_REQUIRED > 0 && currentLikes < MIN_LIKES_REQUIRED) {
+      missingReqs.push(`belum tap-tap/like (${currentLikes}/${MIN_LIKES_REQUIRED})`);
+    }
+    if (missingReqs.length > 0) {
+      console.log(`[TOLAK FREE] ${displayName} (@${uniqueId || trackingId}) | ${missingReqs.join(' & ')}`);
+      return;
+    }
   }
 
   const now = Date.now();
   const lastSentAt = userCooldowns.get(trackingId) || 0;
   const elapsedMs = now - lastSentAt;
   const remainingMs = COOLDOWN_MS - elapsedMs;
-  const isFollowUpCharFill = Boolean(cmd.char) && userLastFreeHadNoChar.get(trackingId) === true && elapsedMs >= 2000;
-  if (remainingMs > 0 && !isFollowUpCharFill) {
+  const normalizedChar = (cmd.char || '').toLowerCase();
+  const lastChar = userLastFreeChar.get(trackingId);
+  const isFollowUpCharFillOrChange = Boolean(normalizedChar) && elapsedMs >= 2000 && (
+    userLastFreeHadNoChar.get(trackingId) === true ||
+    (lastChar !== undefined ? lastChar !== normalizedChar : isInFreeQueueOrSaved)
+  );
+  if (remainingMs > 0 && !isFollowUpCharFillOrChange) {
     const secLeft = Math.ceil(remainingMs / 1000);
     console.log(`[COOLDOWN] ${displayName} (@${uniqueId || trackingId}) diabaikan (sisa ${secLeft}d)`);
     return;
@@ -450,6 +471,7 @@ function handleChatMessage(data) {
     onPublished: (sentAt) => {
       userCooldowns.set(trackingId, sentAt);
       userLastFreeHadNoChar.set(trackingId, !cmd.char);
+      userLastFreeChar.set(trackingId, normalizedChar);
       if (userCooldowns.size > 500) {
         pruneExpiredCooldowns(sentAt);
       }
@@ -504,7 +526,7 @@ async function connectTikTok() {
     const vipPrice = MODE_VIP_COIN_PRICES[currentGameMode] || MODE_VIP_COIN_PRICES.solo;
     console.log(`[TikTok] Terhubung ke @${TIKTOK_USERNAME} (Room ID: ${state?.roomId || '-'})`);
     console.log(
-      `[INFO] Mode: ${currentGameMode.toUpperCase()} (Gift ${vipPrice}C = 1 VIP, 6 VIP = 1 SROBOT/${vipPrice * 6}C) | Cmd: !free, !vip, !sb, !char | Follow=${REQUIRE_FOLLOW ? 'YA' : 'TIDAK'}, MinLike=${MIN_LIKES_REQUIRED}, Cooldown=${COOLDOWN_SECONDS}s`
+      `[INFO] Mode: ${currentGameMode.toUpperCase()} (Gift ${vipPrice}C = 1 VIP, 6 VIP = 1 SROBOT/${vipPrice * 6}C) | Cmd: free, vip, sb | Follow=${REQUIRE_FOLLOW ? 'YA' : 'TIDAK'}, MinLike=${MIN_LIKES_REQUIRED}, Cooldown=${COOLDOWN_SECONDS}s`
     );
   } catch (err) {
     scheduleTikTokReconnect(`Gagal terhubung (${err?.message || 'stream mungkin belum live'})`);

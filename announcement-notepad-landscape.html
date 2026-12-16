@@ -238,7 +238,7 @@
     }
 
     .np-columns {
-      --uniform-body-size: 40px;
+      --uniform-body-size: 26px;
       min-width: 0;
       min-height: 0;
       flex: 1 1 auto;
@@ -254,8 +254,8 @@
       min-height: 0;
       display: flex;
       flex-direction: column;
-      justify-content: flex-start;
-      gap: 4px;
+      justify-content: space-between;
+      gap: 10px;
       overflow: hidden;
     }
 
@@ -265,10 +265,12 @@
       display: flex;
       flex-direction: column;
       justify-content: center;
-      gap: 2px;
-      padding: 3px 10px;
+      gap: 1px;
+      padding: 2px 10px;
       background: rgba(255, 255, 255, .03);
-      border-left: 3px solid #ffffff;
+      border: 1px solid rgba(255, 255, 255, .6);
+      border-left: 4px solid #ffffff;
+      border-radius: 4px;
     }
 
     .np-block-head {
@@ -472,7 +474,7 @@
     <div class="np-editor">
       <div class="np-top-banner">
         <span>WS10 = 10× VIP</span>
-        <span>H4rg4 tertera = 1x naik • !free • !sb • !char</span>
+        <span>H4rg4 tertera = 1x naik • free • vip • sb</span>
       </div>
 
       <hr class="np-divider">
@@ -483,46 +485,50 @@
             <div class="np-block-head">
               <span class="np-tag">[FREE]</span>
               <span>1x = Follow + tap-tap</span>
+              <span>•</span>
+              <span id="free-cooldown-line">Cooldown: 15 Menit</span>
             </div>
             <div class="np-block-line">
-              <span class="np-cmd-inline" id="free-cmd">!free NAMA CHAR</span>
+              <span>Ketik:</span>
+              <span class="np-cmd-inline" id="free-cmd">FREE nama karakter</span>
             </div>
             <div class="np-block-line">
-              <span id="free-example">Contoh: !free NARUTO LINK KURAMA</span>
+              <span id="free-example">Contoh: FREE Naruto Link Kurama</span>
             </div>
             <div class="np-block-line">
-              <span id="free-cooldown-line">Cooldown: 15 Menit (untuk yg join ke 2x nya)</span>
+              <span>Bisa isi/ganti char di antrian (bukan arena)</span>
             </div>
           </div>
 
           <div class="np-block">
             <div class="np-block-head">
-              <span class="np-tag">[CHAR]</span>
-              <span class="np-cmd-inline" id="char-cmd">!char NAMA CHAR</span>
+              <span class="np-tag">[VIP]</span>
+              <span id="vip-price">1x = 5C / 1k</span>
+              <span>•</span>
+              <span>Ketik:</span>
+              <span class="np-cmd-inline" id="vip-cmd">VIP nama karakter</span>
             </div>
             <div class="np-block-line">
-              <span id="char-example">Contoh: !char TSUNADE</span>
+              <span id="vip-example">Contoh: VIP Tsunade</span>
             </div>
             <div class="np-block-line">
-              <span>Ganti / isi char saat nama sudah di antrean tapi char masih kosong (berlaku utk semua tier)</span>
+              <span>Bisa isi/ganti char di antrian (bukan arena)</span>
             </div>
           </div>
 
           <div class="np-block">
             <div class="np-block-head">
-              <span class="np-cmd-inline" style="display: inline-flex; align-items: center; gap: 8px;">
-                <span class="np-tag">[VIP]</span>
-                <span id="vip-price">1x = 5C / 1k</span>
-              </span>
+              <span class="np-tag">[SROBOT]</span>
+              <span id="srobot-price">1x = 30C / 6k</span>
+              <span>•</span>
+              <span>Ketik:</span>
+              <span class="np-cmd-inline" id="srobot-cmd">SB nama karakter</span>
             </div>
-          </div>
-
-          <div class="np-block">
-            <div class="np-block-head">
-              <span class="np-cmd-inline" style="display: inline-flex; align-items: center; gap: 8px;">
-                <span class="np-tag">[SROBOT]</span>
-                <span id="srobot-price">1x = 30C / 6k</span>
-              </span>
+            <div class="np-block-line">
+              <span id="srobot-example">Contoh: SB Gaara (Boruto)</span>
+            </div>
+            <div class="np-block-line">
+              <span>Tukar 6x VIP, isi/ganti char antrian (bukan arena)</span>
             </div>
           </div>
         </section>
@@ -574,7 +580,7 @@
       <div class="np-status-group">
         <span>Ln 18, Col 1</span>
         <span>|</span>
-        <span>Chat: !free • !sb • !char</span>
+        <span>Chat: free • vip • sb</span>
       </div>
       <div class="np-status-group">
         <span>100%</span>
@@ -733,22 +739,26 @@
         solo: {
           label: 'MODE: SOLO',
           tab: 'CARA_DAFTAR_SOLO.txt',
-          freeCmd: '!free NAMA CHAR',
-          freeExample: 'Contoh: !free NARUTO LINK KURAMA',
-          vip: '= 5C / 1k',
-          srobot: '= 30C / 6k',
-          charCmd: '!char NAMA CHAR',
-          charExample: 'Contoh: !char TSUNADE'
+          freeCmd: 'FREE nama karakter',
+          freeExample: 'Contoh: FREE Naruto Link Kurama',
+          vip: '1x = 5C / 1k',
+          vipCmd: 'VIP nama karakter',
+          vipExample: 'Contoh: VIP Tsunade',
+          srobot: '1x = 30C / 6k',
+          srobotCmd: 'SB nama karakter',
+          srobotExample: 'Contoh: SB Gaara (Boruto)'
         },
         tim: {
           label: 'MODE: TIM',
           tab: 'CARA_DAFTAR_TIM.txt',
-          freeCmd: '!free 3 NAMA CHAR',
-          freeExample: 'Contoh: !free NARUTO, SASUKE, SAKURA',
-          vip: '= 10C / 2k',
-          srobot: '= 60C / 12k',
-          charCmd: '!char 3 NAMA CHAR',
-          charExample: 'Contoh: !char NARUTO, SASUKE, SAKURA'
+          freeCmd: 'FREE 3 nama karakter',
+          freeExample: 'Contoh: FREE Naruto, Sasuke, Sakura',
+          vip: '1x = 10C / 2k',
+          vipCmd: 'VIP 3 nama karakter',
+          vipExample: 'Contoh: VIP Naruto, Sasuke, Sakura',
+          srobot: '1x = 60C / 12k',
+          srobotCmd: 'SB 3 nama karakter',
+          srobotExample: 'Contoh: SB Gaara, Shisui, Mitsuki'
         }
       };
 
@@ -757,9 +767,11 @@
       const freeCmd = document.getElementById('free-cmd');
       const freeExample = document.getElementById('free-example');
       const vipPrice = document.getElementById('vip-price');
+      const vipCmd = document.getElementById('vip-cmd');
+      const vipExample = document.getElementById('vip-example');
       const srobotPrice = document.getElementById('srobot-price');
-      const charCmd = document.getElementById('char-cmd');
-      const charExample = document.getElementById('char-example');
+      const srobotCmd = document.getElementById('srobot-cmd');
+      const srobotExample = document.getElementById('srobot-example');
       const freeCooldownLine = document.getElementById('free-cooldown-line');
       const columnsEl = document.querySelector('.np-columns');
       const leftCol = document.querySelector('.np-left-col');
@@ -778,7 +790,7 @@
 
       const fitUniformColumns = () => {
         if (!columnsEl || !leftCol) return;
-        let size = 40;
+        let size = 26;
         columnsEl.style.setProperty('--uniform-body-size', `${size}px`);
         const fitsAll = () => {
           if (leftCol.scrollHeight > leftCol.clientHeight + 1 || leftCol.scrollWidth > leftCol.clientWidth + 1) {
@@ -816,7 +828,7 @@
         const mins = normalizeCooldownMinutes(minutesVal);
         if (!freeCooldownLine) return;
         freeCooldownLine.textContent = mins > 0
-          ? `Cooldown: ${mins} Menit (untuk yg join ke 2x nya)`
+          ? `Cooldown: ${mins} Menit`
           : 'Cooldown: OFF';
       };
 
@@ -828,9 +840,11 @@
         if (freeCmd) freeCmd.textContent = pricing.freeCmd;
         if (freeExample) freeExample.textContent = pricing.freeExample;
         if (vipPrice) vipPrice.textContent = pricing.vip;
+        if (vipCmd) vipCmd.textContent = pricing.vipCmd;
+        if (vipExample) vipExample.textContent = pricing.vipExample;
         if (srobotPrice) srobotPrice.textContent = pricing.srobot;
-        if (charCmd) charCmd.textContent = pricing.charCmd;
-        if (charExample) charExample.textContent = pricing.charExample;
+        if (srobotCmd) srobotCmd.textContent = pricing.srobotCmd;
+        if (srobotExample) srobotExample.textContent = pricing.srobotExample;
       };
 
       const applyIncomingState = (incoming, { fromStorage = false } = {}) => {

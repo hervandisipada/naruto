@@ -472,32 +472,47 @@
         let playerMutationCount = 0;
         const playerEvents = [];
 
-        const describeChar = c => (c === 'TBA' ? 'belum pilih char' : `Char: ${c}`);
+        const getTierCmdPrompt = tier => {
+          if (tier === 'SROBOT') return 'SB nama karakter';
+          if (tier === 'VIP') return 'VIP nama karakter';
+          return 'FREE nama karakter';
+        };
+        const describeChar = (c, tier, loc) => {
+          if (c !== 'TBA') return `Char: ${c}`;
+          if (loc === 'queue' || loc === 'saved') {
+            return `ketik: ${getTierCmdPrompt(tier)} untuk isi char`;
+          }
+          return 'belum pilih char';
+        };
 
         for (const [id, nextInfo] of newMap.entries()) {
           const np = nextInfo.player;
           const oldInfo = oldMap.get(id);
           const tier = getTierLabel(np.type);
           const charText = formatCharText(np.char);
+          const canFillCharInPlace = nextInfo.loc === 'queue' || nextInfo.loc === 'saved';
+          const fillCharHint = (charText === 'TBA' && canFillCharInPlace)
+            ? `, ketik: ${getTierCmdPrompt(tier)} untuk isi char`
+            : '';
 
           if (!oldInfo) {
             playerMutationCount++;
             if (nextInfo.loc === 'p1' || nextInfo.loc === 'p2') {
               playerEvents.push({
                 category: 'ARENA',
-                message: `${np.name} masuk Arena ${nextInfo.loc.toUpperCase()} (${tier}, ${describeChar(charText)})${modeTag}`,
+                message: `${np.name} masuk Arena ${nextInfo.loc.toUpperCase()} (${tier}, ${describeChar(charText, tier, nextInfo.loc)})${modeTag}`,
                 level: levelForTier(tier)
               });
             } else if (nextInfo.loc === 'queue') {
               playerEvents.push({
                 category: 'ANTREAN',
-                message: `${np.name} masuk antrean #${nextInfo.idx + 1} (${tier} ${np.matchesLeft}x, ${describeChar(charText)})${modeTag}`,
+                message: `${np.name} masuk antrean #${nextInfo.idx + 1} (${tier} ${np.matchesLeft}x, ${describeChar(charText, tier, nextInfo.loc)})${modeTag}`,
                 level: levelForTier(tier)
               });
             } else {
               playerEvents.push({
                 category: 'TABUNGAN',
-                message: `${np.name} simpan ${np.matchesLeft}x main ke Tabungan (${tier})${modeTag}`,
+                message: `${np.name} simpan ${np.matchesLeft}x main ke Tabungan (${tier}${fillCharHint})${modeTag}`,
                 level: levelForTier(tier)
               });
             }
@@ -513,26 +528,26 @@
               if (nextInfo.loc === 'p1' || nextInfo.loc === 'p2') {
                 playerEvents.push({
                   category: 'ARENA',
-                  message: `${np.name} naik ke Arena ${nextInfo.loc.toUpperCase()} (${tier}, ${describeChar(charText)})${modeTag}`,
+                  message: `${np.name} naik ke Arena ${nextInfo.loc.toUpperCase()} (${tier}, ${describeChar(charText, tier, nextInfo.loc)})${modeTag}`,
                   level: levelForTier(tier)
                 });
               } else if (oldInfo.loc === 'p1' || oldInfo.loc === 'p2') {
                 const dest = nextInfo.loc === 'saved' ? 'Tabungan' : `antrean #${nextInfo.idx + 1}`;
                 playerEvents.push({
                   category: 'ARENA',
-                  message: `${np.name} pindah dari Arena ke ${dest}${modeTag}`,
-                  level: 'info'
+                  message: `${np.name} turun dari Arena ke ${dest} (${tier}${fillCharHint})${modeTag}`,
+                  level: charText === 'TBA' ? levelForTier(tier) : 'info'
                 });
               } else if (nextInfo.loc === 'saved') {
                 playerEvents.push({
                   category: 'TABUNGAN',
-                  message: `${np.name} pindah ke Tabungan (${np.matchesLeft}x ${tier})${modeTag}`,
+                  message: `${np.name} pindah ke Tabungan (${np.matchesLeft}x ${tier}${fillCharHint})${modeTag}`,
                   level: 'info'
                 });
               } else if (oldInfo.loc === 'saved' && nextInfo.loc === 'queue') {
                 playerEvents.push({
                   category: 'ANTREAN',
-                  message: `${np.name} masuk antrean #${nextInfo.idx + 1} dari Tabungan (${tier} ${np.matchesLeft}x)${modeTag}`,
+                  message: `${np.name} masuk antrean #${nextInfo.idx + 1} dari Tabungan (${tier} ${np.matchesLeft}x${fillCharHint})${modeTag}`,
                   level: levelForTier(tier)
                 });
               }
@@ -551,14 +566,28 @@
           const oldChar = formatCharText(op.char);
           const newChar = formatCharText(np.char);
           if (oldChar !== newChar) {
-            playerMutationCount++;
-            playerEvents.push({
-              category: 'CHAR',
-              message: oldChar === 'TBA'
-                ? `${np.name} memilih char: ${newChar}${modeTag}`
-                : `${np.name} ganti char ke ${newChar}${modeTag}`,
-              level: 'info'
-            });
+            const cameFromArenaToQueueOrSaved = (oldInfo.loc === 'p1' || oldInfo.loc === 'p2') && canFillCharInPlace;
+            if (newChar === 'TBA') {
+              if (!cameFromArenaToQueueOrSaved) {
+                playerMutationCount++;
+                playerEvents.push({
+                  category: 'CHAR',
+                  message: canFillCharInPlace
+                    ? `Char ${np.name} kosong — ketik: ${getTierCmdPrompt(tier)} untuk isi char${modeTag}`
+                    : `Char ${np.name} belum dipilih${modeTag}`,
+                  level: canFillCharInPlace ? levelForTier(tier) : 'info'
+                });
+              }
+            } else {
+              playerMutationCount++;
+              playerEvents.push({
+                category: 'CHAR',
+                message: oldChar === 'TBA'
+                  ? `${np.name} memilih char: ${newChar}${modeTag}`
+                  : `${np.name} ganti char ke ${newChar}${modeTag}`,
+                level: 'info'
+              });
+            }
           }
 
           const oldTier = getTierLabel(op.type);
@@ -566,7 +595,7 @@
             playerMutationCount++;
             playerEvents.push({
               category: 'TIER',
-              message: `${np.name} naik dari ${oldTier} ke ${tier}${modeTag}`,
+              message: `${np.name} naik dari ${oldTier} ke ${tier}${fillCharHint ? ` (${fillCharHint.slice(2)})` : ''}${modeTag}`,
               level: levelForTier(tier)
             });
           }
@@ -592,7 +621,7 @@
             playerEvents.push({
               category: 'MATCH',
               message: delta > 0
-                ? `${np.name} tambah +${delta} match (total ${newMatches}x ${tier})${modeTag}`
+                ? `${np.name} tambah +${delta} match (total ${newMatches}x ${tier}${fillCharHint})${modeTag}`
                 : `Sisa main ${np.name} sekarang ${newMatches}x (${tier})${modeTag}`,
               level: delta > 0 ? levelForTier(tier) : 'info'
             });
@@ -838,11 +867,12 @@
 
       if (urlParams.get('test') === '1') {
         const samples = [
-          { category: 'ANTREAN', message: 'Budi masuk antrean #1 (FREE 1x, Char: Naruto)', level: 'ok' },
-          { category: 'CHAR', message: 'Budi ganti char ke Sasuke Uchiha', level: 'info' },
-          { category: 'MENANG', message: 'Budi menang! Win Streak jadi 3', level: 'vip' },
+          { category: 'ANTREAN', message: 'Budi masuk antrean #1 (VIP 1x, ketik: VIP nama karakter untuk isi char)', level: 'vip' },
+          { category: 'ANTREAN', message: 'Andi masuk antrean #2 (FREE 1x, Char: Naruto)', level: 'ok' },
+          { category: 'CHAR', message: 'Budi memilih char: Tsunade', level: 'info' },
+          { category: 'MENANG', message: 'Andi menang! Win Streak jadi 3', level: 'vip' },
           { category: 'TUTUP', message: 'Antrean FREE tutup sementara (yg sudah daftar tetap main)', level: 'danger' },
-          { category: 'COOLDOWN', message: 'Budi masih cooldown FREE, tunggu 4 menit lagi', level: 'warn' }
+          { category: 'COOLDOWN', message: 'Andi masih cooldown FREE, tunggu 4 menit lagi', level: 'warn' }
         ];
         let idx = 0;
         setInterval(() => {
