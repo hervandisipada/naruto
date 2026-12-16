@@ -133,49 +133,23 @@
       align-items: center;
       gap: 10px;
       font-family: Consolas, "Cascadia Mono", "Courier New", monospace;
-      font-size: 15px;
-      font-weight: 700;
+      font-size: 26px;
+      font-weight: 900;
     }
 
     .np-alert-inline {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-    }
-
-    .alert-dot {
-      display: inline-block;
-      width: 9px;
-      height: 9px;
-      border-radius: 999px;
-      background: #22c55e;
-      box-shadow: 0 0 8px #4ade80;
-      animation: alertDotPulse 1.2s ease-in-out infinite;
-    }
-
-    @keyframes alertDotPulse {
-
-      0%,
-      100% {
-        transform: scale(0.85);
-        opacity: 0.6;
-        box-shadow: 0 0 4px rgba(74, 222, 128, .55);
-      }
-
-      50% {
-        transform: scale(1.24);
-        opacity: 1;
-        box-shadow: 0 0 12px #4ade80, 0 0 18px rgba(74, 222, 128, .7);
-      }
+      gap: 8px;
     }
 
     .alert-on-badge {
-      padding: 0 6px;
-      border-radius: 3px;
+      padding: 1px 8px;
+      border-radius: 4px;
       background: #16a34a;
       color: #ffffff;
-      font-size: 12px;
-      line-height: 1.3;
+      font-size: 22px;
+      line-height: 1.15;
       font-weight: 900;
     }
 
@@ -255,7 +229,7 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 6px;
+      gap: 4px;
       overflow: hidden;
     }
 
@@ -279,8 +253,8 @@
       flex-wrap: wrap;
       gap: 6px 8px;
       min-width: 0;
-      font-size: var(--uniform-body-size, 40px);
-      line-height: 1.12;
+      font-size: var(--uniform-body-size, 26px);
+      line-height: 1.08;
       font-weight: 800;
     }
 
@@ -295,8 +269,8 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 4px 8px;
-      font-size: var(--uniform-body-size, 40px);
-      line-height: 1.12;
+      font-size: var(--uniform-body-size, 26px);
+      line-height: 1.08;
       font-weight: 800;
       white-space: normal;
     }
@@ -459,22 +433,20 @@
         <span>Edit</span>
         <span>View</span>
       </div>
-      <div class="np-meta-right">
-        <span id="mode-badge">MODE: SOLO</span>
-        <span>|</span>
-        <span class="np-alert-inline">
-          <span class="alert-dot" aria-hidden="true"></span>
-          <span>ALERT/MEDIASHARE:</span>
-          <span class="alert-on-badge">ON</span>
-        </span>
-      </div>
     </div>
 
     <!-- Main Editor Body -->
     <div class="np-editor">
       <div class="np-top-banner">
         <span>WS10 = 10× VIP</span>
-        <span>H4rg4 tertera = 1x naik • free • fan • vip • sb</span>
+        <div class="np-meta-right">
+          <span id="mode-badge">MODE: SOLO</span>
+          <span>|</span>
+          <span class="np-alert-inline">
+            <span>ALERT/MEDIASHARE:</span>
+            <span class="alert-on-badge">ON</span>
+          </span>
+        </div>
       </div>
 
       <hr class="np-divider">
@@ -485,8 +457,10 @@
             <div class="np-block-head">
               <span class="np-tag">[FREE]</span>
               <span>1x = Follow + tap-tap</span>
-              <span>•</span>
-              <span id="free-cooldown-line">Cooldown: 15 Menit</span>
+              <span id="free-cooldown-wrap" style="display: inline-flex; align-items: center; gap: 6px;">
+                <span>•</span>
+                <span id="free-cooldown-line">Cooldown: 15 Menit</span>
+              </span>
             </div>
             <div class="np-block-line">
               <span>Ketik:</span>
@@ -500,12 +474,11 @@
           <div class="np-block">
             <div class="np-block-head">
               <span class="np-tag">[FAN]</span>
-              <span>1x VIP/hari (khusus Fan Club)</span>
+              <span>DAPAT 1x VIP/hari (khusus Fan Club)</span>
             </div>
             <div class="np-block-line">
-              <span>Ketik:</span>
-              <span class="np-cmd-inline" id="fan-cmd">FAN nama karakter</span>
-              <span id="fan-example">atau FAN</span>
+              <span>Klaim ketik:</span>
+              <span class="np-cmd-inline" id="fan-cmd">FAN</span>
             </div>
           </div>
 
@@ -525,14 +498,14 @@
           <div class="np-block">
             <div class="np-block-head">
               <span class="np-tag">[SROBOT]</span>
-              <span id="srobot-price">1x = 30C / 6k</span>
-              <span>•</span>
+              <span id="srobot-price">1x = 30C / 6k / 6x VIP</span>
+            </div>
+            <div class="np-block-line">
               <span>Ketik:</span>
               <span class="np-cmd-inline" id="srobot-cmd">SB nama karakter</span>
             </div>
             <div class="np-block-line">
               <span id="srobot-example">Contoh: SB Gaara (Boruto)</span>
-              <span>• Tukar 6x VIP</span>
             </div>
           </div>
         </section>
@@ -545,7 +518,7 @@
           <ul class="character-list">
             <li>- Darui (Semua)</li>
             <li>- Gaara (Boruto)</li>
-            <li>- Guy PDS</li>
+            <li>- Guy PDS / Malam</li>
             <li>- Hanzou</li>
             <li>- Hashirama (Edo Tensei)</li>
             <li>- Ino (Kecil)</li>
@@ -745,12 +718,11 @@
           tab: 'CARA_DAFTAR_SOLO.txt',
           freeCmd: 'FREE nama karakter',
           freeExample: 'Contoh: FREE Naruto Link Kurama',
-          fanCmd: 'FAN nama karakter',
-          fanExample: 'atau FAN',
+          fanCmd: 'FAN',
           vip: '1x = 5C / 1k',
           vipCmd: 'VIP nama karakter',
           vipExample: 'Contoh: VIP Tsunade',
-          srobot: '1x = 30C / 6k',
+          srobot: '1x = 30C / 6k / 6x VIP',
           srobotCmd: 'SB nama karakter',
           srobotExample: 'Contoh: SB Gaara (Boruto)'
         },
@@ -759,12 +731,11 @@
           tab: 'CARA_DAFTAR_TIM.txt',
           freeCmd: 'FREE 3 nama karakter',
           freeExample: 'Contoh: FREE Naruto, Sasuke, Sakura',
-          fanCmd: 'FAN 3 nama karakter',
-          fanExample: 'atau FAN',
+          fanCmd: 'FAN',
           vip: '1x = 10C / 2k',
           vipCmd: 'VIP 3 nama karakter',
           vipExample: 'Contoh: VIP Naruto, Sasuke, Sakura',
-          srobot: '1x = 60C / 12k',
+          srobot: '1x = 60C / 12k / 6x VIP',
           srobotCmd: 'SB 3 nama karakter',
           srobotExample: 'Contoh: SB Gaara, Shisui, Mitsuki'
         }
@@ -775,13 +746,13 @@
       const freeCmd = document.getElementById('free-cmd');
       const freeExample = document.getElementById('free-example');
       const fanCmd = document.getElementById('fan-cmd');
-      const fanExample = document.getElementById('fan-example');
       const vipPrice = document.getElementById('vip-price');
       const vipCmd = document.getElementById('vip-cmd');
       const vipExample = document.getElementById('vip-example');
       const srobotPrice = document.getElementById('srobot-price');
       const srobotCmd = document.getElementById('srobot-cmd');
       const srobotExample = document.getElementById('srobot-example');
+      const freeCooldownWrap = document.getElementById('free-cooldown-wrap');
       const freeCooldownLine = document.getElementById('free-cooldown-line');
       const columnsEl = document.querySelector('.np-columns');
       const leftCol = document.querySelector('.np-left-col');
@@ -836,10 +807,12 @@
 
       const renderFreeCooldown = minutesVal => {
         const mins = normalizeCooldownMinutes(minutesVal);
-        if (!freeCooldownLine) return;
-        freeCooldownLine.textContent = mins > 0
-          ? `Cooldown: ${mins} Menit`
-          : 'Cooldown: OFF';
+        if (freeCooldownWrap) {
+          freeCooldownWrap.style.display = mins > 0 ? 'inline-flex' : 'none';
+        }
+        if (freeCooldownLine && mins > 0) {
+          freeCooldownLine.textContent = `Cooldown: ${mins} Menit`;
+        }
       };
 
       const renderModePricing = mode => {
@@ -850,7 +823,6 @@
         if (freeCmd) freeCmd.textContent = pricing.freeCmd;
         if (freeExample) freeExample.textContent = pricing.freeExample;
         if (fanCmd) fanCmd.textContent = pricing.fanCmd;
-        if (fanExample) fanExample.textContent = pricing.fanExample;
         if (vipPrice) vipPrice.textContent = pricing.vip;
         if (vipCmd) vipCmd.textContent = pricing.vipCmd;
         if (vipExample) vipExample.textContent = pricing.vipExample;

@@ -351,7 +351,7 @@ function handleFansClubEvent(data) {
     sessionFanClubMembers.set(trackingId, true);
     trimMapSize(sessionFanClubMembers, 10000);
     if (displayName) {
-      console.log(`[FAN CLUB] ${displayName} (@${uniqueId || trackingId}) tergabung / aktif di Fan Club`);
+      console.log(`[FAN] ${displayName} (@${uniqueId || trackingId}) tergabung / aktif di Fan Club`);
     }
   }
 }
@@ -495,9 +495,9 @@ function parseChatCommand(comment) {
     return { action: 'set_char', char: cleanText(vipMatch[1] || '', 80) };
   }
 
-  const fanMatch = comment.match(/^fan(?:\s+([\s\S]+))?$/i);
+  const fanMatch = comment.match(/^fan$/i);
   if (fanMatch) {
-    return { action: 'fan_claim', char: cleanText(fanMatch[1] || '', 80) };
+    return { action: 'fan_claim', char: '' };
   }
 
   const freeMatch = comment.match(/^free(?:\s+([\s\S]+))?$/i);
@@ -554,14 +554,29 @@ mqttClient.on('error', (err) => {
 let tiktokConnection = null;
 let reconnectTimer = null;
 let isShuttingDown = false;
+let pendingRateLimitMs = 0;
 
-function scheduleTikTokReconnect(reason) {
+function extractRetryAfterMs(err) {
+  const raw = err?.retryAfter ?? err?.exception?.retryAfter ?? err?.cause?.retryAfter;
+  const num = Number(raw);
+  return Number.isFinite(num) && num > 0 ? num : 0;
+}
+
+function isRateLimitError(err) {
+  const msg = String(err?.message || err?.exception?.message || err?.info || '').toLowerCase();
+  const name = String(err?.name || err?.exception?.name || '').toLowerCase();
+  return name.includes('ratelimit') || msg.includes('rate limit') || msg.includes('rate_limit') || extractRetryAfterMs(err) > 0;
+}
+
+function scheduleTikTokReconnect(reason, delayMs = RECONNECT_DELAY_MS) {
   if (isShuttingDown || reconnectTimer) return;
-  console.log(`[TikTok] ${reason}. Mencoba sambung ulang dalam ${RECONNECT_DELAY_MS / 1000} detik...`);
+  const safeDelayMs = Math.max(RECONNECT_DELAY_MS, Number(delayMs) || RECONNECT_DELAY_MS);
+  const sec = Math.ceil(safeDelayMs / 1000);
+  console.log(`[TikTok] ${reason}. Mencoba sambung ulang dalam ${sec} detik...`);
   reconnectTimer = setTimeout(() => {
     reconnectTimer = null;
     connectTikTok();
-  }, RECONNECT_DELAY_MS);
+  }, safeDelayMs);
 }
 
 function handleChatMessage(data) {
@@ -587,7 +602,7 @@ function handleChatMessage(data) {
       action: 'fan_claim',
       displayName,
       trackingId,
-      char: cmd.char,
+      char: '',
       tier: 'vip',
       matches: 1,
       extra: {
@@ -596,7 +611,7 @@ function handleChatMessage(data) {
       },
       onPublished: () => {
         console.log(
-          `[FAN CLAIM] ${displayName} (@${uniqueId || trackingId}) | FanClub=${isFan ? `YA (Lv.${fcInfo.level || 1})` : 'TIDAK'} | Char: ${cmd.char || '(TBA)'}`
+          `[FAN CLAIM] ${displayName} (@${uniqueId || trackingId}) | FanClub=${isFan ? `YA (Lv.${fcInfo.level || 1})` : 'TIDAK'}`
         );
       }
     });
@@ -705,10 +720,14 @@ async function connectTikTok() {
     enableExtendedGiftInfo: false,
     fetchRoomInfoOnConnect: false
   };
-  const signApiKey = String(cli['sign-key'] || process.env.SIGN_API_KEY || '').trim();
+  const signApiKey = String(cli['sign-key'] || cli.apikey || process.env.SIGN_API_KEY || '').trim();
   if (signApiKey) {
     connectionOptions.signApiKey = signApiKey;
+    if (tiktokConnector.SignConfig && typeof tiktokConnector.SignConfig === 'object') {
+      tiktokConnector.SignConfig.apiKey = signApiKey;
+    }
   }
+  pendingRateLimitMs = 0;
   tiktokConnection = new TikTokConnectionClass(TIKTOK_USERNAME, connectionOptions);
 
   tiktokConnection.on(CHAT_EVENT, handleChatMessage);
@@ -729,6 +748,10 @@ async function connectTikTok() {
   });
 
   tiktokConnection.on(ERROR_EVENT, (err) => {
+    const retryMs = extractRetryAfterMs(err);
+    if (retryMs > pendingRateLimitMs) {
+      pendingRateLimitMs = retryMs;
+    }
     console.error('[TikTok] Error:', err?.message || err);
   });
 
@@ -740,6 +763,15 @@ async function connectTikTok() {
       `[INFO] Mode: ${currentGameMode.toUpperCase()} (Gift ${vipPrice}C = 1 VIP, 6 VIP = 1 SROBOT/${vipPrice * 6}C) | Cmd: free, fan, vip, sb | Follow=${REQUIRE_FOLLOW ? 'YA' : 'TIDAK'}, MinLike=${MIN_LIKES_REQUIRED}, Cooldown=${COOLDOWN_SECONDS}s`
     );
   } catch (err) {
+    const retryMs = extractRetryAfterMs(err) || pendingRateLimitMs;
+    if (isRateLimitError(err) || retryMs > 0) {
+      const waitMs = retryMs > 0 ? retryMs + 2000 : 120000;
+      console.warn('[TIP] Terkena Rate Limit Sign Server (EulerStream) karena terlalu sering reconnect / kuota IP habis.');
+      console.warn('[TIP] Solusi 1: Daftar API key GRATIS di https://www.eulerstream.com/pricing lalu jalankan pakai --sign-key API_KEY_ANDA');
+      console.warn('[TIP] Solusi 2: Matikan & nyalakan data seluler / mode pesawat 5 detik untuk ganti IP HP, lalu jalankan ulang.');
+      scheduleTikTokReconnect('Terkena rate limit Sign Server', waitMs);
+      return;
+    }
     scheduleTikTokReconnect(`Gagal terhubung (${err?.message || 'stream mungkin belum live'})`);
   }
 }

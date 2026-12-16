@@ -81,7 +81,7 @@ Jika berhasil terhubung, akan muncul log seperti ini:
 | Perintah / Aksi Penonton | Cara Kerja Otomatis |
 |---|---|
 | **`free`** atau **`free [char]`** | Masuk antrean **FREE** (1 match). Jika nama sudah ada di antrean/tabungan, `free [char]` juga mengisi/mengganti karakter (tidak berlaku jika sudah di Arena). Wajib **Follow host** + **Tap-Tap/Like** saat daftar baru, boleh ikut ulang **15 menit** setelah kalah dari arena. Karakter terlarang/khusus VIP otomatis jadi `TBA`. |
-| **`fan`** atau **`fan [char]`** | Klaim **1x VIP gratis per hari** khusus anggota **Fan Club** (love oren). Otomatis masuk antrean VIP atau menambah +1 match di antrean/tabungan VIP jika sudah terdaftar. Jika sudah klaim hari ini, `fan [char]` masih bisa mengisi/mengganti char di antrean/tabungan (bukan Arena) dan muncul notifikasi jika sudah klaim. |
+| **`fan`** | Klaim **1x VIP gratis per hari** khusus anggota **Fan Club** (love oren). Otomatis masuk antrean VIP atau menambah +1 match di antrean/tabungan VIP jika sudah terdaftar; untuk isi/ganti karakter gunakan `vip [char]`. |
 | **Kirim GiftC** | **Otomatis masuk antrean VIP** (tanpa perlu komen dulu). **SOLO:** 5C = 1 VIP. **TIM:** 10C = 1 VIP. Jika sudah ada di VIP, jumlah match otomatis bertambah (dilacak lewat `@username`, tampil pakai Nama TikTok). |
 | **`vip [char]`** | Mengisi atau mengganti karakter untuk pemain yang sudah berada di antrean/tabungan **VIP** (tidak berlaku jika sudah di Arena). |
 | **`sb`** atau **`sb [char]`** | Menukar **6 match VIP $\rightarrow$ 1 match SROBOT** (setara 30C SOLO / 60C TIM) secara otomatis jika match VIP mencukupi, atau mengisi/mengganti karakter jika sudah di antrean/tabungan **SROBOT** (tidak berlaku jika sudah di Arena). |

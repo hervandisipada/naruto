@@ -129,7 +129,7 @@
     }
   ],
   "_clientId": "tt_bot_1795851863",
-  "_ts": 1797391539300,
+  "_ts": 1797403699835,
   "solo": {
     "p1": {
       "id": "tt-1797255629166-ojgl",
@@ -367,7 +367,18 @@
       "queueOrder": 1796993663642
     },
     "p2": null,
-    "queue": [],
+    "queue": [
+      {
+        "id": "tt-1797403587194-d1ca",
+        "name": "DAANダ_-",
+        "char": "TBA",
+        "matchesLeft": 1,
+        "ws": 0,
+        "type": "VIP",
+        "tiktokId": "daan.11skj",
+        "queueOrder": 1797403587195
+      }
+    ],
     "saved": [
       {
         "id": "1796447148364",
@@ -415,7 +426,7 @@
       "FREE": "TUTUP"
     }
   },
-  "mode": "solo",
+  "mode": "tim",
   "announcement": "PAKE JIROBOU WS 5 DPT 10x VIP",
   "overlayListMode": "queue",
   "customCharacters": [
@@ -520,6 +531,7 @@
     "Byy.",
     "Call me el-Toro",
     "CAPTEN M ALDO ALVIANSYAH",
+    "DAANダ_-",
     "DAMNM",
     "Desyang",
     "Dexv",
@@ -729,5 +741,6 @@
   "tournamentWinners": [],
   "freeLossCooldowns": {},
   "sociabuzzBalances": {},
-  "freeCooldownMinutes": 0
+  "freeCooldownMinutes": 0,
+  "fanClubClaims": {}
 }
