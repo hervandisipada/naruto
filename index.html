@@ -1678,7 +1678,7 @@
               style="display: flex; align-items: center; gap: 6px; margin: 0; cursor: pointer; font-size: 0.82rem; font-weight: 700; color: var(--text-light);">
               <input type="checkbox" id="toggle-tiktok-autojoin" checked
                 onchange="setTikTokAutoJoinEnabled(this.checked)">
-              <span>Auto-Join TikTok Live &amp; SociaBuzz (<code>free</code> / <code>vip</code> / <code>sb</code>)</span>
+              <span>Auto-Join TikTok Live &amp; SociaBuzz (<code>free</code> / <code>fan</code> / <code>vip</code> / <code>sb</code>)</span>
             </label>
             <div id="tiktok-topic-info"
               style="font-size: 0.72rem; color: var(--text-muted); margin-top: 2px; overflow-wrap: anywhere; word-break: normal;">
@@ -2850,6 +2850,10 @@
         st.sociabuzzBalances = {};
         changed = true;
       }
+      if (!st.fanClubClaims || typeof st.fanClubClaims !== 'object' || Array.isArray(st.fanClubClaims)) {
+        st.fanClubClaims = {};
+        changed = true;
+      }
       if (!st.tournament || typeof st.tournament !== 'object') {
         st.tournament = makeEmptyTournamentData();
         changed = true;
@@ -3471,6 +3475,145 @@
       return true;
     }
 
+    function getTodayLocalDateKey() {
+      const now = new Date();
+      const yyyy = now.getFullYear();
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const dd = String(now.getDate()).padStart(2, '0');
+      return `${yyyy}-${mm}-${dd}`;
+    }
+
+    function getFanClubClaimKey(cleanName, cleanTiktokId) {
+      const lowerId = cleanTiktokId ? String(cleanTiktokId).trim().replace(/^@+/, '').toLowerCase() : '';
+      if (lowerId) return `id:${lowerId}`;
+      const lowerName = cleanName ? String(cleanName).trim().toLowerCase() : '';
+      return lowerName ? `name:${lowerName}` : '';
+    }
+
+    function pruneOldFanClubClaims(todayKey) {
+      if (!appData.fanClubClaims || typeof appData.fanClubClaims !== 'object' || Array.isArray(appData.fanClubClaims)) {
+        appData.fanClubClaims = {};
+        return;
+      }
+      Object.keys(appData.fanClubClaims).forEach(k => {
+        if (appData.fanClubClaims[k] !== todayKey) {
+          delete appData.fanClubClaims[k];
+        }
+      });
+    }
+
+    function hasClaimedFanClubVipToday(cleanName, cleanTiktokId) {
+      const todayKey = getTodayLocalDateKey();
+      pruneOldFanClubClaims(todayKey);
+      const claims = appData.fanClubClaims || {};
+      const key = getFanClubClaimKey(cleanName, cleanTiktokId);
+      if (key && claims[key] === todayKey) return true;
+      const lowerName = cleanName ? String(cleanName).trim().toLowerCase() : '';
+      if (lowerName && claims[`name:${lowerName}`] === todayKey) return true;
+      return false;
+    }
+
+    function recordFanClubClaimToday(cleanName, cleanTiktokId) {
+      const todayKey = getTodayLocalDateKey();
+      pruneOldFanClubClaims(todayKey);
+      const key = getFanClubClaimKey(cleanName, cleanTiktokId);
+      if (key) {
+        appData.fanClubClaims[key] = todayKey;
+      }
+    }
+
+    function handleTikTokFanClaimAction(cleanName, cleanTiktokId, rawChar, isFanClub) {
+      const cleanedCharInput = sanitizeIncomingText(rawChar, 80);
+      const existingVip = findPlayerLocationInTier(cleanName, cleanTiktokId, 'VIP');
+
+      if (!isFanClub) {
+        const msg = `Klaim FAN ditolak: ${cleanName} belum tergabung di Fan Club`;
+        setTikTokStatusLog(msg, true);
+        showToast(`⛔ ${msg}`);
+        emitOverlayNotif('FAN', 'Bukan Fan Club', `${cleanName} belum gabung Fan Club (kirim love oren dulu)`, 'warn');
+        return;
+      }
+
+      if (hasClaimedFanClubVipToday(cleanName, cleanTiktokId)) {
+        if (cleanedCharInput && existingVip) {
+          updatePlayerCharFromTikTok(existingVip, rawChar, cleanName, cleanTiktokId);
+          return;
+        }
+        const msg = `${cleanName} sudah klaim gratis 1x VIP Fan Club hari ini`;
+        setTikTokStatusLog(msg, true);
+        showToast(`⚠️ ${msg}`);
+        emitOverlayNotif('FAN', 'Sudah Klaim Hari Ini', msg, 'warn');
+        return;
+      }
+
+      const rawTierStatus = (state.tierStatus && state.tierStatus['VIP']) || 'AKTIF';
+      if (isTierStatusClosed(rawTierStatus)) {
+        const msg = `Klaim FAN ditolak: ${cleanName} (Tier VIP sedang ${getStatusLabel(rawTierStatus)})`;
+        setTikTokStatusLog(msg, true);
+        showToast(`⛔ ${msg}`);
+        emitOverlayNotif('DITOLAK', 'Antrean VIP Tutup', `${cleanName} gagal klaim FAN, antrean VIP sedang ${getStatusLabel(rawTierStatus)}`, 'warn');
+        return;
+      }
+
+      const { char, notice } = resolveIncomingCharacter(cleanedCharInput, 'VIP');
+      recordFanClubClaimToday(cleanName, cleanTiktokId);
+      registerUserHistory(cleanName);
+
+      if (existingVip) {
+        existingVip.player.matchesLeft = (Number(existingVip.player.matchesLeft) || 0) + 1;
+        applyTikTokPlayerMetadata(existingVip.player, cleanName, cleanTiktokId);
+        let arenaNote = '';
+        if (char !== 'TBA') {
+          if (!isPlayerTargetInArena(existingVip)) {
+            existingVip.player.char = char;
+          } else {
+            arenaNote = ` (char di ${existingVip.locationLabel} tidak diubah)`;
+          }
+        }
+        saveState();
+
+        tiktokAutoJoinCount += 1;
+        const countEl = document.getElementById('tiktok-autojoin-count');
+        if (countEl) countEl.textContent = `Masuk: ${tiktokAutoJoinCount} (${cleanName})`;
+
+        const msg = `🧡 Fan Club Claim (+1 VIP di ${existingVip.locationLabel}): ${cleanName} (Total: ${existingVip.player.matchesLeft})${notice}${arenaNote}`;
+        setTikTokStatusLog(msg);
+        showToast(msg);
+        emitOverlayNotif('FAN', 'Klaim VIP Fan Club', `${cleanName} klaim +1x VIP Fan Club (Total ${existingVip.player.matchesLeft}x di ${existingVip.locationLabel})`, 'fan');
+        return;
+      }
+
+      const newPlayer = {
+        id: `fan-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        name: cleanName,
+        char,
+        matchesLeft: 1,
+        ws: 0,
+        type: 'VIP'
+      };
+      if (cleanTiktokId) {
+        newPlayer.tiktokId = cleanTiktokId;
+      }
+
+      enqueueAtQueueEnd(state, newPlayer);
+      sortQueue();
+      const autoFilled = checkAutoFillArena();
+      if (!autoFilled) {
+        saveState();
+      }
+
+      tiktokAutoJoinCount += 1;
+      const countEl = document.getElementById('tiktok-autojoin-count');
+      if (countEl) countEl.textContent = `Masuk: ${tiktokAutoJoinCount} (${cleanName})`;
+
+      const destLabel = autoFilled ? 'Arena P1' : 'Match Queue';
+      const charInfo = char !== 'TBA' ? ` • Char: ${char}` : ' • Ketik: FAN/VIP nama karakter';
+      const msg = `🧡 Fan Club Claim → VIP (${destLabel}): ${cleanName} (+1x VIP)${charInfo}${notice}`;
+      setTikTokStatusLog(msg);
+      showToast(msg);
+      emitOverlayNotif('FAN', 'Klaim VIP Fan Club', `${cleanName} klaim gratis 1x VIP Fan Club → ${destLabel}${charInfo}`, 'fan');
+    }
+
     function handleTikTokSetCharAction(cleanName, cleanTiktokId, rawChar) {
       const target = findPlayerLocationInTier(cleanName, cleanTiktokId, 'VIP');
       if (!target) {
@@ -3918,13 +4061,36 @@
         return !(vipMatch && vipMatches >= 6);
       })();
 
-      // Izinkan free / vip / sb ubah char untuk pemain yg sudah di antrean meski Auto-Join dijeda
-      if (!tiktokAutoJoinEnabled && action !== 'set_char' && !isSrobotCharUpdateOnly && !existingFreeForChar) {
+      const isFanClaimCharUpdateOnly = (() => {
+        if (action !== 'fan_claim' || !incomingCharText || !payload.isFanClub) return false;
+        if (!hasClaimedFanClubVipToday(cleanName, cleanTiktokId)) return false;
+        return Boolean(findPlayerLocationInTier(cleanName, cleanTiktokId, 'VIP'));
+      })();
+
+      if (action === 'user_unfollow') {
+        const msg = `${cleanName} berhenti mengikuti host`;
+        setTikTokStatusLog(`💔 Unfollow: ${msg}`, true);
+        emitOverlayNotif('UNFOLLOW', 'Berhenti Mengikuti', msg, 'danger');
+        return;
+      }
+      if (action === 'fan_club_leave') {
+        const msg = `${cleanName} keluar / berhenti dari Fan Club`;
+        setTikTokStatusLog(`🧡 Fan Club: ${msg}`, true);
+        emitOverlayNotif('FAN CLUB', 'Keluar Fan Club', msg, 'warn');
+        return;
+      }
+
+      // Izinkan free / fan / vip / sb ubah char untuk pemain yg sudah di antrean meski Auto-Join dijeda
+      if (!tiktokAutoJoinEnabled && action !== 'set_char' && !isSrobotCharUpdateOnly && !existingFreeForChar && !isFanClaimCharUpdateOnly) {
         setTikTokStatusLog('Pesan TikTok masuk, tapi Auto-Join sedang dimatikan (uncheck).');
         return;
       }
 
       try {
+        if (action === 'fan_claim') {
+          handleTikTokFanClaimAction(cleanName, cleanTiktokId, payload.char, Boolean(payload.isFanClub));
+          return;
+        }
         if (action === 'set_char') {
           handleTikTokSetCharAction(cleanName, cleanTiktokId, payload.char);
           return;

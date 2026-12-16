@@ -255,7 +255,7 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 10px;
+      gap: 6px;
       overflow: hidden;
     }
 
@@ -474,7 +474,7 @@
     <div class="np-editor">
       <div class="np-top-banner">
         <span>WS10 = 10× VIP</span>
-        <span>H4rg4 tertera = 1x naik • free • vip • sb</span>
+        <span>H4rg4 tertera = 1x naik • free • fan • vip • sb</span>
       </div>
 
       <hr class="np-divider">
@@ -495,8 +495,17 @@
             <div class="np-block-line">
               <span id="free-example">Contoh: FREE Naruto Link Kurama</span>
             </div>
+          </div>
+
+          <div class="np-block">
+            <div class="np-block-head">
+              <span class="np-tag">[FAN]</span>
+              <span>1x VIP/hari (khusus Fan Club)</span>
+            </div>
             <div class="np-block-line">
-              <span>Bisa isi/ganti char di antrian (bukan arena)</span>
+              <span>Ketik:</span>
+              <span class="np-cmd-inline" id="fan-cmd">FAN nama karakter</span>
+              <span id="fan-example">atau FAN</span>
             </div>
           </div>
 
@@ -511,9 +520,6 @@
             <div class="np-block-line">
               <span id="vip-example">Contoh: VIP Tsunade</span>
             </div>
-            <div class="np-block-line">
-              <span>Bisa isi/ganti char di antrian (bukan arena)</span>
-            </div>
           </div>
 
           <div class="np-block">
@@ -526,9 +532,7 @@
             </div>
             <div class="np-block-line">
               <span id="srobot-example">Contoh: SB Gaara (Boruto)</span>
-            </div>
-            <div class="np-block-line">
-              <span>Tukar 6x VIP, isi/ganti char antrian (bukan arena)</span>
+              <span>• Tukar 6x VIP</span>
             </div>
           </div>
         </section>
@@ -580,7 +584,7 @@
       <div class="np-status-group">
         <span>Ln 18, Col 1</span>
         <span>|</span>
-        <span>Chat: free • vip • sb</span>
+        <span>Chat: free • fan • vip • sb</span>
       </div>
       <div class="np-status-group">
         <span>100%</span>
@@ -741,6 +745,8 @@
           tab: 'CARA_DAFTAR_SOLO.txt',
           freeCmd: 'FREE nama karakter',
           freeExample: 'Contoh: FREE Naruto Link Kurama',
+          fanCmd: 'FAN nama karakter',
+          fanExample: 'atau FAN',
           vip: '1x = 5C / 1k',
           vipCmd: 'VIP nama karakter',
           vipExample: 'Contoh: VIP Tsunade',
@@ -753,6 +759,8 @@
           tab: 'CARA_DAFTAR_TIM.txt',
           freeCmd: 'FREE 3 nama karakter',
           freeExample: 'Contoh: FREE Naruto, Sasuke, Sakura',
+          fanCmd: 'FAN 3 nama karakter',
+          fanExample: 'atau FAN',
           vip: '1x = 10C / 2k',
           vipCmd: 'VIP 3 nama karakter',
           vipExample: 'Contoh: VIP Naruto, Sasuke, Sakura',
@@ -766,6 +774,8 @@
       const tabTitle = document.getElementById('np-tab-title');
       const freeCmd = document.getElementById('free-cmd');
       const freeExample = document.getElementById('free-example');
+      const fanCmd = document.getElementById('fan-cmd');
+      const fanExample = document.getElementById('fan-example');
       const vipPrice = document.getElementById('vip-price');
       const vipCmd = document.getElementById('vip-cmd');
       const vipExample = document.getElementById('vip-example');
@@ -839,6 +849,8 @@
         if (tabTitle) tabTitle.textContent = pricing.tab;
         if (freeCmd) freeCmd.textContent = pricing.freeCmd;
         if (freeExample) freeExample.textContent = pricing.freeExample;
+        if (fanCmd) fanCmd.textContent = pricing.fanCmd;
+        if (fanExample) fanExample.textContent = pricing.fanExample;
         if (vipPrice) vipPrice.textContent = pricing.vip;
         if (vipCmd) vipCmd.textContent = pricing.vipCmd;
         if (vipExample) vipExample.textContent = pricing.vipExample;

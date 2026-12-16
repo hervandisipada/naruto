@@ -32,7 +32,7 @@ Mulai Live seperti biasa di akun TikTok **`@herzg1209`**.
 2. Pilih mode yang sesuai: **🎮 SOLO** atau **👥 TIM** *(tarifC VIP/SROBOT di Termux otomatis mengikuti mode ini)*.
 3. Pastikan di kartu **Tambah Pemain**:
    - Badge kanan atas tertulis **`MQTT: Terhubung`**.
-   - Checkbox **`Auto-Join TikTok Live (!free / !vip / !sb / !char)`** dalam keadaan tercentang.
+   - Checkbox **`Auto-Join TikTok Live & SociaBuzz (free / fan / vip / sb)`** dalam keadaan tercentang.
    - Topic cocok dengan room Anda (`hervandisipada`).
 4. *(Opsional)* Klik tombol **`Tes MQTT`** untuk memastikan antrean web siap menerima pesan.
 
@@ -52,7 +52,7 @@ Jika berhasil terhubung, akan muncul log seperti ini:
 ```text
 [MQTT] Terhubung!
 [TikTok] Terhubung ke @herzg1209 (Room ID: ...)
-[INFO] Mode: SOLO (Gift 5C = 1 VIP, 6 VIP = 1 SROBOT/30C) | Cmd: !free, !vip, !sb, !char | Follow=YA, MinLike=1, Cooldown=30s
+[INFO] Mode: SOLO (Gift 5C = 1 VIP, 6 VIP = 1 SROBOT/30C) | Cmd: free, fan, vip, sb | Follow=YA, MinLike=1, Cooldown=30s
 ```
 
 > **Catatan:** Jika dijalankan sesaat sebelum Live dimulai, script akan otomatis mencoba menyambung ulang setiap 12 detik sampai Live terdeteksi aktif.
@@ -61,11 +61,11 @@ Jika berhasil terhubung, akan muncul log seperti ini:
 
 ## 3. Opsi Tambahan Saat Menjalankan Script
 
-- **Ubah minimal tap-tap/like untuk `!free`** (misal wajib minimal 10 like):
+- **Ubah minimal tap-tap/like untuk `free`** (misal wajib minimal 10 like):
   ```bash
   node tiktok-listener.js --user herzg1209 --room hervandisipada --min-likes 10
   ```
-- **Ubah cooldown anti-spam `!free`** (misal 45 detik per user):
+- **Ubah cooldown anti-spam `free`** (misal 45 detik per user):
   ```bash
   node tiktok-listener.js --user herzg1209 --room hervandisipada --cooldown 45
   ```
@@ -80,11 +80,11 @@ Jika berhasil terhubung, akan muncul log seperti ini:
 
 | Perintah / Aksi Penonton | Cara Kerja Otomatis |
 |---|---|
-| **`!free`** atau **`!free [char]`** | Masuk antrean **FREE** (1 match). Wajib **Follow host** + **Tap-Tap/Like**, anti-duplikat, boleh ikut ulang **15 menit** setelah kalah dari arena. Karakter terlarang/khusus VIP otomatis jadi `TBA`. |
+| **`free`** atau **`free [char]`** | Masuk antrean **FREE** (1 match). Jika nama sudah ada di antrean/tabungan, `free [char]` juga mengisi/mengganti karakter (tidak berlaku jika sudah di Arena). Wajib **Follow host** + **Tap-Tap/Like** saat daftar baru, boleh ikut ulang **15 menit** setelah kalah dari arena. Karakter terlarang/khusus VIP otomatis jadi `TBA`. |
+| **`fan`** atau **`fan [char]`** | Klaim **1x VIP gratis per hari** khusus anggota **Fan Club** (love oren). Otomatis masuk antrean VIP atau menambah +1 match di antrean/tabungan VIP jika sudah terdaftar. Jika sudah klaim hari ini, `fan [char]` masih bisa mengisi/mengganti char di antrean/tabungan (bukan Arena) dan muncul notifikasi jika sudah klaim. |
 | **Kirim GiftC** | **Otomatis masuk antrean VIP** (tanpa perlu komen dulu). **SOLO:** 5C = 1 VIP. **TIM:** 10C = 1 VIP. Jika sudah ada di VIP, jumlah match otomatis bertambah (dilacak lewat `@username`, tampil pakai Nama TikTok). |
-| **`!vip [char]`** | Mengisi/mengatur karakter untuk pemain yang sudah masuk antrean **VIP** lewat gift. |
-| **`!sb`** atau **`!sb [char]`** | Menukar **6 match VIP $\rightarrow$ 1 match SROBOT** (setara 30C SOLO / 60C TIM) secara otomatis jika match VIP mencukupi, sekaligus mengisi karakter jika ditulis. |
-| **`!char [char]`** | Mengganti karakter pemain yang sudah ada di antrean/arena/tabungan (tetap mengikuti aturan filter karakter tier masing-masing). |
+| **`vip [char]`** | Mengisi atau mengganti karakter untuk pemain yang sudah berada di antrean/tabungan **VIP** (tidak berlaku jika sudah di Arena). |
+| **`sb`** atau **`sb [char]`** | Menukar **6 match VIP $\rightarrow$ 1 match SROBOT** (setara 30C SOLO / 60C TIM) secara otomatis jika match VIP mencukupi, atau mengisi/mengganti karakter jika sudah di antrean/tabungan **SROBOT** (tidak berlaku jika sudah di Arena). |
 
 ---
 

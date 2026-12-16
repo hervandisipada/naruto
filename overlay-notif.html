@@ -128,6 +128,11 @@
       color: #ffffff;
     }
 
+    .notif-card[data-level="fan"] .notif-badge {
+      background: #f97316;
+      color: #ffffff;
+    }
+
     .notif-text-wrap {
       flex: 1 1 auto;
       min-width: 0;
@@ -190,6 +195,10 @@
 
     .notif-card[data-level="srobot"] .notif-progress-fill {
       background: #a855f7;
+    }
+
+    .notif-card[data-level="fan"] .notif-progress-fill {
+      background: #f97316;
     }
 
     @keyframes notifCountdown {
@@ -867,12 +876,12 @@
 
       if (urlParams.get('test') === '1') {
         const samples = [
+          { category: 'FAN', message: 'Sinta klaim gratis 1x VIP Fan Club → antrean VIP • Ketik: FAN/VIP nama karakter', level: 'fan' },
           { category: 'ANTREAN', message: 'Budi masuk antrean #1 (VIP 1x, ketik: VIP nama karakter untuk isi char)', level: 'vip' },
           { category: 'ANTREAN', message: 'Andi masuk antrean #2 (FREE 1x, Char: Naruto)', level: 'ok' },
           { category: 'CHAR', message: 'Budi memilih char: Tsunade', level: 'info' },
-          { category: 'MENANG', message: 'Andi menang! Win Streak jadi 3', level: 'vip' },
-          { category: 'TUTUP', message: 'Antrean FREE tutup sementara (yg sudah daftar tetap main)', level: 'danger' },
-          { category: 'COOLDOWN', message: 'Andi masih cooldown FREE, tunggu 4 menit lagi', level: 'warn' }
+          { category: 'FAN CLUB', message: 'Dodi keluar / berhenti dari Fan Club', level: 'warn' },
+          { category: 'UNFOLLOW', message: 'Eko berhenti mengikuti host', level: 'danger' }
         ];
         let idx = 0;
         setInterval(() => {

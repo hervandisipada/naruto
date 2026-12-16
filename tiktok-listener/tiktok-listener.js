@@ -74,6 +74,10 @@ const CHAT_EVENT = WebcastEvent.CHAT || 'chat';
 const FOLLOW_EVENT = WebcastEvent.FOLLOW || 'follow';
 const LIKE_EVENT = WebcastEvent.LIKE || 'like';
 const GIFT_EVENT = WebcastEvent.GIFT || 'gift';
+const MEMBER_EVENT = WebcastEvent.MEMBER || 'member';
+const SOCIAL_EVENT = WebcastEvent.SOCIAL || 'social';
+const FANS_CLUB_EVENT = WebcastEvent.FANS_CLUB || 'fansClub';
+const SUPER_FAN_EVENT = WebcastEvent.SUPER_FAN || 'superFan';
 const DISCONNECTED_EVENT = ControlEvent.DISCONNECTED || 'disconnected';
 const STREAM_END_EVENT = ControlEvent.STREAM_END || 'streamEnd';
 const ERROR_EVENT = ControlEvent.ERROR || 'error';
@@ -89,7 +93,11 @@ let latestStateData = null;
 const userCooldowns = new Map();
 const userLastFreeHadNoChar = new Map();
 const userLastFreeChar = new Map();
+const userLastFanCmdAt = new Map();
 const sessionFollowers = new Set();
+const sessionFanClubMembers = new Map();
+const userLastUnfollowNotifAt = new Map();
+const userLastFanLeaveNotifAt = new Map();
 const userLikeCounts = new Map();
 const userCoinBalances = new Map();
 
@@ -164,26 +172,142 @@ function extractUserIdentity(data) {
   return { uniqueId, nickname, userId, displayName, trackingId, followStatus };
 }
 
-function updateFollowCache(trackingId, followStatus) {
-  if (!trackingId || !Number.isFinite(followStatus)) return;
-  if (followStatus >= 1) {
-    sessionFollowers.add(trackingId);
-    if (sessionFollowers.size > 10000) {
-      const oldest = sessionFollowers.values().next().value;
-      sessionFollowers.delete(oldest);
+function extractFanClubStatus(data, userObj) {
+  const fc = userObj?.fansClub ?? userObj?.fansClubInfo ?? data?.fansClub ?? data?.fansClubInfo;
+  const fcData = fc?.data ?? fc;
+  const fcPrefer = fc?.preferData ?? {};
+  const levelRaw = fcData?.level ?? fcData?.fansLevel ?? fc?.level ?? fc?.fansLevel ?? fcPrefer?.level ?? 0;
+  const level = Number.isFinite(Number(levelRaw)) ? Number(levelRaw) : 0;
+  const statusRaw = fcData?.fansClubStatus ?? fcData?.status ?? fc?.fansClubStatus ?? fc?.status;
+  const status = statusRaw !== undefined && statusRaw !== null ? Number(statusRaw) : null;
+  const clubName = cleanText(fcData?.fansName ?? fcData?.fansClubName ?? fcData?.clubName ?? fc?.clubName ?? '', 40);
+
+  const badges = userObj?.badgeList ?? userObj?.badges ?? data?.badgeList ?? data?.badges;
+  let badgeHasFanClub = false;
+  let badgeFanLevel = 0;
+  if (Array.isArray(badges)) {
+    for (const b of badges) {
+      if (!b || typeof b !== 'object') continue;
+      const sceneType = Number(b.badgeSceneType ?? b.sceneType);
+      const textPattern = String(b.text?.defaultPattern ?? b.text?.key ?? b.combine?.str ?? '').toLowerCase();
+      const iconUri = String(b.icon?.uri ?? b.combine?.icon?.uri ?? b.image?.uri ?? '').toLowerCase();
+      const isModOrGifter = textPattern.includes('moderator') || iconUri.includes('moderator');
+      if (isModOrGifter) continue;
+      const isFanBadge =
+        sceneType === 8 ||
+        sceneType === 10 ||
+        iconUri.includes('fans') ||
+        iconUri.includes('fan_club') ||
+        iconUri.includes('heart_me') ||
+        textPattern.includes('fans') ||
+        textPattern.includes('fan_club');
+      if (isFanBadge) {
+        badgeHasFanClub = true;
+        const bLvl = Number(b.privilegeLogExtra?.level ?? b.level ?? 0);
+        if (Number.isFinite(bLvl) && bLvl > badgeFanLevel) badgeFanLevel = bLvl;
+      }
     }
-  } else if (followStatus === 0) {
-    sessionFollowers.delete(trackingId);
+  }
+
+  if (status === 0 && !badgeHasFanClub) {
+    return { known: true, isMember: false, level: 0, clubName };
+  }
+  if (level > 0 || status === 1 || badgeHasFanClub || Boolean(clubName && status !== 0)) {
+    return { known: true, isMember: true, level: Math.max(level, badgeFanLevel, 1), clubName };
+  }
+  if (fc !== undefined || Array.isArray(badges)) {
+    return { known: true, isMember: false, level: 0, clubName: '' };
+  }
+  return { known: false, isMember: false, level: 0, clubName: '' };
+}
+
+function isUserFanClubMember(trackingId, fcInfo) {
+  if (fcInfo && fcInfo.known) return fcInfo.isMember;
+  return sessionFanClubMembers.get(trackingId) === true;
+}
+
+function trimMapSize(map, maxSize = 10000) {
+  while (map.size > maxSize) {
+    const oldest = map.keys().next().value;
+    map.delete(oldest);
   }
 }
 
-function isUserFollowingHost(trackingId, followStatus) {
-  if (Number.isFinite(followStatus) && followStatus >= 1) return true;
-  return sessionFollowers.has(trackingId);
+function emitFanClubLeaveIfWasMember(trackingId, displayName, uniqueId) {
+  const wasFan = sessionFanClubMembers.get(trackingId) === true;
+  sessionFanClubMembers.set(trackingId, false);
+  if (!wasFan || !displayName) return;
+
+  const now = Date.now();
+  const lastAt = userLastFanLeaveNotifAt.get(trackingId) || 0;
+  if (now - lastAt < 60000) return;
+
+  userLastFanLeaveNotifAt.set(trackingId, now);
+  trimMapSize(userLastFanLeaveNotifAt, 5000);
+  console.log(`[FAN KELUAR] ${displayName} (@${uniqueId || trackingId}) keluar / berhenti dari Fan Club`);
+  publishJoinPayload({
+    action: 'fan_club_leave',
+    displayName,
+    trackingId,
+    char: '',
+    tier: '',
+    matches: 0
+  });
+}
+
+function processUserStatusChanges(identity, data, { trustMissingFanBadge = false, checkUnfollow = true } = {}) {
+  const { uniqueId, displayName, trackingId, followStatus } = identity;
+  if (!trackingId) return { fcInfo: { known: false, isMember: false, level: 0 } };
+
+  // 1. Follow / Unfollow host tracking
+  if (Number.isFinite(followStatus)) {
+    if (followStatus >= 1) {
+      sessionFollowers.add(trackingId);
+      if (sessionFollowers.size > 10000) {
+        const oldest = sessionFollowers.values().next().value;
+        sessionFollowers.delete(oldest);
+      }
+    } else if (followStatus === 0 && checkUnfollow) {
+      const wasFollowing = sessionFollowers.has(trackingId);
+      sessionFollowers.delete(trackingId);
+      if (wasFollowing && displayName) {
+        const now = Date.now();
+        const lastAt = userLastUnfollowNotifAt.get(trackingId) || 0;
+        if (now - lastAt >= 60000) {
+          userLastUnfollowNotifAt.set(trackingId, now);
+          trimMapSize(userLastUnfollowNotifAt, 5000);
+          console.log(`[UNFOLLOW] ${displayName} (@${uniqueId || trackingId}) berhenti mengikuti host`);
+          publishJoinPayload({
+            action: 'user_unfollow',
+            displayName,
+            trackingId,
+            char: '',
+            tier: '',
+            matches: 0
+          });
+        }
+      }
+    }
+  }
+
+  // 2. Fan Club join / leave tracking
+  const userObj = data?.user || data || {};
+  const fcInfo = extractFanClubStatus(data, userObj);
+  if (fcInfo.known) {
+    if (fcInfo.isMember) {
+      sessionFanClubMembers.set(trackingId, true);
+      trimMapSize(sessionFanClubMembers, 10000);
+    } else if (trustMissingFanBadge || userObj?.fansClub !== undefined || data?.fansClub !== undefined) {
+      emitFanClubLeaveIfWasMember(trackingId, displayName, uniqueId);
+    }
+  }
+
+  return { fcInfo };
 }
 
 function handleFollowEvent(data) {
-  const { displayName, uniqueId, trackingId } = extractUserIdentity(data);
+  const identity = extractUserIdentity(data);
+  const { displayName, uniqueId, trackingId } = identity;
   if (!trackingId) return;
   const isNew = !sessionFollowers.has(trackingId);
   sessionFollowers.add(trackingId);
@@ -194,12 +318,49 @@ function handleFollowEvent(data) {
   if (isNew && displayName) {
     console.log(`[FOLLOW] ${displayName} (@${uniqueId || trackingId}) baru saja follow host`);
   }
+  processUserStatusChanges(identity, data, { trustMissingFanBadge: false, checkUnfollow: false });
+}
+
+function handleSocialEvent(data) {
+  const identity = extractUserIdentity(data);
+  if (!identity.trackingId) return;
+  const actionType = String(data?.displayType ?? data?.action ?? '').toLowerCase();
+  if (actionType.includes('follow') && !actionType.includes('unfollow')) {
+    sessionFollowers.add(identity.trackingId);
+  }
+  processUserStatusChanges(identity, data, { trustMissingFanBadge: false, checkUnfollow: false });
+}
+
+function handleMemberEvent(data) {
+  const identity = extractUserIdentity(data);
+  if (!identity.trackingId) return;
+  processUserStatusChanges(identity, data, { trustMissingFanBadge: true });
+}
+
+function handleFansClubEvent(data) {
+  const identity = extractUserIdentity(data);
+  const { displayName, uniqueId, trackingId } = identity;
+  if (!trackingId) return;
+  const { fcInfo } = processUserStatusChanges(identity, data, { trustMissingFanBadge: true, checkUnfollow: false });
+  const rawType = String(data?.type ?? data?.action ?? data?.displayType ?? '').toLowerCase();
+  if (rawType.includes('leave') || rawType.includes('quit') || rawType.includes('exit')) {
+    emitFanClubLeaveIfWasMember(trackingId, displayName, uniqueId);
+    return;
+  }
+  if (!fcInfo.known || fcInfo.isMember) {
+    sessionFanClubMembers.set(trackingId, true);
+    trimMapSize(sessionFanClubMembers, 10000);
+    if (displayName) {
+      console.log(`[FAN CLUB] ${displayName} (@${uniqueId || trackingId}) tergabung / aktif di Fan Club`);
+    }
+  }
 }
 
 function handleLikeEvent(data) {
-  const { displayName, uniqueId, trackingId, followStatus } = extractUserIdentity(data);
+  const identity = extractUserIdentity(data);
+  const { displayName, uniqueId, trackingId } = identity;
   if (!trackingId) return;
-  updateFollowCache(trackingId, followStatus);
+  processUserStatusChanges(identity, data, { trustMissingFanBadge: false });
 
   const rawDelta = Number(data?.likeCount ?? data?.count ?? 1);
   const delta = Number.isFinite(rawDelta) && rawDelta > 0 ? rawDelta : 1;
@@ -217,7 +378,12 @@ function handleLikeEvent(data) {
   }
 }
 
-function publishJoinPayload({ action, displayName, trackingId, char, tier, matches, onPublished, onFailed }) {
+function isUserFollowingHost(trackingId, followStatus) {
+  if (Number.isFinite(followStatus) && followStatus >= 1) return true;
+  return sessionFollowers.has(trackingId);
+}
+
+function publishJoinPayload({ action, displayName, trackingId, char, tier, matches, extra, onPublished, onFailed }) {
   if (!mqttClient.connected) {
     console.warn(`[SKIP] MQTT belum terhubung, aksi ${action} untuk ${displayName} tidak terkirim.`);
     if (onFailed) onFailed();
@@ -232,6 +398,7 @@ function publishJoinPayload({ action, displayName, trackingId, char, tier, match
     char: char || '',
     tier,
     matches,
+    ...(extra && typeof extra === 'object' ? extra : {}),
     ts: now,
     msgId: `${now}-${Math.random().toString(36).slice(2, 8)}`
   };
@@ -247,9 +414,10 @@ function publishJoinPayload({ action, displayName, trackingId, char, tier, match
 }
 
 function handleGiftEvent(data) {
-  const { displayName, uniqueId, trackingId, followStatus } = extractUserIdentity(data);
+  const identity = extractUserIdentity(data);
+  const { displayName, uniqueId, trackingId } = identity;
   if (!trackingId || !displayName) return;
-  updateFollowCache(trackingId, followStatus);
+  processUserStatusChanges(identity, data, { trustMissingFanBadge: false });
 
   const giftType = data?.giftDetails?.giftType ?? data?.gift?.type ?? data?.extendedGiftInfo?.type ?? data?.giftType;
   const repeatEnd = Boolean(data?.repeatEnd);
@@ -274,6 +442,11 @@ function handleGiftEvent(data) {
     40
   ) || 'Gift';
   const totalCoins = Math.max(0, diamondCount) * repeatCount;
+  if (giftName.toLowerCase().includes('heart me')) {
+    sessionFanClubMembers.set(trackingId, true);
+    trimMapSize(sessionFanClubMembers, 10000);
+    console.log(`[HEART ME] ${displayName} (@${uniqueId || trackingId}) kirim ${repeatCount}x ${giftName} (Fan Club aktif)`);
+  }
   if (totalCoins <= 0) return;
 
   const prevCoins = userCoinBalances.get(trackingId) || 0;
@@ -320,6 +493,11 @@ function parseChatCommand(comment) {
   const vipMatch = comment.match(/^vip\s+([\s\S]+)$/i);
   if (vipMatch) {
     return { action: 'set_char', char: cleanText(vipMatch[1] || '', 80) };
+  }
+
+  const fanMatch = comment.match(/^fan(?:\s+([\s\S]+))?$/i);
+  if (fanMatch) {
+    return { action: 'fan_claim', char: cleanText(fanMatch[1] || '', 80) };
   }
 
   const freeMatch = comment.match(/^free(?:\s+([\s\S]+))?$/i);
@@ -387,14 +565,43 @@ function scheduleTikTokReconnect(reason) {
 }
 
 function handleChatMessage(data) {
-  const { uniqueId, displayName, trackingId, followStatus } = extractUserIdentity(data);
+  const identity = extractUserIdentity(data);
+  const { uniqueId, displayName, trackingId, followStatus } = identity;
   const comment = String(data?.comment ?? data?.content ?? '').trim();
   if (!comment || !displayName || !trackingId) return;
 
-  updateFollowCache(trackingId, followStatus);
+  const { fcInfo } = processUserStatusChanges(identity, data, { trustMissingFanBadge: true });
 
   const cmd = parseChatCommand(comment);
   if (!cmd) return;
+
+  if (cmd.action === 'fan_claim') {
+    const now = Date.now();
+    const lastFanAt = userLastFanCmdAt.get(trackingId) || 0;
+    if (now - lastFanAt < 2000) return;
+    userLastFanCmdAt.set(trackingId, now);
+    trimMapSize(userLastFanCmdAt, 1000);
+
+    const isFan = isUserFanClubMember(trackingId, fcInfo);
+    publishJoinPayload({
+      action: 'fan_claim',
+      displayName,
+      trackingId,
+      char: cmd.char,
+      tier: 'vip',
+      matches: 1,
+      extra: {
+        isFanClub: isFan,
+        fanLevel: fcInfo.level || 0
+      },
+      onPublished: () => {
+        console.log(
+          `[FAN CLAIM] ${displayName} (@${uniqueId || trackingId}) | FanClub=${isFan ? `YA (Lv.${fcInfo.level || 1})` : 'TIDAK'} | Char: ${cmd.char || '(TBA)'}`
+        );
+      }
+    });
+    return;
+  }
 
   if (cmd.action === 'set_char') {
     if (!cmd.char) return;
@@ -508,6 +715,10 @@ async function connectTikTok() {
   tiktokConnection.on(FOLLOW_EVENT, handleFollowEvent);
   tiktokConnection.on(LIKE_EVENT, handleLikeEvent);
   tiktokConnection.on(GIFT_EVENT, handleGiftEvent);
+  tiktokConnection.on(MEMBER_EVENT, handleMemberEvent);
+  tiktokConnection.on(SOCIAL_EVENT, handleSocialEvent);
+  tiktokConnection.on(FANS_CLUB_EVENT, handleFansClubEvent);
+  tiktokConnection.on(SUPER_FAN_EVENT, handleFansClubEvent);
 
   tiktokConnection.on(DISCONNECTED_EVENT, () => {
     scheduleTikTokReconnect('Koneksi terputus');
@@ -526,7 +737,7 @@ async function connectTikTok() {
     const vipPrice = MODE_VIP_COIN_PRICES[currentGameMode] || MODE_VIP_COIN_PRICES.solo;
     console.log(`[TikTok] Terhubung ke @${TIKTOK_USERNAME} (Room ID: ${state?.roomId || '-'})`);
     console.log(
-      `[INFO] Mode: ${currentGameMode.toUpperCase()} (Gift ${vipPrice}C = 1 VIP, 6 VIP = 1 SROBOT/${vipPrice * 6}C) | Cmd: free, vip, sb | Follow=${REQUIRE_FOLLOW ? 'YA' : 'TIDAK'}, MinLike=${MIN_LIKES_REQUIRED}, Cooldown=${COOLDOWN_SECONDS}s`
+      `[INFO] Mode: ${currentGameMode.toUpperCase()} (Gift ${vipPrice}C = 1 VIP, 6 VIP = 1 SROBOT/${vipPrice * 6}C) | Cmd: free, fan, vip, sb | Follow=${REQUIRE_FOLLOW ? 'YA' : 'TIDAK'}, MinLike=${MIN_LIKES_REQUIRED}, Cooldown=${COOLDOWN_SECONDS}s`
     );
   } catch (err) {
     scheduleTikTokReconnect(`Gagal terhubung (${err?.message || 'stream mungkin belum live'})`);
