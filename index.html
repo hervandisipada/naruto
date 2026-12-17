@@ -1796,7 +1796,6 @@
         </div>
         <p class="instructions" style="margin-bottom: 8px;">Tambahkan 1 atau beberapa challenge. Di overlay tampil 1 baris: <code>1. ... | 2. ...</code></p>
         <div id="challenge-list-editor" style="display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px;"></div>
-        <div id="challenge-preview-line" style="display: none; font-size: 0.78rem; color: var(--text-muted); background: var(--panel-subtle); border: 1px solid var(--border-color); border-radius: 6px; padding: 6px 8px; margin-bottom: 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;"></div>
         <div style="display: flex; gap: 8px; margin-bottom: 12px;">
           <button type="button" class="btn btn-primary" style="flex: 1;" onclick="saveChallenges()">Simpan Challenge</button>
           <button type="button" class="btn btn-danger" onclick="clearChallenges()" title="Hapus semua challenge">Hapus CL</button>
@@ -5162,25 +5161,28 @@
       return list.find(p => isSamePlayerIdentityInTier(p, normName, tiktokId, tierLabel)) || null;
     }
 
-    function addVipMatchesToSaved(playerName, charName, rewardMatches, modeData = state) {
+    function addVipMatchesToSaved(playerName, charName, rewardMatches, modeData = state, tiktokId = '') {
       if (!Array.isArray(modeData.saved)) modeData.saved = [];
-      const existingVip = findMatchingTierPlayer(modeData.saved, playerName, 'VIP');
+      const existingVip = findMatchingTierPlayer(modeData.saved, playerName, 'VIP', tiktokId);
       if (existingVip) {
         existingVip.matchesLeft = (Number(existingVip.matchesLeft) || 0) + rewardMatches;
         if ((!existingVip.char || existingVip.char === '-') && charName && charName !== '-') {
           existingVip.char = charName;
         }
+        if (tiktokId && !existingVip.tiktokId) existingVip.tiktokId = tiktokId;
         if (!existingVip.savedAt) existingVip.savedAt = Date.now();
       } else {
-        modeData.saved.push({
-          id: `ws10-vip-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+        const newSaved = {
+          id: `ws-vip-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
           name: playerName,
           char: charName && charName !== '-' ? charName : 'TBA',
           matchesLeft: rewardMatches,
           ws: 0,
           type: 'VIP',
           savedAt: Date.now()
-        });
+        };
+        if (tiktokId) newSaved.tiktokId = tiktokId;
+        modeData.saved.push(newSaved);
       }
       sortSaved(modeData);
     }
@@ -5201,6 +5203,26 @@
         showToast(`🏆 ${winner.name} (FREE) mencapai 5 WS! Otomatis dapat +1× VIP saat kalah nanti (${activeModeLabel}).`);
       }
 
+      // Challenge VIP WS 5: +2x VIP otomatis
+      if (winnerTier === 'VIP' && winner.ws === 5) {
+        winner.bonusBase = Number(winner.matchesLeft) || 0;
+        winner.bonusAmount = 2;
+        winner.bonusLabel = '+2 VIP';
+        winner.bonusAnimUntil = Date.now() + 5000;
+        winner.matchesLeft = winner.bonusBase + 2;
+        showToast(`🏆 ${winner.name} (VIP) mencapai 5 WS! +2× VIP otomatis ditambahkan (${activeModeLabel}).`);
+      }
+
+      // Challenge SB (SROBOT) WS 5: +3x VIP otomatis ke Tabungan
+      if (winnerTier === 'SB' && winner.ws === 5) {
+        winner.bonusBase = Number(winner.matchesLeft) || 0;
+        winner.bonusAmount = 0;
+        winner.bonusLabel = '+3 VIP';
+        winner.bonusAnimUntil = Date.now() + 5000;
+        addVipMatchesToSaved(winner.name, winner.char, 3, state, winner.tiktokId || '');
+        showToast(`🏆 ${winner.name} (SROBOT) mencapai 5 WS! +3× VIP masuk ke Tabungan ${activeModeLabel}.`);
+      }
+
       if (winner.ws % 10 !== 0) return;
       const rewardMatches = 10;
 
@@ -5210,7 +5232,7 @@
 
       if (winnerTier === 'SB') {
         winner.bonusAmount = 0;
-        addVipMatchesToSaved(winner.name, winner.char, rewardMatches, state);
+        addVipMatchesToSaved(winner.name, winner.char, rewardMatches, state, winner.tiktokId || '');
         showToast(`🏆 ${winner.name} mencapai ${winner.ws} WS! +${rewardMatches}× VIP masuk ke Tabungan ${activeModeLabel}.`);
       } else {
         winner.bonusAmount = rewardMatches;
@@ -5865,26 +5887,6 @@
         : [''];
     }
 
-    function formatChallengesSingleLine(list) {
-      const items = (Array.isArray(list) ? list : [])
-        .map(c => String(c || '').replace(/\s*[\r\n]+\s*/g, ' ').trim())
-        .filter(Boolean);
-      return items.map((c, idx) => `${idx + 1}. ${c}`).join(' | ');
-    }
-
-    function updateChallengePreview() {
-      const previewEl = document.getElementById('challenge-preview-line');
-      if (!previewEl) return;
-      const line = formatChallengesSingleLine(challengeDrafts);
-      if (line) {
-        previewEl.textContent = `CL : ${line}`;
-        previewEl.style.display = 'block';
-      } else {
-        previewEl.textContent = '';
-        previewEl.style.display = 'none';
-      }
-    }
-
     function renderChallengeAdmin(force = false) {
       const container = document.getElementById('challenge-list-editor');
       if (!container) return;
@@ -5915,7 +5917,6 @@
         input.dataset.challengeIdx = String(idx);
         input.oninput = (e) => {
           challengeDrafts[idx] = e.target.value;
-          updateChallengePreview();
         };
         input.onkeydown = (e) => {
           if (e.key === 'Enter') {
@@ -5950,7 +5951,6 @@
         row.append(numBadge, input, upBtn, downBtn, delBtn);
         container.appendChild(row);
       });
-      updateChallengePreview();
     }
 
     function addChallengeItem() {
