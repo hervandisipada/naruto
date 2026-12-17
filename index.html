@@ -5192,35 +5192,35 @@
       const winnerTier = getTierLabel(winner.type);
       const activeModeLabel = appData.mode.toUpperCase();
 
-      // Challenge FREE WS 5: +1x VIP (diakumulasikan / diubah ke VIP saat kalah)
-      if (winnerTier === 'FREE' && winner.ws === 5) {
-        winner.ws5VipRewarded = true;
+      // Challenge FREE WS 7: +1x VIP (diakumulasikan / diubah ke VIP saat kalah)
+      if (winnerTier === 'FREE' && winner.ws === 7) {
+        winner.ws7VipRewarded = true;
         winner.bonusBase = Number(winner.matchesLeft) || 0;
         winner.bonusAmount = 1;
         winner.bonusLabel = '+1 VIP';
         winner.bonusAnimUntil = Date.now() + 5000;
         winner.matchesLeft = winner.bonusBase + 1;
-        showToast(`🏆 ${winner.name} (FREE) mencapai 5 WS! Otomatis dapat +1× VIP saat kalah nanti (${activeModeLabel}).`);
+        showToast(`🏆 ${winner.name} (FREE) mencapai 7 WS! Otomatis dapat +1× VIP saat kalah nanti (${activeModeLabel}).`);
       }
 
-      // Challenge VIP WS 5: +2x VIP otomatis
-      if (winnerTier === 'VIP' && winner.ws === 5) {
+      // Challenge VIP WS 7: +2x VIP otomatis
+      if (winnerTier === 'VIP' && winner.ws === 7) {
         winner.bonusBase = Number(winner.matchesLeft) || 0;
         winner.bonusAmount = 2;
         winner.bonusLabel = '+2 VIP';
         winner.bonusAnimUntil = Date.now() + 5000;
         winner.matchesLeft = winner.bonusBase + 2;
-        showToast(`🏆 ${winner.name} (VIP) mencapai 5 WS! +2× VIP otomatis ditambahkan (${activeModeLabel}).`);
+        showToast(`🏆 ${winner.name} (VIP) mencapai 7 WS! +2× VIP otomatis ditambahkan (${activeModeLabel}).`);
       }
 
-      // Challenge SB (SROBOT) WS 5: +3x VIP otomatis ke Tabungan
-      if (winnerTier === 'SB' && winner.ws === 5) {
+      // Challenge SB (SROBOT) WS 7: +3x VIP otomatis ke Tabungan
+      if (winnerTier === 'SB' && winner.ws === 7) {
         winner.bonusBase = Number(winner.matchesLeft) || 0;
         winner.bonusAmount = 0;
         winner.bonusLabel = '+3 VIP';
         winner.bonusAnimUntil = Date.now() + 5000;
         addVipMatchesToSaved(winner.name, winner.char, 3, state, winner.tiktokId || '');
-        showToast(`🏆 ${winner.name} (SROBOT) mencapai 5 WS! +3× VIP masuk ke Tabungan ${activeModeLabel}.`);
+        showToast(`🏆 ${winner.name} (SROBOT) mencapai 7 WS! +3× VIP masuk ke Tabungan ${activeModeLabel}.`);
       }
 
       if (winner.ws % 10 !== 0) return;
@@ -5266,7 +5266,7 @@
         return;
       }
 
-      // 1. UPDATE WINNER & CHALLENGE WS5 FREE / WS10 (+10x VIP DI MODE YANG SEDANG DIMAINKAN)
+      // 1. UPDATE WINNER & CHALLENGE WS7 / WS10 (+10x VIP DI MODE YANG SEDANG DIMAINKAN)
       winner.ws += 1; // Win streak bertambah
       applyWsChallengeReward(winner);
 
@@ -5276,15 +5276,15 @@
       // 2. UPDATE LOSER
       recordFreeLossCooldown(loser);
       const prevLoserWs = Number(loser.ws) || 0;
-      const convertedFreeToVip = getTierLabel(loser.type) === 'FREE' && prevLoserWs >= 5;
+      const convertedFreeToVip = getTierLabel(loser.type) === 'FREE' && prevLoserWs >= 7;
       if (convertedFreeToVip) {
         loser.type = 'VIP';
-        if (!loser.ws5VipRewarded && (Number(loser.matchesLeft) || 0) <= 0) {
+        if (!loser.ws7VipRewarded && (Number(loser.matchesLeft) || 0) <= 0) {
           loser.matchesLeft = 1;
         }
       }
       loser.ws = 0; // WS reset ke 0 karena kalah
-      delete loser.ws5VipRewarded;
+      delete loser.ws7VipRewarded;
       delete loser.bonusBase;
       delete loser.bonusAmount;
       delete loser.bonusLabel;
@@ -5341,7 +5341,7 @@
             if (existingSavedVip) {
               existingSavedVip.matchesLeft = (Number(existingSavedVip.matchesLeft) || 0) + (Number(loser.matchesLeft) || 0);
               if (convertedFreeToVip) {
-                showToast(`💎 ${loser.name} WS5 FREE → +${loser.matchesLeft}× VIP diakumulasikan ke Tabungan (Total: ${existingSavedVip.matchesLeft}× VIP).`);
+                showToast(`💎 ${loser.name} WS7 FREE → +${loser.matchesLeft}× VIP diakumulasikan ke Tabungan (Total: ${existingSavedVip.matchesLeft}× VIP).`);
               }
             } else {
               loser.savedAt = Date.now();
