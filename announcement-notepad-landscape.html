@@ -128,13 +128,17 @@
       gap: 18px;
     }
 
-    .np-meta-right {
+    .np-meta-left {
+      min-width: 0;
       display: flex;
       align-items: center;
       gap: 10px;
+      padding-left: 8px;
       font-family: Consolas, "Cascadia Mono", "Courier New", monospace;
       font-size: 26px;
       font-weight: 900;
+      white-space: nowrap;
+      overflow: hidden;
     }
 
     .np-alert-inline {
@@ -190,13 +194,12 @@
 
     .np-top-banner {
       flex: 0 0 auto;
-      display: flex;
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
       align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 3px 8px;
+      gap: 14px;
+      padding: 3px 0;
       background: var(--win-line-hi);
-      border-left: 3px solid #ffffff;
       font-size: 26px;
       line-height: 1.15;
       font-weight: 900;
@@ -243,7 +246,6 @@
       padding: 2px 10px;
       background: rgba(255, 255, 255, .03);
       border: 1px solid rgba(255, 255, 255, .6);
-      border-left: 4px solid #ffffff;
       border-radius: 4px;
     }
 
@@ -304,27 +306,60 @@
       gap: 8px;
       padding: 2px 4px;
       border-bottom: 1px solid var(--win-rule);
-      font-size: var(--uniform-body-size, 40px);
+      font-size: var(--uniform-body-size, 26px);
       line-height: 1.12;
       font-weight: 900;
       white-space: nowrap;
     }
 
-    .character-list {
-      min-height: 0;
-      flex: 1 1 auto;
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-      overflow: hidden;
-      list-style: none;
-      padding: 2px 4px;
+    .np-sec-head.np-top-char-head {
+      border-bottom: 0;
+      border-left: 1px dashed var(--win-rule);
+      padding: 0 4px 0 14px;
+      font-size: var(--uniform-body-size, 26px);
     }
 
-    .character-list li {
+    .character-list-stage {
+      position: relative;
+      min-height: 0;
+      flex: 1 1 auto;
+      overflow: hidden;
+    }
+
+    .character-slide {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 2px;
+      list-style: none;
+      padding: 2px 4px;
+      margin: 0;
+      overflow: hidden;
+      will-change: transform, opacity;
+      transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.34s ease;
+    }
+
+    .character-slide.enter-from-right {
+      transform: translateX(100%);
+      opacity: 0;
+    }
+
+    .character-slide.is-active {
+      transform: translateX(0);
+      opacity: 1;
+    }
+
+    .character-slide.leave-to-left {
+      transform: translateX(-100%);
+      opacity: 0;
+    }
+
+    .character-slide li {
       flex: 0 0 auto;
-      font-size: var(--uniform-body-size, 40px);
-      line-height: 1.15;
+      font-size: var(--char-slide-size, 28px);
+      line-height: 1.12;
       font-weight: 800;
       white-space: nowrap;
       overflow: hidden;
@@ -332,7 +367,7 @@
       padding: 2px 4px;
     }
 
-    .character-list li:nth-child(even) {
+    .character-slide li:nth-child(even) {
       background: rgba(255, 255, 255, .035);
     }
 
@@ -438,14 +473,17 @@
     <!-- Main Editor Body -->
     <div class="np-editor">
       <div class="np-top-banner">
-        <span>WS10 = 10× VIP</span>
-        <div class="np-meta-right">
+        <div class="np-meta-left">
           <span id="mode-badge">MODE: SOLO</span>
           <span>|</span>
           <span class="np-alert-inline">
             <span>ALERT/MEDIASHARE:</span>
             <span class="alert-on-badge">ON</span>
           </span>
+        </div>
+        <div class="np-sec-head np-top-char-head">
+          <span>[CHAR VIP / SROBOT]</span>
+          <span id="char-count-badge">1/3</span>
         </div>
       </div>
 
@@ -486,12 +524,13 @@
             <div class="np-block-head">
               <span class="np-tag">[VIP]</span>
               <span id="vip-price">1x = 5C / 1k</span>
-              <span>•</span>
+            </div>
+            <div class="np-block-line">
               <span>Ketik:</span>
               <span class="np-cmd-inline" id="vip-cmd">VIP nama karakter</span>
             </div>
             <div class="np-block-line">
-              <span id="vip-example">Contoh: VIP Tsunade</span>
+              <span id="vip-example">Contoh: VIP Shisui</span>
             </div>
           </div>
 
@@ -511,31 +550,31 @@
         </section>
 
         <section class="np-right-col" aria-label="Daftar karakter VIP dan SROBOT">
-          <div class="np-sec-head">
-            <span>[CHAR VIP / SROBOT]</span>
-            <span>19 Char</span>
+          <div id="character-list-stage" class="character-list-stage">
+            <ul id="character-list-source" class="character-slide is-active">
+              <li>Darui (Semua)</li>
+              <li>Gaara (Boruto)</li>
+              <li>Guy PDS / Malam</li>
+              <li>Hanzou</li>
+              <li>Hashirama Edo</li>
+              <li>Ino (Kecil)</li>
+              <li>Kabuto Sage</li>
+              <li>Kakashi DMS</li>
+              <li>Kawaki (Biasa)</li>
+              <li>Kiba (Semua)</li>
+              <li>Lee (Semua)</li>
+              <li>Madara Nopas / Rein</li>
+              <li>Minato (Edo Tensei)</li>
+              <li>Mitsuki</li>
+              <li>Raikage Ketiga</li>
+              <li>Rasa (Kazekage 4)</li>
+              <li>Sai (Semua)</li>
+              <li>Sarada (Kanan)</li>
+              <li>Sasuke Kirin</li>
+              <li>Sasuke MSA</li>
+              <li>Shisui</li>
+            </ul>
           </div>
-          <ul class="character-list">
-            <li>- Darui (Semua)</li>
-            <li>- Gaara (Boruto)</li>
-            <li>- Guy PDS / Malam</li>
-            <li>- Hanzou</li>
-            <li>- Hashirama (Edo Tensei)</li>
-            <li>- Ino (Kecil)</li>
-            <li>- Kabuto Sage</li>
-            <li>- Kakashi DMS</li>
-            <li>- Kiba (Semua)</li>
-            <li>- Lee (Semua)</li>
-            <li>- Minato (Edo Tensei)</li>
-            <li>- Mitsuki</li>
-            <li>- Raikage Ketiga</li>
-            <li>- Rasa (Kazekage 4)</li>
-            <li>- Sai (Semua)</li>
-            <li>- Sarada (Kanan)</li>
-            <li>- Sasuke Kirin</li>
-            <li>- Sasuke MSA</li>
-            <li>- Shisui</li>
-          </ul>
           <div class="np-banned">CHAR BANNED: KONOHAMARU</div>
         </section>
       </div>
@@ -571,57 +610,138 @@
 
   <script>
     (() => {
-      const characterList = document.querySelector('.character-list');
-      const pauseDuration = 2000;
-      const speed = 56;
-      let phase = 'start-pause';
-      let phaseStartedAt = null;
-      let startTime = null;
-      let frameId = null;
+      const stage = document.getElementById('character-list-stage');
+      const sourceList = document.getElementById('character-list-source');
+      const countBadge = document.getElementById('char-count-badge');
+      if (!stage || !sourceList) return;
 
-      const restart = () => {
-        characterList.scrollTop = 0;
-        phase = 'start-pause';
-        phaseStartedAt = null;
-        startTime = null;
-        if (frameId !== null) cancelAnimationFrame(frameId);
-        frameId = requestAnimationFrame(animate);
+      const ITEMS_PER_SLIDE = 7;
+      const ROTATE_INTERVAL_MS = 5000;
+
+      const rawNames = Array.from(sourceList.querySelectorAll('li'))
+        .map(li => li.textContent.replace(/^\s*(?:\d+\.\s*|-\s*)/, '').trim())
+        .filter(Boolean);
+
+      const numberedNames = rawNames.map((name, idx) => `${idx + 1}. ${name}`);
+      const slides = [];
+      for (let i = 0; i < numberedNames.length; i += ITEMS_PER_SLIDE) {
+        slides.push(numberedNames.slice(i, i + ITEMS_PER_SLIDE));
+      }
+
+      if (slides.length === 0) return;
+
+      const buildSlideEl = (items, initialClass) => {
+        const ul = document.createElement('ul');
+        ul.className = `character-slide ${initialClass}`;
+        items.forEach(text => {
+          const li = document.createElement('li');
+          li.textContent = text;
+          ul.appendChild(li);
+        });
+        return ul;
       };
 
-      const animate = timestamp => {
-        const maxScroll = characterList.scrollHeight - characterList.clientHeight;
-        if (maxScroll <= 0) {
-          characterList.scrollTop = 0;
-          frameId = null;
+      const updateBadge = idx => {
+        if (!countBadge) return;
+        countBadge.textContent = `${idx + 1}/${slides.length}`;
+      };
+
+      const fitUniformCharSize = () => {
+        if (!stage) return;
+        const availableH = stage.clientHeight;
+        const availableW = stage.clientWidth;
+        if (!availableH || !availableW) return;
+
+        const probe = document.createElement('ul');
+        probe.className = 'character-slide';
+        probe.style.visibility = 'hidden';
+        probe.style.pointerEvents = 'none';
+        probe.style.transition = 'none';
+        probe.style.transform = 'none';
+        probe.style.opacity = '0';
+
+        // Baris 7 item terisi + semua teks terpanjang agar ukuran seragam di semua slide
+        const longestSample = numberedNames.slice().sort((a, b) => b.length - a.length).slice(0, ITEMS_PER_SLIDE);
+        while (longestSample.length < ITEMS_PER_SLIDE) longestSample.push('1. Char');
+        longestSample.forEach(text => {
+          const li = document.createElement('li');
+          li.textContent = text;
+          probe.appendChild(li);
+        });
+        stage.appendChild(probe);
+
+        let size = 36;
+        stage.style.setProperty('--char-slide-size', `${size}px`);
+        const fitsAll = () => {
+          if (probe.scrollHeight > availableH + 1) return false;
+          const items = Array.from(probe.children);
+          return !items.some(li => li.scrollWidth > li.clientWidth + 1);
+        };
+        while (!fitsAll() && size > 15) {
+          size -= 0.5;
+          stage.style.setProperty('--char-slide-size', `${size}px`);
+        }
+
+        probe.remove();
+      };
+
+      let currentSlideIdx = 0;
+      stage.innerHTML = '';
+      const firstSlide = buildSlideEl(slides[0], 'is-active');
+      stage.appendChild(firstSlide);
+      updateBadge(0);
+      requestAnimationFrame(fitUniformCharSize);
+
+      const showSlide = (nextIdx, animate) => {
+        if (!animate || stage.children.length === 0) {
+          stage.innerHTML = '';
+          const slideEl = buildSlideEl(slides[nextIdx], 'is-active');
+          stage.appendChild(slideEl);
+          updateBadge(nextIdx);
+          requestAnimationFrame(fitUniformCharSize);
           return;
         }
-        if (phaseStartedAt === null) phaseStartedAt = timestamp;
-        if (phase === 'start-pause') {
-          if (timestamp - phaseStartedAt >= pauseDuration) {
-            phase = 'scrolling';
-            phaseStartedAt = timestamp;
-            startTime = timestamp;
-          }
-        } else if (phase === 'scrolling') {
-          const distance = ((timestamp - startTime) / 1000) * speed;
-          if (distance >= maxScroll) {
-            characterList.scrollTop = maxScroll;
-            phase = 'bottom-pause';
-            phaseStartedAt = timestamp;
-          } else {
-            characterList.scrollTop = distance;
-          }
-        } else if (timestamp - phaseStartedAt >= pauseDuration) {
-          characterList.scrollTop = 0;
-          phase = 'start-pause';
-          phaseStartedAt = timestamp;
-        }
-        frameId = requestAnimationFrame(animate);
+
+        const oldSlides = Array.from(stage.children);
+        const nextSlide = buildSlideEl(slides[nextIdx], 'enter-from-right');
+        stage.appendChild(nextSlide);
+        void nextSlide.offsetWidth;
+
+        requestAnimationFrame(() => {
+          oldSlides.forEach(oldEl => {
+            oldEl.classList.remove('is-active', 'enter-from-right');
+            oldEl.classList.add('leave-to-left');
+          });
+          nextSlide.classList.remove('enter-from-right');
+          nextSlide.classList.add('is-active');
+        });
+
+        updateBadge(nextIdx);
+
+        setTimeout(() => {
+          oldSlides.forEach(oldEl => {
+            if (oldEl.parentElement === stage) oldEl.remove();
+          });
+        }, 460);
       };
 
-      window.addEventListener('load', restart);
-      window.addEventListener('resize', restart);
-      restart();
+      const fitActiveSlides = () => {
+        fitUniformCharSize();
+      };
+      window.__fitCharSlides = fitActiveSlides;
+
+      window.addEventListener('load', fitActiveSlides);
+      window.addEventListener('resize', fitActiveSlides);
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(fitActiveSlides);
+      }
+
+      if (slides.length > 1) {
+        setInterval(() => {
+          currentSlideIdx = (currentSlideIdx + 1) % slides.length;
+          showSlide(currentSlideIdx, true);
+        }, ROTATE_INTERVAL_MS);
+      }
     })();
   </script>
 
@@ -721,7 +841,7 @@
           fanCmd: 'FAN',
           vip: '1x = 5C / 1k',
           vipCmd: 'VIP nama karakter',
-          vipExample: 'Contoh: VIP Tsunade',
+          vipExample: 'Contoh: VIP Shisui',
           srobot: '1x = 30C / 6k / 6x VIP',
           srobotCmd: 'SB nama karakter',
           srobotExample: 'Contoh: SB Gaara (Boruto)'
@@ -754,11 +874,11 @@
       const srobotExample = document.getElementById('srobot-example');
       const freeCooldownWrap = document.getElementById('free-cooldown-wrap');
       const freeCooldownLine = document.getElementById('free-cooldown-line');
+      const editorEl = document.querySelector('.np-editor');
       const columnsEl = document.querySelector('.np-columns');
       const leftCol = document.querySelector('.np-left-col');
       const rightCol = document.querySelector('.np-right-col');
       const secHeadEl = document.querySelector('.np-sec-head');
-      const charListEl = document.querySelector('.character-list');
       const bannedEl = document.querySelector('.np-banned');
 
       const DEFAULT_FREE_COOLDOWN_MINUTES = 15;
@@ -772,6 +892,7 @@
       const fitUniformColumns = () => {
         if (!columnsEl || !leftCol) return;
         let size = 26;
+        if (editorEl) editorEl.style.setProperty('--uniform-body-size', `${size}px`);
         columnsEl.style.setProperty('--uniform-body-size', `${size}px`);
         const fitsAll = () => {
           if (leftCol.scrollHeight > leftCol.clientHeight + 1 || leftCol.scrollWidth > leftCol.clientWidth + 1) {
@@ -786,17 +907,15 @@
           if (bannedEl && bannedEl.scrollWidth > bannedEl.clientWidth + 1) {
             return false;
           }
-          if (charListEl) {
-            const listItems = Array.from(charListEl.children);
-            if (listItems.some(li => li.scrollWidth > li.clientWidth + 1)) {
-              return false;
-            }
-          }
           return true;
         };
         while (!fitsAll() && size > 15) {
           size -= 0.5;
+          if (editorEl) editorEl.style.setProperty('--uniform-body-size', `${size}px`);
           columnsEl.style.setProperty('--uniform-body-size', `${size}px`);
+        }
+        if (typeof window.__fitCharSlides === 'function') {
+          window.__fitCharSlides();
         }
       };
 

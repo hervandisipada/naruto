@@ -129,20 +129,31 @@
     }
   ],
   "_clientId": "tt_bot_1795851863",
-  "_ts": 1797403699835,
+  "_ts": 1797477401661,
   "solo": {
     "p1": {
-      "id": "tt-1797255629166-ojgl",
-      "name": "Jecki🇵🇭",
-      "char": "Sasuke (Kecil)",
+      "id": "tt-1797431625325-kqbf",
+      "name": "_lalhann_",
+      "char": "Asuma",
       "matchesLeft": 0,
-      "ws": 3,
+      "ws": 4,
       "type": "FREE",
-      "tiktokId": "jecki__",
-      "queueOrder": 1797255629166
+      "tiktokId": "fpr_legends",
+      "queueOrder": 1797431625325
     },
     "p2": null,
-    "queue": [],
+    "queue": [
+      {
+        "id": "tt-1797432510318-8y3e",
+        "name": "agoy",
+        "char": "sasuke bayang",
+        "matchesLeft": 1,
+        "ws": 0,
+        "type": "FREE",
+        "tiktokId": "adjiesukanasi",
+        "queueOrder": 1797432510318
+      }
+    ],
     "saved": [
       {
         "id": "1795845120800",
@@ -197,6 +208,17 @@
         "savedAt": 1794474281688,
         "ulti": "-",
         "ticketMode": "1v1"
+      },
+      {
+        "id": "fan-1797428726965-6qxn",
+        "name": "Herz",
+        "char": "nartoh tes",
+        "matchesLeft": 1,
+        "ws": 0,
+        "type": "VIP",
+        "tiktokId": "herz1209",
+        "queueOrder": 1797428726965,
+        "savedAt": 1797428765292
       },
       {
         "id": "1794475083145",
@@ -288,16 +310,6 @@
         "savedAt": 1796048727800
       },
       {
-        "id": "1796536744089",
-        "name": "y ini metz",
-        "char": "-",
-        "matchesLeft": 6,
-        "ws": 0,
-        "type": "VIP",
-        "queueOrder": 1796971001002,
-        "savedAt": 1796971037086
-      },
-      {
         "id": "1794475325264",
         "name": "Yayaa",
         "char": "-",
@@ -311,15 +323,15 @@
         "ticketMode": "1v1"
       },
       {
-        "id": "tt-1796644237111-03cm",
-        "name": "Yoppi☆°🔥🔥🧡☆♧♡☆",
+        "id": "tt-1797425700520-atgl",
+        "name": "ମେଟଜୁ",
         "char": "-",
-        "matchesLeft": 1,
+        "matchesLeft": 4,
         "ws": 0,
         "type": "VIP",
-        "tiktokId": "yoppi743",
-        "queueOrder": 1796644934057,
-        "savedAt": 1796646494556
+        "tiktokId": "mettzz67",
+        "queueOrder": 1797426132084,
+        "savedAt": 1797426181523
       }
     ],
     "topRecords": [
@@ -351,7 +363,7 @@
     "vipConsecutiveCount": 0,
     "tierStatus": {
       "VIP": "AKTIF",
-      "FREE": "TUTUP",
+      "FREE": "AKTIF",
       "SROBOT": "AKTIF"
     }
   },
@@ -367,18 +379,7 @@
       "queueOrder": 1796993663642
     },
     "p2": null,
-    "queue": [
-      {
-        "id": "tt-1797403587194-d1ca",
-        "name": "DAANダ_-",
-        "char": "TBA",
-        "matchesLeft": 1,
-        "ws": 0,
-        "type": "VIP",
-        "tiktokId": "daan.11skj",
-        "queueOrder": 1797403587195
-      }
-    ],
+    "queue": [],
     "saved": [
       {
         "id": "1796447148364",
@@ -426,7 +427,7 @@
       "FREE": "TUTUP"
     }
   },
-  "mode": "tim",
+  "mode": "solo",
   "announcement": "PAKE JIROBOU WS 5 DPT 10x VIP",
   "overlayListMode": "queue",
   "customCharacters": [
@@ -503,6 +504,7 @@
     "Naruto Uzumaki"
   ],
   "registeredUsers": [
+    "_lalhann_",
     "-Shanz-",
     "{Naro x Kings}",
     "{Naro x KingsNICEE}",
@@ -516,7 +518,9 @@
     "abczed",
     "adadeh",
     "ADADEH AKUN LAIN",
+    "ADADEH V3",
     "𝘼𝘿𝘿々𝘾𝙇𝙄𝙋𝙕𝙕",
+    "agoy",
     "Akbar",
     "AMAT GEREJA✝️",
     "Anti gores",
@@ -531,7 +535,6 @@
     "Byy.",
     "Call me el-Toro",
     "CAPTEN M ALDO ALVIANSYAH",
-    "DAANダ_-",
     "DAMNM",
     "Desyang",
     "Dexv",
@@ -542,6 +545,7 @@
     "FAREL",
     "Freqqy",
     "Herz",
+    "Herz G",
     "Ibzzy nak mie ayam😹",
     "indra rizky",
     "Ini yg ori",
@@ -577,10 +581,12 @@
     "prikitiw",
     "Pupuyu babanam",
     "putrii",
+    "Qianrenxue",
     "r",
     "raditzz",
     "RADIZ💤",
     "rafaelll",
+    "Rapz Perintis 👾",
     "𝕣𝕕𝕚𝕜𝕒",
     "RENO.RH",
     "rh",
@@ -588,6 +594,7 @@
     "Rossy",
     "saitama",
     "samuel",
+    "saris01",
     "shanz",
     "Shougo",
     "TANPA NAMA",
@@ -742,5 +749,14 @@
   "freeLossCooldowns": {},
   "sociabuzzBalances": {},
   "freeCooldownMinutes": 0,
-  "fanClubClaims": {}
+  "fanClubClaims": {
+    "id:mettzz67": "2026-12-16",
+    "id:yoppi743": "2026-12-16",
+    "id:herz1209": "2026-12-16"
+  },
+  "challenges": [
+    "WS10 dapat 10x VIP",
+    "Pake Jiroubo WS 5 dpt 10x VIP"
+  ],
+  "arenaExitEvents": []
 }

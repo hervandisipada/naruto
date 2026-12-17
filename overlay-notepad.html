@@ -589,6 +589,7 @@
       solo: makeEmptyModeData(),
       tim: makeEmptyModeData(),
       announcement: '',
+      challenges: [],
       overlayListMode: 'queue',
       customCharacters: [],
       registeredUsers: []
@@ -856,6 +857,7 @@
       if (!st.solo || typeof st.solo !== 'object') st.solo = makeEmptyModeData();
       if (!st.tim || typeof st.tim !== 'object') st.tim = makeEmptyModeData();
       if (typeof st.announcement !== 'string') st.announcement = st.announcement || '';
+      if (!Array.isArray(st.challenges)) st.challenges = [];
       if (!st.overlayListMode) st.overlayListMode = 'queue';
       if (!Array.isArray(st.customCharacters)) st.customCharacters = [];
       if (!Array.isArray(st.registeredUsers)) st.registeredUsers = [];
@@ -1052,12 +1054,18 @@
         .join('   ||   ');
       applyMarquee(recTextEl, recWrap);
 
-      // Running Note
+      // Running Note / Challenge (1 baris)
       const noteLineEl = document.getElementById('np-note-line');
       const noteTextEl = document.getElementById('np-note-text');
       const noteWrap = noteTextEl ? noteTextEl.parentElement : null;
-      if (appData.announcement && appData.announcement.trim()) {
-        noteTextEl.innerHTML = `${escapeHtml(appData.announcement.trim())} <span class="np-caret" aria-hidden="true"></span>`;
+      const challengeItems = Array.isArray(appData.challenges)
+        ? appData.challenges.map(c => String(c || '').replace(/\s*[\r\n]+\s*/g, ' ').trim()).filter(Boolean)
+        : [];
+      const challengeLine = challengeItems.map((c, idx) => `${idx + 1}. ${c}`).join(' | ');
+      const annText = appData.announcement ? String(appData.announcement).replace(/\s*[\r\n]+\s*/g, ' ').trim() : '';
+      const noteDisplayText = [challengeLine, annText].filter(Boolean).join('  •  ');
+      if (noteDisplayText) {
+        noteTextEl.innerHTML = `${escapeHtml(noteDisplayText)} <span class="np-caret" aria-hidden="true"></span>`;
         noteLineEl.style.display = 'flex';
         requestAnimationFrame(() => applyMarquee(noteTextEl, noteWrap));
       } else {

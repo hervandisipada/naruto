@@ -1142,6 +1142,7 @@
       solo: makeEmptyModeData(),
       tim: makeEmptyModeData(),
       announcement: '',
+      challenges: [],
       overlayListMode: 'queue',
       customCharacters: [],
       registeredUsers: []
@@ -1450,6 +1451,7 @@
       if (!st.solo || typeof st.solo !== 'object') st.solo = makeEmptyModeData();
       if (!st.tim || typeof st.tim !== 'object') st.tim = makeEmptyModeData();
       if (typeof st.announcement !== 'string') st.announcement = st.announcement || '';
+      if (!Array.isArray(st.challenges)) st.challenges = [];
       if (!st.overlayListMode) st.overlayListMode = 'queue';
       if (!Array.isArray(st.customCharacters)) st.customCharacters = [];
       if (!Array.isArray(st.registeredUsers)) st.registeredUsers = [];
@@ -1591,12 +1593,18 @@
         activeModeEl.classList.toggle('tim', appData.mode === 'tim');
       }
 
-      // Announcement Ticker
+      // Announcement / Challenge Ticker (1 baris)
       const tickerEl = document.getElementById('overlay-ticker');
       const tickerWrap = document.querySelector('.ticker-marquee-wrap');
       const tickerText = document.getElementById('ticker-text');
-      if (appData.announcement && appData.announcement.trim()) {
-        tickerText.innerText = appData.announcement.trim();
+      const challengeItems = Array.isArray(appData.challenges)
+        ? appData.challenges.map(c => String(c || '').replace(/\s*[\r\n]+\s*/g, ' ').trim()).filter(Boolean)
+        : [];
+      const challengeLine = challengeItems.map((c, idx) => `${idx + 1}. ${c}`).join(' | ');
+      const annText = appData.announcement ? String(appData.announcement).replace(/\s*[\r\n]+\s*/g, ' ').trim() : '';
+      const tickerDisplayText = [challengeLine, annText].filter(Boolean).join('  •  ');
+      if (tickerDisplayText) {
+        tickerText.innerText = tickerDisplayText;
         tickerEl.style.display = 'flex';
       } else {
         tickerEl.style.display = 'none';
@@ -2028,7 +2036,7 @@
         }
 
         // Ticker Marquee
-        if (tickerWrap && tickerText && appData.announcement && appData.announcement.trim()) {
+        if (tickerWrap && tickerText && tickerText.innerText.trim()) {
           applyMarquee(tickerText, tickerWrap);
         }
 

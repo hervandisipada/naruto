@@ -1788,16 +1788,26 @@
         </div>
       </div>
 
-      <!-- PENGUMUMAN / NOTE RUNNING TEXT OVERLAY -->
+      <!-- CHALLENGE (CL) & RUNNING TEXT OVERLAY -->
       <div class="card">
-        <div class="card-title">
-          <span>Running Text</span>
+        <div class="card-title" style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
+          <span>Challenge (CL) &amp; Running Text</span>
+          <button type="button" class="btn btn-sm btn-success" onclick="addChallengeItem()">+ Tambah Challenge</button>
         </div>
-        <p class="instructions" style="margin-bottom: 8px;">Teks berjalan di bar atas overlay live.</p>
-        <div class="form-group">
-          <input type="text" id="input-announcement" class="form-control" placeholder="Pesan pengumuman...">
+        <p class="instructions" style="margin-bottom: 8px;">Tambahkan 1 atau beberapa challenge. Di overlay tampil 1 baris: <code>1. ... | 2. ...</code></p>
+        <div id="challenge-list-editor" style="display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px;"></div>
+        <div id="challenge-preview-line" style="display: none; font-size: 0.78rem; color: var(--text-muted); background: var(--panel-subtle); border: 1px solid var(--border-color); border-radius: 6px; padding: 6px 8px; margin-bottom: 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;"></div>
+        <div style="display: flex; gap: 8px; margin-bottom: 12px;">
+          <button type="button" class="btn btn-primary" style="flex: 1;" onclick="saveChallenges()">Simpan Challenge</button>
+          <button type="button" class="btn btn-danger" onclick="clearChallenges()" title="Hapus semua challenge">Hapus CL</button>
         </div>
-        <button class="btn btn-primary btn-block" onclick="saveAnnouncement()">Simpan Teks</button>
+        <div style="border-top: 1px dashed var(--border-color); padding-top: 10px;">
+          <p class="instructions" style="margin-bottom: 6px;">Catatan cadangan / Running Text (dipakai jika CL kosong):</p>
+          <div class="form-group" style="margin-bottom: 8px;">
+            <input type="text" id="input-announcement" class="form-control" placeholder="Pesan pengumuman...">
+          </div>
+          <button type="button" class="btn btn-blue btn-block" onclick="saveAnnouncement()">Simpan Running Text</button>
+        </div>
       </div>
 
       <!-- TOP WS (TOP 3) -->
@@ -2108,6 +2118,7 @@
       solo: makeEmptyModeData(),
       tim: makeEmptyModeData(),
       announcement: '',
+      challenges: [],
       overlayListMode: 'queue',
       customCharacters: [],
       registeredUsers: [],
@@ -2672,6 +2683,36 @@
       return null;
     }
 
+    function findPaidSavedForFreeBlock(name, tiktokId, modeData = state) {
+      if (!name || typeof name !== 'string' || !modeData || !Array.isArray(modeData.saved)) return null;
+      const cleanNameLower = name.trim().toLowerCase();
+      if (!cleanNameLower || cleanNameLower === '-' || cleanNameLower === 'menunggu...' || cleanNameLower === 'tba') return null;
+      const cleanId = tiktokId ? String(tiktokId).trim().replace(/^@+/, '').toLowerCase() : '';
+
+      for (const p of modeData.saved) {
+        if (!p) continue;
+        const tierLabel = getTierLabel(p.type);
+        if (tierLabel !== 'VIP' && tierLabel !== 'SB') continue;
+        if ((Number(p.matchesLeft) || 0) <= 0) continue;
+
+        const pTiktokId = p.tiktokId ? String(p.tiktokId).trim().replace(/^@+/, '').toLowerCase() : '';
+        const matched = (cleanId && pTiktokId)
+          ? (pTiktokId === cleanId)
+          : (
+            (p.name && p.name.trim().toLowerCase() === cleanNameLower) ||
+            (cleanId && p.name && p.name.trim().toLowerCase().replace(/^@+/, '') === cleanId)
+          );
+        if (matched) {
+          return {
+            player: p,
+            tierLabel: tierLabel === 'SB' ? 'SROBOT' : 'VIP',
+            matchesLeft: Number(p.matchesLeft) || 0
+          };
+        }
+      }
+      return null;
+    }
+
     function updatePlayerFormValidation() {
       const input = document.getElementById('input-username');
       const warnEl = document.getElementById('username-duplicate-warning');
@@ -2682,21 +2723,29 @@
       const val = input.value.trim();
       const selectedType = (document.getElementById('input-type') && document.getElementById('input-type').value) || 'FREE';
       const dup = checkDuplicatePlayer(val, selectedType);
+      const paidSaved = !dup && getTierLabel(selectedType) === 'FREE' ? findPaidSavedForFreeBlock(val) : null;
 
-      if (dup) {
+      if (dup || paidSaved) {
         if (warnEl) {
           warnEl.style.display = 'block';
-          warnEl.innerHTML = `⚠️ <b>PERINGATAN DOUBLE USER DI TIER YANG SAMA (AKAN GAGAL):</b><br>${escapeHtml(dup.message)}.<br><span style="font-size:0.75rem; font-weight:normal; opacity:0.9;">Pemain masih boleh didaftarkan jika memakai tier berbeda (FREE / VIP / SROBOT).</span>`;
+          if (dup) {
+            warnEl.innerHTML = `⚠️ <b>PERINGATAN DOUBLE USER DI TIER YANG SAMA (AKAN GAGAL):</b><br>${escapeHtml(dup.message)}.<br><span style="font-size:0.75rem; font-weight:normal; opacity:0.9;">Pemain masih boleh didaftarkan jika memakai tier berbeda (FREE / VIP / SROBOT).</span>`;
+          } else {
+            warnEl.innerHTML = `⛔ <b>TIDAK BISA DAFTAR FREE (PUNYA TABUNGAN ${escapeHtml(paidSaved.tierLabel)}):</b><br>Pemain "${escapeHtml(paidSaved.player.name)}" masih memiliki ${paidSaved.matchesLeft}x match ${escapeHtml(paidSaved.tierLabel)} di List Tabungan.`;
+          }
         }
         input.style.borderColor = '#ef4444';
         input.style.boxShadow = '0 0 0 2px rgba(239, 68, 68, 0.25)';
+        const blockReason = dup
+          ? `Pemain "${val}" sudah ada di ${dup.location}. Menambahkan akan ditolak.`
+          : `Pemain "${val}" masih punya tabungan ${paidSaved.tierLabel} (${paidSaved.matchesLeft}x).`;
         if (btnQueue) {
           btnQueue.style.opacity = '0.65';
-          btnQueue.title = `Pemain "${val}" sudah ada di ${dup.location}. Menambahkan akan ditolak.`;
+          btnQueue.title = blockReason;
         }
         if (btnSaved) {
           btnSaved.style.opacity = '0.65';
-          btnSaved.title = `Pemain "${val}" sudah ada di ${dup.location}. Menambahkan akan ditolak.`;
+          btnSaved.title = blockReason;
         }
       } else {
         if (warnEl) {
@@ -2834,6 +2883,18 @@
       if (!st.solo || typeof st.solo !== 'object') { st.solo = makeEmptyModeData(); changed = true; }
       if (!st.tim || typeof st.tim !== 'object') { st.tim = makeEmptyModeData(); changed = true; }
       if (typeof st.announcement !== 'string') { st.announcement = st.announcement || ''; }
+      if (!Array.isArray(st.challenges)) {
+        st.challenges = [];
+        changed = true;
+      } else {
+        const cleanedChallenges = st.challenges
+          .map(c => String(c || '').replace(/\s*[\r\n]+\s*/g, ' ').trim())
+          .filter(Boolean);
+        if (JSON.stringify(cleanedChallenges) !== JSON.stringify(st.challenges)) {
+          st.challenges = cleanedChallenges;
+          changed = true;
+        }
+      }
       if (!st.overlayListMode) { st.overlayListMode = 'queue'; changed = true; }
       if (!Array.isArray(st.customCharacters)) { st.customCharacters = []; changed = true; }
       if (!Array.isArray(st.registeredUsers)) { st.registeredUsers = []; changed = true; }
@@ -2864,6 +2925,8 @@
       if (!['setup', 'drawing', 'running', 'finished'].includes(st.tournament.status)) { st.tournament.status = 'setup'; changed = true; }
       if (typeof st.tournament.live !== 'boolean') { st.tournament.live = false; changed = true; }
       if (!Array.isArray(st.tournamentWinners)) { st.tournamentWinners = []; changed = true; }
+      if (!Array.isArray(st.arenaExitEvents)) { st.arenaExitEvents = []; }
+      else if (st.arenaExitEvents.length > 12) { st.arenaExitEvents = st.arenaExitEvents.slice(-12); changed = true; }
 
       const fixMode = (m) => {
         let ch = false;
@@ -3274,6 +3337,28 @@
       }
     }
 
+    function recordArenaExitEvent({ player, targetPlayerId = '', slot, dest = 'out', reason = '', detail = '', level = 'warn', mode = appData.mode }) {
+      if (!player) return;
+      if (!Array.isArray(appData.arenaExitEvents)) appData.arenaExitEvents = [];
+      appData.arenaExitEvents.push({
+        id: `ax-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+        mode: mode === 'tim' ? 'tim' : 'solo',
+        playerId: player.id !== undefined ? String(player.id) : '',
+        targetPlayerId: targetPlayerId ? String(targetPlayerId) : '',
+        name: String(player.name || ''),
+        tier: getTierLabel(player.type),
+        slot: String(slot || '').toUpperCase(),
+        dest,
+        reason,
+        detail,
+        level,
+        ts: Date.now()
+      });
+      if (appData.arenaExitEvents.length > 12) {
+        appData.arenaExitEvents = appData.arenaExitEvents.slice(-12);
+      }
+    }
+
     function testTikTokMqttJoin() {
       if (!cloudMqttClient || !cloudMqttClient.connected) {
         setTikTokStatusLog('Tes gagal: MQTT belum terhubung di browser ini.', true);
@@ -3342,8 +3427,10 @@
 
     function resolveSingleIncomingCharacter(cleanedPart, canonicalTier) {
       const options = getAddPlayerCharacterOptions();
-      const normLoose = window.NARUTO_CHARACTER_RULES && window.NARUTO_CHARACTER_RULES.normalizeLoose;
-      const matched = options.find(opt =>
+      const rules = window.NARUTO_CHARACTER_RULES;
+      const normLoose = rules && rules.normalizeLoose;
+      const aliasMatched = rules && rules.resolveKnownAlias ? rules.resolveKnownAlias(cleanedPart) : '';
+      const matched = aliasMatched || options.find(opt =>
         normalizeCharacterName(opt) === normalizeCharacterName(cleanedPart) ||
         (normLoose && normLoose(opt) === normLoose(cleanedPart))
       );
@@ -3661,8 +3748,10 @@
           } else if (vipMatch.container === 'saved') {
             state.saved.splice(vipMatch.index, 1);
           } else if (vipMatch.container === 'p1') {
+            recordArenaExitEvent({ player: vipMatch.player, slot: 'p1', dest: 'out', reason: 'upgrade_srobot', detail: 'Upgrade ke SROBOT', level: 'srobot' });
             state.p1 = null;
           } else if (vipMatch.container === 'p2') {
+            recordArenaExitEvent({ player: vipMatch.player, slot: 'p2', dest: 'out', reason: 'upgrade_srobot', detail: 'Upgrade ke SROBOT', level: 'srobot' });
             state.p2 = null;
           }
         } else if (remainingVip === 0) {
@@ -3846,8 +3935,11 @@
     function findKnownCharacterMatch(rawPart) {
       const cleaned = sanitizeIncomingText(rawPart, 40);
       if (!cleaned) return '';
+      const rules = window.NARUTO_CHARACTER_RULES;
+      const aliasMatched = rules && rules.resolveKnownAlias ? rules.resolveKnownAlias(cleaned) : '';
+      if (aliasMatched) return aliasMatched;
       const options = getAddPlayerCharacterOptions();
-      const normLoose = window.NARUTO_CHARACTER_RULES && window.NARUTO_CHARACTER_RULES.normalizeLoose;
+      const normLoose = rules && rules.normalizeLoose;
       const matched = options.find(opt =>
         normalizeCharacterName(opt) === normalizeCharacterName(cleaned) ||
         (normLoose && normLoose(opt) === normLoose(cleaned))
@@ -4116,6 +4208,15 @@
         }
 
         if (!existing && canonicalTier === 'FREE') {
+          const paidSaved = findPaidSavedForFreeBlock(cleanName, cleanTiktokId);
+          if (paidSaved) {
+            const msg = `Ditolak FREE: ${cleanName} masih punya tabungan ${paidSaved.tierLabel} (${paidSaved.matchesLeft}x)`;
+            setTikTokStatusLog(msg, true);
+            showToast(`⛔ ${msg}`);
+            emitOverlayNotif('DITOLAK', 'Punya Tabungan VIP/SB', `${cleanName} tidak bisa daftar FREE (punya tabungan ${paidSaved.tierLabel} ${paidSaved.matchesLeft}x)`, 'warn');
+            return;
+          }
+
           const cooldownLeftMs = getFreeLossCooldownRemainingMs(cleanName, cleanTiktokId);
           if (cooldownLeftMs > 0) {
             const waitText = formatCooldownDuration(cooldownLeftMs);
@@ -4486,6 +4587,15 @@
         return;
       }
 
+      if (getTierLabel(type) === 'FREE') {
+        const paidSaved = findPaidSavedForFreeBlock(name);
+        if (paidSaved) {
+          alert(`❌ TIDAK BISA DAFTAR FREE!\n\nPemain "${paidSaved.player.name}" masih memiliki Tabungan ${paidSaved.tierLabel} (${paidSaved.matchesLeft}x match).`);
+          updatePlayerFormValidation();
+          return;
+        }
+      }
+
       // Catat ke riwayat username terdaftar sebelumnya
       registerUserHistory(name);
 
@@ -4803,7 +4913,7 @@
       }
     }
 
-    function returnExistingSlotPlayerToQueue(slot) {
+    function returnExistingSlotPlayerToQueue(slot, replacementName = '') {
       const existingPlayer = slot === 'p1' ? state.p1 : state.p2;
       if (!existingPlayer) return;
       existingPlayer.matchesLeft = (Number(existingPlayer.matchesLeft) || 0) + 1;
@@ -4814,6 +4924,14 @@
         state.vipConsecutiveCount = 3;
       }
       enqueueAtQueueEnd(state, existingPlayer);
+      recordArenaExitEvent({
+        player: existingPlayer,
+        slot,
+        dest: 'queue',
+        reason: 'diganti_admin',
+        detail: replacementName ? `Diganti admin oleh ${replacementName}` : 'Digantikan di arena',
+        level: 'warn'
+      });
     }
 
     // Assign Player Manual ke Arena (Admin bebas menaikkan siapa saja ke P1 atau P2)
@@ -4828,7 +4946,7 @@
 
       const player = state.queue.splice(index, 1)[0];
       if (existingSlotPlayer) {
-        returnExistingSlotPlayerToQueue(targetSlot);
+        returnExistingSlotPlayerToQueue(targetSlot, player.name);
       }
 
       player.matchesLeft = Math.max(0, (Number(player.matchesLeft) || 0) - 1);
@@ -4862,7 +4980,7 @@
       const player = state.saved.splice(index, 1)[0];
       delete player.savedAt;
       if (existingSlotPlayer) {
-        returnExistingSlotPlayerToQueue(targetSlot);
+        returnExistingSlotPlayerToQueue(targetSlot, player.name);
       }
 
       player.matchesLeft = Math.max(0, (Number(player.matchesLeft) || 0) - 1);
@@ -4911,6 +5029,14 @@
       }
       enqueueAtQueueEnd(state, player);
       sortQueue();
+      recordArenaExitEvent({
+        player,
+        slot,
+        dest: 'queue',
+        reason: 'turun_admin',
+        detail: 'Diturunkan admin',
+        level: 'warn'
+      });
       if (slot === 'p1') state.p1 = null;
       else state.p2 = null;
       saveState();
@@ -4920,6 +5046,14 @@
     function deleteSlotFromArena(slot) {
       const player = slot === 'p1' ? state.p1 : state.p2;
       if (!player) return;
+      recordArenaExitEvent({
+        player,
+        slot,
+        dest: 'out',
+        reason: 'keluar_admin',
+        detail: 'Dikeluarkan admin',
+        level: 'danger'
+      });
       if (slot === 'p1') state.p1 = null;
       else state.p2 = null;
       saveState();
@@ -5022,13 +5156,10 @@
       return changed;
     }
 
-    function findMatchingTierPlayer(list, name, tierLabel) {
+    function findMatchingTierPlayer(list, name, tierLabel, tiktokId = '') {
       if (!Array.isArray(list) || !name) return null;
       const normName = String(name).trim().toLowerCase();
-      return list.find(p =>
-        p && p.name && p.name.trim().toLowerCase() === normName &&
-        getTierLabel(p.type) === tierLabel
-      ) || null;
+      return list.find(p => isSamePlayerIdentityInTier(p, normName, tiktokId, tierLabel)) || null;
     }
 
     function addVipMatchesToSaved(playerName, charName, rewardMatches, modeData = state) {
@@ -5054,11 +5185,24 @@
       sortSaved(modeData);
     }
 
-    function applyWs10ChallengeReward(winner) {
-      if (!winner || winner.ws <= 0 || winner.ws % 10 !== 0) return;
+    function applyWsChallengeReward(winner) {
+      if (!winner || winner.ws <= 0) return;
       const winnerTier = getTierLabel(winner.type);
-      const rewardMatches = 10;
       const activeModeLabel = appData.mode.toUpperCase();
+
+      // Challenge FREE WS 5: +1x VIP (diakumulasikan / diubah ke VIP saat kalah)
+      if (winnerTier === 'FREE' && winner.ws === 5) {
+        winner.ws5VipRewarded = true;
+        winner.bonusBase = Number(winner.matchesLeft) || 0;
+        winner.bonusAmount = 1;
+        winner.bonusLabel = '+1 VIP';
+        winner.bonusAnimUntil = Date.now() + 5000;
+        winner.matchesLeft = winner.bonusBase + 1;
+        showToast(`🏆 ${winner.name} (FREE) mencapai 5 WS! Otomatis dapat +1× VIP saat kalah nanti (${activeModeLabel}).`);
+      }
+
+      if (winner.ws % 10 !== 0) return;
+      const rewardMatches = 10;
 
       winner.bonusBase = Number(winner.matchesLeft) || 0;
       winner.bonusLabel = '+10 VIP';
@@ -5100,9 +5244,9 @@
         return;
       }
 
-      // 1. UPDATE WINNER & CHALLENGE WS10 (+10x VIP DI MODE YANG SEDANG DIMAINKAN)
+      // 1. UPDATE WINNER & CHALLENGE WS5 FREE / WS10 (+10x VIP DI MODE YANG SEDANG DIMAINKAN)
       winner.ws += 1; // Win streak bertambah
-      applyWs10ChallengeReward(winner);
+      applyWsChallengeReward(winner);
 
       // Update TOP WS jika menang dan WS lebih tinggi dari rekor sesi
       checkAndUpdateTopRecord(winner);
@@ -5110,21 +5254,36 @@
       // 2. UPDATE LOSER
       recordFreeLossCooldown(loser);
       const prevLoserWs = Number(loser.ws) || 0;
-      const convertedFreeToVip = getTierLabel(loser.type) === 'FREE' && prevLoserWs >= 10;
+      const convertedFreeToVip = getTierLabel(loser.type) === 'FREE' && prevLoserWs >= 5;
       if (convertedFreeToVip) {
         loser.type = 'VIP';
+        if (!loser.ws5VipRewarded && (Number(loser.matchesLeft) || 0) <= 0) {
+          loser.matchesLeft = 1;
+        }
       }
       loser.ws = 0; // WS reset ke 0 karena kalah
+      delete loser.ws5VipRewarded;
       delete loser.bonusBase;
       delete loser.bonusAmount;
       delete loser.bonusLabel;
       delete loser.bonusAnimUntil;
 
       // Penanganan Pemain Kalah: Auto reset karakter jika match masih ada
+      const loserSlot = winnerRole === 'p1' ? 'p2' : 'p1';
+      let loserExitEvent = {
+        player: loser,
+        slot: loserSlot,
+        dest: 'out',
+        reason: 'kalah_habis',
+        detail: `Kalah vs ${winner.name}, match habis`,
+        level: 'danger'
+      };
       if (loser.matchesLeft > 0) {
         loser.char = '-'; // Auto reset karakter ke '-'
+        const existingQueueVip = convertedFreeToVip ? findMatchingTierPlayer(state.queue, loser.name, 'VIP', loser.tiktokId) : null;
+        const existingSavedVip = convertedFreeToVip ? findMatchingTierPlayer(state.saved, loser.name, 'VIP', loser.tiktokId) : null;
         const vipUpgradeNotice = convertedFreeToVip
-          ? `\n🎉 Mencapai ${prevLoserWs} WS! Tier otomatis berubah dari FREE → VIP.`
+          ? `\n🎉 Mencapai ${prevLoserWs} WS! Tier otomatis berubah dari FREE → VIP (${loser.matchesLeft}x).${existingSavedVip ? `\n💾 Ada tabungan VIP (${existingSavedVip.matchesLeft}x) — akan diakumulasikan jika disimpan ke Tabungan.` : ''}`
           : '';
         const backToQueue = confirm(
           `[ ${loser.name} ] KALAH!${vipUpgradeNotice}\nWS di-reset ke 0.\nSisa Match${convertedFreeToVip ? ' VIP' : ''}: ${loser.matchesLeft}.\n\nKembalikan ke MATCH QUEUE?`
@@ -5132,26 +5291,59 @@
 
         if (backToQueue) {
           delete loser.savedAt;
-          const existingQueueVip = convertedFreeToVip ? findMatchingTierPlayer(state.queue, loser.name, 'VIP') : null;
           if (existingQueueVip) {
             existingQueueVip.matchesLeft = (Number(existingQueueVip.matchesLeft) || 0) + (Number(loser.matchesLeft) || 0);
+          } else if (convertedFreeToVip && existingSavedVip) {
+            // Jika ada tabungan VIP dan dikembalikan ke antrean, akumulasikan total tabungan VIP ke antrean atau tetap simpan sesuai pilihan:
+            enqueueAtQueueEnd(state, loser);
           } else {
             enqueueAtQueueEnd(state, loser);
           }
           sortQueue();
+          loserExitEvent = {
+            player: loser,
+            targetPlayerId: existingQueueVip ? existingQueueVip.id : '',
+            slot: loserSlot,
+            dest: 'queue',
+            reason: 'kalah',
+            detail: `Kalah vs ${winner.name}`,
+            level: 'danger'
+          };
         } else {
-          const saveDulu = confirm(`Simpan [ ${loser.name} ] (${getTierLabel(loser.type)}) ke LIST TABUNGAN?`);
+          const saveDulu = convertedFreeToVip && existingSavedVip
+            ? true
+            : confirm(`Simpan [ ${loser.name} ] (${getTierLabel(loser.type)}) ke LIST TABUNGAN?`);
           if (saveDulu) {
             // PERTAHANKAN TIER: SROBOT, VIP, atau FREE tetap melekat!
             if (!loser.type || loser.type === 'SAVE') loser.type = 'FREE';
-            const existingSavedVip = convertedFreeToVip ? findMatchingTierPlayer(state.saved, loser.name, 'VIP') : null;
             if (existingSavedVip) {
               existingSavedVip.matchesLeft = (Number(existingSavedVip.matchesLeft) || 0) + (Number(loser.matchesLeft) || 0);
+              if (convertedFreeToVip) {
+                showToast(`💎 ${loser.name} WS5 FREE → +${loser.matchesLeft}× VIP diakumulasikan ke Tabungan (Total: ${existingSavedVip.matchesLeft}× VIP).`);
+              }
             } else {
               loser.savedAt = Date.now();
               state.saved.push(loser);
             }
             sortSaved();
+            loserExitEvent = {
+              player: loser,
+              targetPlayerId: existingSavedVip ? existingSavedVip.id : '',
+              slot: loserSlot,
+              dest: 'saved',
+              reason: 'kalah',
+              detail: `Kalah vs ${winner.name}`,
+              level: 'danger'
+            };
+          } else {
+            loserExitEvent = {
+              player: loser,
+              slot: loserSlot,
+              dest: 'out',
+              reason: 'kalah_keluar',
+              detail: `Kalah vs ${winner.name} (tidak lanjut)`,
+              level: 'danger'
+            };
           }
         }
       } else {
@@ -5162,12 +5354,19 @@
       // Slot P2 dikosongkan untuk penantang baru dari match queue
       state.p1 = winner;
       state.p2 = null;
+      recordArenaExitEvent(loserExitEvent);
 
       saveState();
       // JANGAN PANGGIL checkAutoFillArena! Slot penantang dibiarkan kosong agar admin yang memilih penantang dari match queue.
     }
 
     function resetArena() {
+      if (state.p1) {
+        recordArenaExitEvent({ player: state.p1, slot: 'p1', dest: 'out', reason: 'reset_arena', detail: 'Arena di-reset admin', level: 'danger' });
+      }
+      if (state.p2) {
+        recordArenaExitEvent({ player: state.p2, slot: 'p2', dest: 'out', reason: 'reset_arena', detail: 'Arena di-reset admin', level: 'danger' });
+      }
       state.p1 = null;
       state.p2 = null;
       state.vipConsecutiveCount = 0;
@@ -5192,21 +5391,31 @@
       const keepCustom = appData.customCharacters || [];
       const keepUsers = appData.registeredUsers || [];
       const keepAnnouncement = appData.announcement || '';
+      const keepChallenges = Array.isArray(appData.challenges) ? appData.challenges.slice() : [];
       const keepFreeCooldownMinutes = getFreeCooldownMinutes();
+      const prevEvents = Array.isArray(appData.arenaExitEvents) ? appData.arenaExitEvents.slice() : [];
+      const prevSolo = appData.solo;
+      const prevTim = appData.tim;
       appData = {
         mode: keepMode,
         solo: makeEmptyModeData(),
         tim: makeEmptyModeData(),
         announcement: keepAnnouncement,
+        challenges: keepChallenges,
         overlayListMode: keepOverlayListMode,
         customCharacters: keepCustom,
         registeredUsers: keepUsers,
         freeLossCooldowns: {},
         freeCooldownMinutes: keepFreeCooldownMinutes,
         sociabuzzBalances: {},
+        arenaExitEvents: prevEvents,
         tournament: appData.tournament || makeEmptyTournamentData(),
         tournamentWinners: Array.isArray(appData.tournamentWinners) ? appData.tournamentWinners : []
       };
+      if (prevSolo && prevSolo.p1) recordArenaExitEvent({ player: prevSolo.p1, slot: 'p1', dest: 'out', reason: 'reset_all', detail: 'Data di-reset admin', level: 'danger', mode: 'solo' });
+      if (prevSolo && prevSolo.p2) recordArenaExitEvent({ player: prevSolo.p2, slot: 'p2', dest: 'out', reason: 'reset_all', detail: 'Data di-reset admin', level: 'danger', mode: 'solo' });
+      if (prevTim && prevTim.p1) recordArenaExitEvent({ player: prevTim.p1, slot: 'p1', dest: 'out', reason: 'reset_all', detail: 'Data di-reset admin', level: 'danger', mode: 'tim' });
+      if (prevTim && prevTim.p2) recordArenaExitEvent({ player: prevTim.p2, slot: 'p2', dest: 'out', reason: 'reset_all', detail: 'Data di-reset admin', level: 'danger', mode: 'tim' });
       applyModeAlias();
       saveState();
     }
@@ -5561,6 +5770,7 @@
           annInput.value = appData.announcement;
         }
       }
+      renderChallengeAdmin();
     }
 
     function renderTopRecordAdmin() {
@@ -5645,6 +5855,152 @@
 
       saveState();
       showToast('Semua rekor TOP 3 WS di-reset menjadi 0.');
+    }
+
+    let challengeDrafts = [];
+
+    function syncChallengeDraftsFromState() {
+      challengeDrafts = Array.isArray(appData.challenges) && appData.challenges.length > 0
+        ? appData.challenges.map(c => String(c || ''))
+        : [''];
+    }
+
+    function formatChallengesSingleLine(list) {
+      const items = (Array.isArray(list) ? list : [])
+        .map(c => String(c || '').replace(/\s*[\r\n]+\s*/g, ' ').trim())
+        .filter(Boolean);
+      return items.map((c, idx) => `${idx + 1}. ${c}`).join(' | ');
+    }
+
+    function updateChallengePreview() {
+      const previewEl = document.getElementById('challenge-preview-line');
+      if (!previewEl) return;
+      const line = formatChallengesSingleLine(challengeDrafts);
+      if (line) {
+        previewEl.textContent = `CL : ${line}`;
+        previewEl.style.display = 'block';
+      } else {
+        previewEl.textContent = '';
+        previewEl.style.display = 'none';
+      }
+    }
+
+    function renderChallengeAdmin(force = false) {
+      const container = document.getElementById('challenge-list-editor');
+      if (!container) return;
+      if (!force && container.contains(document.activeElement)) return;
+      if (!force) {
+        const stateItems = Array.isArray(appData.challenges) ? appData.challenges : [];
+        const hasPendingEmptyExtra = challengeDrafts.length > Math.max(1, stateItems.length);
+        if (!hasPendingEmptyExtra) {
+          syncChallengeDraftsFromState();
+        }
+      }
+      if (challengeDrafts.length === 0) challengeDrafts = [''];
+
+      container.innerHTML = '';
+      challengeDrafts.forEach((val, idx) => {
+        const row = document.createElement('div');
+        row.style.cssText = 'display: flex; align-items: center; gap: 6px;';
+
+        const numBadge = document.createElement('span');
+        numBadge.textContent = `${idx + 1}.`;
+        numBadge.style.cssText = 'min-width: 24px; font-weight: 800; font-size: 0.85rem; color: var(--text-light); text-align: right;';
+
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.className = 'form-control';
+        input.value = val;
+        input.placeholder = `Challenge ${idx + 1}...`;
+        input.dataset.challengeIdx = String(idx);
+        input.oninput = (e) => {
+          challengeDrafts[idx] = e.target.value;
+          updateChallengePreview();
+        };
+        input.onkeydown = (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            saveChallenges();
+          }
+        };
+
+        const upBtn = document.createElement('button');
+        upBtn.type = 'button';
+        upBtn.className = 'btn btn-sm btn-blue';
+        upBtn.textContent = '↑';
+        upBtn.title = 'Naikkan urutan';
+        upBtn.disabled = idx === 0;
+        upBtn.onclick = () => moveChallengeItem(idx, -1);
+
+        const downBtn = document.createElement('button');
+        downBtn.type = 'button';
+        downBtn.className = 'btn btn-sm btn-blue';
+        downBtn.textContent = '↓';
+        downBtn.title = 'Turunkan urutan';
+        downBtn.disabled = idx === challengeDrafts.length - 1;
+        downBtn.onclick = () => moveChallengeItem(idx, 1);
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'btn btn-sm btn-danger';
+        delBtn.textContent = '✕';
+        delBtn.title = 'Hapus challenge ini';
+        delBtn.onclick = () => removeChallengeItem(idx);
+
+        row.append(numBadge, input, upBtn, downBtn, delBtn);
+        container.appendChild(row);
+      });
+      updateChallengePreview();
+    }
+
+    function addChallengeItem() {
+      challengeDrafts.push('');
+      renderChallengeAdmin(true);
+      const container = document.getElementById('challenge-list-editor');
+      const inputs = container ? container.querySelectorAll('input') : [];
+      if (inputs.length > 0) inputs[inputs.length - 1].focus();
+    }
+
+    function moveChallengeItem(idx, dir) {
+      const targetIdx = idx + dir;
+      if (targetIdx < 0 || targetIdx >= challengeDrafts.length) return;
+      const tmp = challengeDrafts[idx];
+      challengeDrafts[idx] = challengeDrafts[targetIdx];
+      challengeDrafts[targetIdx] = tmp;
+      renderChallengeAdmin(true);
+    }
+
+    function removeChallengeItem(idx) {
+      if (challengeDrafts.length <= 1) {
+        challengeDrafts = [''];
+      } else {
+        challengeDrafts.splice(idx, 1);
+      }
+      appData.challenges = challengeDrafts
+        .map(c => String(c || '').replace(/\s*[\r\n]+\s*/g, ' ').trim())
+        .filter(Boolean);
+      renderChallengeAdmin(true);
+      saveState();
+      showToast('Challenge diperbarui!');
+    }
+
+    function saveChallenges() {
+      const cleaned = challengeDrafts
+        .map(c => String(c || '').replace(/\s*[\r\n]+\s*/g, ' ').trim())
+        .filter(Boolean);
+      appData.challenges = cleaned;
+      challengeDrafts = cleaned.length > 0 ? cleaned.slice() : [''];
+      renderChallengeAdmin(true);
+      saveState();
+      showToast(cleaned.length > 0 ? `Challenge (${cleaned.length}) berhasil disimpan!` : 'Challenge dikosongkan.');
+    }
+
+    function clearChallenges() {
+      appData.challenges = [];
+      challengeDrafts = [''];
+      renderChallengeAdmin(true);
+      saveState();
+      showToast('Semua challenge dihapus.');
     }
 
     function saveAnnouncement() {

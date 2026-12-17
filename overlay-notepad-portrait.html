@@ -162,7 +162,7 @@
       display: flex;
       align-items: center;
       gap: 6px;
-      font-size: 16px;
+      font-size: 18px;
       line-height: 1.22;
       font-weight: 700;
       white-space: nowrap;
@@ -196,6 +196,54 @@
       align-items: center;
       flex: 0 0 auto;
       white-space: nowrap;
+    }
+
+    .np-cl-stage {
+      position: relative;
+      flex: 1 1 auto;
+      min-width: 0;
+      height: 24px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+    }
+
+    .np-cl-slide {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      will-change: transform, opacity;
+      transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.32s ease;
+    }
+
+    .np-cl-slide-text {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .np-cl-slide.enter-from-right {
+      transform: translateX(100%);
+      opacity: 0;
+    }
+
+    .np-cl-slide.is-active {
+      transform: translateX(0);
+      opacity: 1;
+    }
+
+    .np-cl-slide.leave-to-left {
+      transform: translateX(-100%);
+      opacity: 0;
     }
 
     .np-divider {
@@ -259,8 +307,8 @@
 
     .np-arena-name {
       min-width: 0;
-      font-size: 22px;
-      line-height: 1.1;
+      font-size: 18px;
+      line-height: 1.15;
       font-weight: 900;
       white-space: nowrap;
       overflow: hidden;
@@ -474,10 +522,8 @@
       </div>
 
       <div id="np-note-line" class="np-line" style="display:none;">
-        <span class="np-prefix">NOTE&nbsp; :</span>
-        <div class="np-marquee-wrap">
-          <span id="np-note-text" class="np-marquee-content"></span>
-        </div>
+        <span id="np-cl-prefix" class="np-prefix">CL 1:</span>
+        <div id="np-note-stage" class="np-cl-stage"></div>
       </div>
 
       <hr class="np-divider">
@@ -549,6 +595,7 @@
       solo: makeEmptyModeData(),
       tim: makeEmptyModeData(),
       announcement: '',
+      challenges: [],
       overlayListMode: 'queue',
       customCharacters: [],
       registeredUsers: []
@@ -815,6 +862,7 @@
       if (!st.solo || typeof st.solo !== 'object') st.solo = makeEmptyModeData();
       if (!st.tim || typeof st.tim !== 'object') st.tim = makeEmptyModeData();
       if (typeof st.announcement !== 'string') st.announcement = st.announcement || '';
+      if (!Array.isArray(st.challenges)) st.challenges = [];
       if (!st.overlayListMode) st.overlayListMode = 'queue';
       if (!Array.isArray(st.customCharacters)) st.customCharacters = [];
       if (!Array.isArray(st.registeredUsers)) st.registeredUsers = [];
@@ -953,6 +1001,124 @@
       requestAnimationFrame(() => applyMarquee(metaEl, metaEl.parentElement));
     }
 
+    let clItemsSignature = '';
+    let clSlideItems = [];
+    let clSlideIsChallenge = false;
+    let clCurrentIndex = 0;
+    let clRotateTimer = null;
+
+    function updateClPrefix(idx) {
+      const prefixEl = document.getElementById('np-cl-prefix');
+      if (!prefixEl) return;
+      prefixEl.textContent = clSlideIsChallenge ? `CL ${idx + 1}:` : 'CL :';
+    }
+
+    function fitClSlideText(slideEl, textSpan) {
+      if (!slideEl || !textSpan) return;
+      let size = 18;
+      slideEl.style.fontSize = `${size}px`;
+      while (textSpan.scrollWidth > slideEl.clientWidth - 10 && size > 12) {
+        size -= 0.5;
+        slideEl.style.fontSize = `${size}px`;
+      }
+    }
+
+    function createClSlideElement(text, initialClass) {
+      const slide = document.createElement('div');
+      slide.className = `np-cl-slide ${initialClass}`;
+      slide.innerHTML = `<span class="np-cl-slide-text">${escapeHtml(text)}</span><span class="np-caret" aria-hidden="true"></span>`;
+      return slide;
+    }
+
+    function showClSlide(text, idx, animateSlide) {
+      const stage = document.getElementById('np-note-stage');
+      if (!stage) return;
+      updateClPrefix(idx);
+
+      if (!animateSlide || stage.children.length === 0) {
+        stage.innerHTML = '';
+        const slide = createClSlideElement(text, 'is-active');
+        stage.appendChild(slide);
+        requestAnimationFrame(() => fitClSlideText(slide, slide.querySelector('.np-cl-slide-text')));
+        return;
+      }
+
+      const oldSlides = Array.from(stage.children);
+      const nextSlide = createClSlideElement(text, 'enter-from-right');
+      stage.appendChild(nextSlide);
+      fitClSlideText(nextSlide, nextSlide.querySelector('.np-cl-slide-text'));
+      void nextSlide.offsetWidth;
+
+      requestAnimationFrame(() => {
+        oldSlides.forEach(oldEl => {
+          oldEl.classList.remove('is-active', 'enter-from-right');
+          oldEl.classList.add('leave-to-left');
+        });
+        nextSlide.classList.remove('enter-from-right');
+        nextSlide.classList.add('is-active');
+      });
+
+      setTimeout(() => {
+        oldSlides.forEach(oldEl => {
+          if (oldEl.parentElement === stage) oldEl.remove();
+        });
+      }, 420);
+    }
+
+    function stopChallengeRotator() {
+      if (clRotateTimer !== null) {
+        clearInterval(clRotateTimer);
+        clRotateTimer = null;
+      }
+    }
+
+    function updateChallengeRotator() {
+      const noteLineEl = document.getElementById('np-note-line');
+      const stage = document.getElementById('np-note-stage');
+      if (!noteLineEl || !stage) return;
+
+      const rawChallenges = Array.isArray(appData.challenges)
+        ? appData.challenges.map(c => String(c || '').replace(/\s*[\r\n]+\s*/g, ' ').trim()).filter(Boolean)
+        : [];
+      const fallbackAnnouncement = appData.announcement
+        ? String(appData.announcement).replace(/\s*[\r\n]+\s*/g, ' ').trim()
+        : '';
+
+      const hasChallenges = rawChallenges.length > 0;
+      const nextSlides = hasChallenges
+        ? rawChallenges
+        : (fallbackAnnouncement ? [fallbackAnnouncement] : []);
+
+      const nextSig = JSON.stringify({ hasChallenges, nextSlides });
+      if (nextSig === clItemsSignature) {
+        noteLineEl.style.display = nextSlides.length > 0 ? 'flex' : 'none';
+        return;
+      }
+
+      clItemsSignature = nextSig;
+      clSlideIsChallenge = hasChallenges;
+      clSlideItems = nextSlides;
+      clCurrentIndex = 0;
+      stopChallengeRotator();
+
+      if (clSlideItems.length === 0) {
+        stage.innerHTML = '';
+        noteLineEl.style.display = 'none';
+        return;
+      }
+
+      noteLineEl.style.display = 'flex';
+      showClSlide(clSlideItems[0], 0, false);
+
+      if (clSlideItems.length > 1) {
+        clRotateTimer = setInterval(() => {
+          if (clSlideItems.length <= 1) return;
+          clCurrentIndex = (clCurrentIndex + 1) % clSlideItems.length;
+          showClSlide(clSlideItems[clCurrentIndex], clCurrentIndex, true);
+        }, 5000);
+      }
+    }
+
     function createQueueRow(player, indexNumber) {
       const row = document.createElement('div');
       row.className = 'np-qrow';
@@ -994,17 +1160,8 @@
         .join('  ||  ');
       applyMarquee(recTextEl, recWrap);
 
-      // Note
-      const noteLineEl = document.getElementById('np-note-line');
-      const noteTextEl = document.getElementById('np-note-text');
-      const noteWrap = noteTextEl ? noteTextEl.parentElement : null;
-      if (appData.announcement && appData.announcement.trim()) {
-        noteTextEl.innerHTML = `${escapeHtml(appData.announcement.trim())} <span class="np-caret" aria-hidden="true"></span>`;
-        noteLineEl.style.display = 'flex';
-        requestAnimationFrame(() => applyMarquee(noteTextEl, noteWrap));
-      } else {
-        noteLineEl.style.display = 'none';
-      }
+      // Challenge / CL (bergantian setiap 5 detik, transisi geser ke kiri)
+      updateChallengeRotator();
 
       // Arena
       renderArenaSlot('p1', state.p1, 'P1');

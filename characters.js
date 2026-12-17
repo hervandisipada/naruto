@@ -169,8 +169,10 @@ window.NARUTO_VIP_SROBOT_CHARACTERS = [
   "Ino (Kecil)",
   "Kabuto Sage",
   "Kakashi DMS",
+  "Kawaki",
   "Kiba (Semua)",
   "Lee (Semua)",
+  "Madara",
   "Minato (Edo Tensei)",
   "Mitsuki",
   "Raikage Ketiga",
@@ -182,7 +184,7 @@ window.NARUTO_VIP_SROBOT_CHARACTERS = [
   "Shisui"
 ];
 
-window.NARUTO_VIP_SROBOT_FREE_LOCKED_CHARACTERS = ["Sarada"];
+window.NARUTO_VIP_SROBOT_FREE_LOCKED_CHARACTERS = ["Sarada", "Kawaki", "Madara"];
 window.NARUTO_BANNED_CHARACTERS = ["Konohamaru"];
 
 window.NARUTO_CHARACTER_RULES = (() => {
@@ -249,11 +251,26 @@ window.NARUTO_CHARACTER_RULES = (() => {
     'kakashi dua sharingan', 'kakashi 2 sharingan', 'kakashi double sharingan', 'kakashi dual sharingan',
     'kakashi dms', 'kakashi susanoo', 'kakashi susano', 'kakashi double ms', 'kakashi dual ms',
     'kakashi kilat', 'kks kilat', 'kilat', 'kks dms', 'kakashi klt', 'kks klt', 'klt',
+    // Kawaki (Biasa - Karma Evolusi tetap FREE)
+    'kawaki', 'kwk', 'kawaki biasa', 'kwk b', 'kawaki b', 'kwki', 'kwaki',
+    'kawaki normal', 'kwk biasa', 'kwki biasa', 'kwaki biasa', 'kawaki bsa', 'kawakii', 'kawki',
     // Kiba (Semua)
     'kiba', 'kiba boruto', 'kiba kecil', 'kiba pts', 'kiba kid', 'kiba shippuden', 'kiba akamaru', 'kiba inuzuka', 'kiba semua',
     // Lee (Semua)
     'lee', 'lee boruto', 'lee kecil', 'lee pts', 'lee kid', 'lee shippuden', 'lee mabuk', 'lee drunken', 'lee semua',
     'rock lee', 'rock lee boruto', 'rock lee kecil', 'rock lee shippuden', 'rock lee pts',
+    // Madara (Reinkarnasi / No Kipas - Edo Tensei Lepas tetap FREE)
+    'madara', 'madara uchiha', 'uchiha madara', 'mdr', 'madra', 'madara biasa', 'madara normal', 'mdr biasa',
+    'madara nopas', 'madara no kipas', 'mdr nopas', 'madra nopas', 'nopas', 'madara tanpa kipas',
+    'mdr no kipas', 'madra no kipas', 'no kipas', 'tanpa kipas', 'mdr tanpa kipas', 'madra tanpa kipas',
+    'madara gak kipas', 'madara gk kipas', 'madara ga kipas', 'madara tnp kipas',
+    'madara reinkarnasi', 'madara rein', 'mdr rein', 'madra reinkarnasi', 'madra rein', 'mdr reinkarnasi',
+    'madara reinkanasi', 'madra reinkanasi', 'madara reinkarnation', 'reinkarnasi',
+    'madara edo', 'madara edo tensei', 'mdr edo', 'madra edo', 'mdr edo tensei', 'madra edo tensei',
+    'madara et', 'mdr et', 'madra et', 'madara edotensei', 'madra edotensei', 'mdr edotensei',
+    'edo madara', 'madara edo biasa', 'madara edo nopas',
+    'madara uchiha nopas', 'madara uchiha no kipas', 'madara uchiha reinkarnasi',
+    'madara uchiha edo', 'madara uchiha edo tensei',
     // Minato (Edo Tensei)
     'minato edo tensei', 'minato edo', 'minato et', 'minato edotensei',
     'minato kcm', 'minato kurama', 'minato kyubi', 'minato jinchuriki', 'minato chakra kurama',
@@ -342,5 +359,34 @@ window.NARUTO_CHARACTER_RULES = (() => {
     return { allowed: true, reason: '', message: '' };
   };
 
-  return { getOptions, getAvailability, normalizeName, normalizeLoose };
+  const CHARACTER_ALIAS_CANONICAL_MAP = new Map([
+    // Kawaki (VIP/SB)
+    ...['kawaki', 'kwk', 'kawaki biasa', 'kwk b', 'kawaki b', 'kwki', 'kwaki', 'kawaki normal', 'kwk biasa', 'kwki biasa', 'kwaki biasa', 'kawaki bsa', 'kawakii', 'kawki'].map(a => [a, 'Kawaki']),
+    // Kawaki Karma (FREE)
+    ...['kawaki karma', 'kwk karma', 'kwki karma', 'kwaki karma', 'kawaki ke', 'kawaki karma evolusi'].map(a => [a, 'Kawaki (Karma Evolusi)']),
+    // Madara (VIP/SB)
+    ...[
+      'madara', 'madara uchiha', 'uchiha madara', 'mdr', 'madra', 'madara biasa', 'madara normal', 'mdr biasa',
+      'madara nopas', 'madara no kipas', 'mdr nopas', 'madra nopas', 'nopas', 'madara tanpa kipas',
+      'mdr no kipas', 'madra no kipas', 'no kipas', 'tanpa kipas', 'mdr tanpa kipas', 'madra tanpa kipas',
+      'madara gak kipas', 'madara gk kipas', 'madara ga kipas', 'madara tnp kipas',
+      'madara reinkarnasi', 'madara rein', 'mdr rein', 'madra reinkarnasi', 'madra rein', 'mdr reinkarnasi',
+      'madara reinkanasi', 'madra reinkanasi', 'madara reinkarnation', 'reinkarnasi',
+      'madara edo', 'madara edo tensei', 'mdr edo', 'madra edo', 'mdr edo tensei', 'madra edo tensei',
+      'madara et', 'mdr et', 'madra et', 'madara edotensei', 'madra edotensei', 'mdr edotensei',
+      'edo madara', 'madara edo biasa', 'madara edo nopas',
+      'madara uchiha nopas', 'madara uchiha no kipas', 'madara uchiha reinkarnasi',
+      'madara uchiha edo', 'madara uchiha edo tensei'
+    ].map(a => [a, 'Madara']),
+    // Madara Edo Tensei Lepas (FREE)
+    ...['madara kipas', 'madara edo lepas', 'madara edo tensei lepas', 'mdr kipas', 'madra kipas', 'mdr edo lepas', 'madra edo lepas'].map(a => [a, 'Madara (Edo Tensei Lepas)'])
+  ]);
+
+  const resolveKnownAlias = character => {
+    const loose = normalizeLoose(character);
+    if (!loose) return '';
+    return CHARACTER_ALIAS_CANONICAL_MAP.get(loose) || '';
+  };
+
+  return { getOptions, getAvailability, normalizeName, normalizeLoose, resolveKnownAlias };
 })();

@@ -285,6 +285,22 @@
         return s;
       };
 
+      const formatMatchCount = count => {
+        const n = Number(count) || 0;
+        return n <= 0 ? 'match habis' : `${n}x`;
+      };
+
+      const normalizeNotifMessage = message => String(message || '')
+        .replace(/\bsisa\s+main\s+([^(\n]+?)\s+sekarang\s+0x\b/gi, 'Sisa main $1 habis')
+        .replace(/\b0x\s+main\b/gi, 'match habis')
+        .replace(/\b0x\b/gi, 'habis');
+
+      const getTierCmdPrompt = tier => {
+        if (tier === 'SROBOT') return 'SB nama karakter';
+        if (tier === 'VIP') return 'VIP nama karakter';
+        return 'FREE nama karakter';
+      };
+
       const levelForTier = tier => {
         const t = getTierLabel(tier);
         if (t === 'SROBOT') return 'srobot';
@@ -418,7 +434,11 @@
           mode: raw.mode === 'tim' ? 'tim' : 'solo',
           freeCooldownMinutes: raw.freeCooldownMinutes !== undefined ? Number(raw.freeCooldownMinutes) : 15,
           announcement: String(raw.announcement || '').trim(),
+          challenges: Array.isArray(raw.challenges)
+            ? raw.challenges.map(c => String(c || '').replace(/\s*[\r\n]+\s*/g, ' ').trim()).filter(Boolean)
+            : [],
           overlayListMode: raw.overlayListMode === 'saved' ? 'saved' : 'queue',
+          arenaExitEvents: Array.isArray(raw.arenaExitEvents) ? raw.arenaExitEvents.map(ev => ({ ...ev })) : [],
           solo: normalizeModeSnapshot(raw.solo || raw),
           tim: normalizeModeSnapshot(raw.tim)
         };
@@ -441,7 +461,7 @@
         return map;
       };
 
-      const diffModeSnapshot = (prevModeSnap, nextModeSnap, modeKey, isActiveMode) => {
+      const diffModeSnapshot = (prevModeSnap, nextModeSnap, modeKey, isActiveMode, suppressedExitIds = new Set()) => {
         const events = [];
         const modeTag = isActiveMode ? '' : ` (Mode ${modeKey.toUpperCase()})`;
 
@@ -481,11 +501,6 @@
         let playerMutationCount = 0;
         const playerEvents = [];
 
-        const getTierCmdPrompt = tier => {
-          if (tier === 'SROBOT') return 'SB nama karakter';
-          if (tier === 'VIP') return 'VIP nama karakter';
-          return 'FREE nama karakter';
-        };
         const describeChar = (c, tier, loc) => {
           if (c !== 'TBA') return `Char: ${c}`;
           if (loc === 'queue' || loc === 'saved') {
@@ -493,6 +508,19 @@
           }
           return 'belum pilih char';
         };
+
+        // Deteksi pemenang di arena (untuk fallback penyebab kalah jika event eksplisit tidak tersedia)
+        let winnerInArena = null;
+        for (const [id, nextInfo] of newMap.entries()) {
+          if (nextInfo.loc !== 'p1' && nextInfo.loc !== 'p2') continue;
+          const oldInfo = oldMap.get(id);
+          if (oldInfo && (oldInfo.loc === 'p1' || oldInfo.loc === 'p2')) {
+            if ((Number(nextInfo.player.ws) || 0) > (Number(oldInfo.player.ws) || 0)) {
+              winnerInArena = nextInfo.player;
+              break;
+            }
+          }
+        }
 
         for (const [id, nextInfo] of newMap.entries()) {
           const np = nextInfo.player;
@@ -515,13 +543,15 @@
             } else if (nextInfo.loc === 'queue') {
               playerEvents.push({
                 category: 'ANTREAN',
-                message: `${np.name} masuk antrean #${nextInfo.idx + 1} (${tier} ${np.matchesLeft}x, ${describeChar(charText, tier, nextInfo.loc)})${modeTag}`,
+                message: `${np.name} masuk antrean #${nextInfo.idx + 1} (${tier} ${formatMatchCount(np.matchesLeft)}, ${describeChar(charText, tier, nextInfo.loc)})${modeTag}`,
                 level: levelForTier(tier)
               });
             } else {
               playerEvents.push({
                 category: 'TABUNGAN',
-                message: `${np.name} simpan ${np.matchesLeft}x main ke Tabungan (${tier}${fillCharHint})${modeTag}`,
+                message: (Number(np.matchesLeft) || 0) > 0
+                  ? `${np.name} simpan ${np.matchesLeft}x main ke Tabungan (${tier}${fillCharHint})${modeTag}`
+                  : `${np.name} simpan ke Tabungan (${tier}, match habis${fillCharHint})${modeTag}`,
                 level: levelForTier(tier)
               });
             }
@@ -541,22 +571,42 @@
                   level: levelForTier(tier)
                 });
               } else if (oldInfo.loc === 'p1' || oldInfo.loc === 'p2') {
-                const dest = nextInfo.loc === 'saved' ? 'Tabungan' : `antrean #${nextInfo.idx + 1}`;
-                playerEvents.push({
-                  category: 'ARENA',
-                  message: `${np.name} turun dari Arena ke ${dest} (${tier}${fillCharHint})${modeTag}`,
-                  level: charText === 'TBA' ? levelForTier(tier) : 'info'
-                });
+                if (!suppressedExitIds.has(id)) {
+                  const dest = nextInfo.loc === 'saved' ? 'Tabungan' : `antrean #${nextInfo.idx + 1}`;
+                  const slotLabel = oldInfo.loc.toUpperCase();
+                  const charPrompt = charText === 'TBA' ? ` (isi char: ${getTierCmdPrompt(tier)})` : '';
+                  if (winnerInArena && (Number(np.ws) || 0) === 0 && formatCharText(np.char) === 'TBA') {
+                    playerEvents.push({
+                      category: 'KALAH',
+                      message: `${np.name} turun dari Arena ${slotLabel} ke ${dest} — Kalah vs ${winnerInArena.name}${charPrompt}${modeTag}`,
+                      level: 'danger'
+                    });
+                  } else if ((Number(np.matchesLeft) || 0) > (Number(op.matchesLeft) || 0)) {
+                    playerEvents.push({
+                      category: 'TURUN',
+                      message: `${np.name} turun dari Arena ${slotLabel} ke ${dest} — Diturunkan admin${modeTag}`,
+                      level: 'warn'
+                    });
+                  } else {
+                    playerEvents.push({
+                      category: 'ARENA',
+                      message: `${np.name} turun dari Arena ${slotLabel} ke ${dest} (${tier}${fillCharHint})${modeTag}`,
+                      level: charText === 'TBA' ? levelForTier(tier) : 'info'
+                    });
+                  }
+                }
               } else if (nextInfo.loc === 'saved') {
                 playerEvents.push({
                   category: 'TABUNGAN',
-                  message: `${np.name} pindah ke Tabungan (${np.matchesLeft}x ${tier}${fillCharHint})${modeTag}`,
+                  message: (Number(np.matchesLeft) || 0) > 0
+                    ? `${np.name} pindah ke Tabungan (${np.matchesLeft}x ${tier}${fillCharHint})${modeTag}`
+                    : `${np.name} pindah ke Tabungan (${tier}, match habis${fillCharHint})${modeTag}`,
                   level: 'info'
                 });
               } else if (oldInfo.loc === 'saved' && nextInfo.loc === 'queue') {
                 playerEvents.push({
                   category: 'ANTREAN',
-                  message: `${np.name} masuk antrean #${nextInfo.idx + 1} dari Tabungan (${tier} ${np.matchesLeft}x${fillCharHint})${modeTag}`,
+                  message: `${np.name} masuk antrean #${nextInfo.idx + 1} dari Tabungan (${tier} ${formatMatchCount(np.matchesLeft)}${fillCharHint})${modeTag}`,
                   level: levelForTier(tier)
                 });
               }
@@ -624,15 +674,21 @@
 
           const oldMatches = Number(op.matchesLeft) || 0;
           const newMatches = Number(np.matchesLeft) || 0;
-          if (oldMatches !== newMatches) {
+          const isDemoteTicketRefund = suppressedExitIds.has(id) &&
+            (oldInfo.loc === 'p1' || oldInfo.loc === 'p2') &&
+            nextInfo.loc === 'queue' &&
+            (newMatches - oldMatches) === 1;
+          if (oldMatches !== newMatches && !isDemoteTicketRefund) {
             playerMutationCount++;
             const delta = newMatches - oldMatches;
             playerEvents.push({
               category: 'MATCH',
               message: delta > 0
                 ? `${np.name} tambah +${delta} match (total ${newMatches}x ${tier}${fillCharHint})${modeTag}`
-                : `Sisa main ${np.name} sekarang ${newMatches}x (${tier})${modeTag}`,
-              level: delta > 0 ? levelForTier(tier) : 'info'
+                : (newMatches <= 0
+                  ? `Sisa main ${np.name} habis (${tier})${modeTag}`
+                  : `Sisa main ${np.name} sekarang ${newMatches}x (${tier})${modeTag}`),
+              level: delta > 0 ? levelForTier(tier) : (newMatches <= 0 ? 'warn' : 'info')
             });
           }
         }
@@ -643,11 +699,29 @@
           const tier = getTierLabel(op.type);
           playerMutationCount++;
           if (oldInfo.loc === 'p1' || oldInfo.loc === 'p2') {
-            playerEvents.push({
-              category: 'ARENA',
-              message: `${op.name} selesai bertanding di Arena ${oldInfo.loc.toUpperCase()}${modeTag}`,
-              level: 'danger'
-            });
+            if (!suppressedExitIds.has(id)) {
+              const slotLabel = oldInfo.loc.toUpperCase();
+              if (winnerInArena) {
+                const habisNote = (Number(op.matchesLeft) || 0) <= 0 ? ', match habis' : '';
+                playerEvents.push({
+                  category: 'KALAH',
+                  message: `${op.name} turun dari Arena ${slotLabel} — Kalah vs ${winnerInArena.name}${habisNote}${modeTag}`,
+                  level: 'danger'
+                });
+              } else if (!nextModeSnap.p1 && !nextModeSnap.p2 && (prevModeSnap.p1 || prevModeSnap.p2)) {
+                playerEvents.push({
+                  category: 'RESET',
+                  message: `${op.name} turun dari Arena ${slotLabel} — Arena di-reset admin${modeTag}`,
+                  level: 'danger'
+                });
+              } else {
+                playerEvents.push({
+                  category: 'KELUAR',
+                  message: `${op.name} turun dari Arena ${slotLabel} — Dikeluarkan admin${modeTag}`,
+                  level: 'danger'
+                });
+              }
+            }
           } else if (oldInfo.loc === 'queue') {
             playerEvents.push({
               category: 'ANTREAN',
@@ -754,6 +828,16 @@
           });
         }
 
+        const prevClLine = prev.challenges.map((c, idx) => `${idx + 1}. ${c}`).join(' | ');
+        const nextClLine = next.challenges.map((c, idx) => `${idx + 1}. ${c}`).join(' | ');
+        if (prevClLine !== nextClLine) {
+          events.push({
+            category: 'CL',
+            message: nextClLine ? `Challenge: ${nextClLine}` : 'Semua challenge dihapus',
+            level: 'info'
+          });
+        }
+
         if (prev.overlayListMode !== next.overlayListMode) {
           events.push({
             category: 'INFO',
@@ -764,8 +848,80 @@
           });
         }
 
-        events.push(...diffModeSnapshot(prev.solo, next.solo, 'solo', next.mode === 'solo'));
-        events.push(...diffModeSnapshot(prev.tim, next.tim, 'tim', next.mode === 'tim'));
+        const prevExitIds = new Set(
+          (Array.isArray(prev.arenaExitEvents) ? prev.arenaExitEvents : [])
+            .map(ev => ev && ev.id)
+            .filter(Boolean)
+        );
+        const suppressedExitIds = { solo: new Set(), tim: new Set() };
+        const nowTs = Date.now();
+
+        (Array.isArray(next.arenaExitEvents) ? next.arenaExitEvents : []).forEach(ev => {
+          if (!ev || !ev.id || prevExitIds.has(ev.id)) return;
+          if (ev.ts && nowTs - Number(ev.ts) > 30000) return;
+          const evMode = ev.mode === 'tim' ? 'tim' : 'solo';
+          if (ev.playerId) suppressedExitIds[evMode].add(String(ev.playerId));
+
+          const modeTag = next.mode === evMode ? '' : ` (Mode ${evMode.toUpperCase()})`;
+          const slotLabel = ev.slot ? ` ${String(ev.slot).toUpperCase()}` : '';
+          const modeSnap = next[evMode];
+          let destText = '';
+          let charPrompt = '';
+
+          const lookupId = ev.targetPlayerId || ev.playerId;
+
+          if (ev.dest === 'queue') {
+            const qIdx = modeSnap && Array.isArray(modeSnap.queue)
+              ? modeSnap.queue.findIndex(p => p && String(p.id) === String(lookupId))
+              : -1;
+            const qPos = qIdx >= 0 ? ` #${qIdx + 1}` : '';
+            destText = ` ke antrean${qPos}`;
+            if (qIdx >= 0) {
+              const qp = modeSnap.queue[qIdx];
+              if (formatCharText(qp.char) === 'TBA') {
+                charPrompt = ` (isi char: ${getTierCmdPrompt(getTierLabel(qp.type))})`;
+              }
+            }
+          } else if (ev.dest === 'saved') {
+            destText = ' ke Tabungan';
+            const sp = modeSnap && Array.isArray(modeSnap.saved)
+              ? modeSnap.saved.find(p => p && String(p.id) === String(lookupId))
+              : null;
+            if (sp && formatCharText(sp.char) === 'TBA') {
+              charPrompt = ` (isi char: ${getTierCmdPrompt(getTierLabel(sp.type))})`;
+            }
+          }
+
+          let category = 'ARENA';
+          let level = ev.level || 'warn';
+          let reasonText = ev.detail || ev.reason || 'Turun dari arena';
+          if (ev.reason === 'kalah' || ev.reason === 'kalah_habis' || ev.reason === 'kalah_keluar') {
+            category = 'KALAH';
+            level = 'danger';
+          } else if (ev.reason === 'turun_admin' || ev.reason === 'diganti_admin') {
+            category = 'TURUN';
+            level = 'warn';
+          } else if (ev.reason === 'keluar_admin') {
+            category = 'KELUAR';
+            level = 'danger';
+          } else if (ev.reason === 'reset_arena' || ev.reason === 'reset_all') {
+            category = 'RESET';
+            level = 'danger';
+          } else if (ev.reason === 'upgrade_srobot') {
+            category = 'SROBOT';
+            level = 'srobot';
+          }
+
+          events.push({
+            id: ev.id,
+            category,
+            message: `${ev.name} turun dari Arena${slotLabel}${destText} — ${reasonText}${charPrompt}${modeTag}`,
+            level
+          });
+        });
+
+        events.push(...diffModeSnapshot(prev.solo, next.solo, 'solo', next.mode === 'solo', suppressedExitIds.solo));
+        events.push(...diffModeSnapshot(prev.tim, next.tim, 'tim', next.mode === 'tim', suppressedExitIds.tim));
 
         return events;
       };
@@ -788,7 +944,7 @@
 
       const handleExplicitNotif = raw => {
         if (!raw || typeof raw !== 'object' || !raw.message) return;
-        pushNotif(raw);
+        pushNotif({ ...raw, message: normalizeNotifMessage(raw.message) });
       };
 
       pushNotif({
