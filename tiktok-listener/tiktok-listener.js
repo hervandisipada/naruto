@@ -431,7 +431,9 @@ function handleGiftEvent(data) {
 
   const diamondCount = Number(
     data?.giftDetails?.diamondCount ??
+    data?.giftDetails?.diamond_count ??
     data?.gift?.diamondCount ??
+    data?.gift?.diamond_count ??
     data?.extendedGiftInfo?.diamond_count ??
     data?.diamondCount ??
     0

@@ -955,7 +955,7 @@
       };
 
       const urlParams = new URLSearchParams(window.location.search);
-      const streamKey = urlParams.get('room') || urlParams.get('key') || 'hervandisipada';
+      const streamKey = urlParams.get('room') || urlParams.get('key') || localStorage.getItem('koth_stream_key') || 'hervandisipada';
       const mqttTopic = `koth/naruto/${streamKey}`;
       let lastStateTs = 0;
 

@@ -4411,9 +4411,10 @@
         return;
       }
 
+      let recordedGiftInThisPayload = false;
       if (action === 'gift_vip' && giftCoins > 0) {
         if (canSaveTopGift) {
-          recordTikTokGiftCoins(cleanName, cleanTiktokId, giftCoins, false);
+          recordedGiftInThisPayload = recordTikTokGiftCoins(cleanName, cleanTiktokId, giftCoins, false);
         }
         if (!tiktokAutoJoinEnabled) {
           if (canSaveTopGift) saveState();
@@ -4471,6 +4472,9 @@
 
         const rawTierStatus = (state.tierStatus && state.tierStatus[canonicalTier]) || 'AKTIF';
         if (isTierStatusClosed(rawTierStatus)) {
+          if (action === 'gift_vip' && giftCoins > 0 && canSaveTopGift) {
+            saveState();
+          }
           const msg = `Ditolak: ${cleanName} (Tier ${getTierLabel(canonicalTier)} sedang ${getStatusLabel(rawTierStatus)})`;
           setTikTokStatusLog(msg, true);
           showToast(`⛔ TikTok Join ditolak: ${cleanName} (Tier ${getTierLabel(canonicalTier)} sedang ${getStatusLabel(rawTierStatus)})`);
@@ -4553,6 +4557,9 @@
         setTikTokStatusLog(`Masuk (${destLabel}): ${cleanName} (+${matchesToAdd} match) • Char: ${char} • Tier: ${getTierLabel(canonicalTier)}${notice}`);
         showToast(`📱 TikTok Join: ${cleanName} → ${getTierLabel(canonicalTier)} (${matchesToAdd}x)${notice}`);
       } catch (err) {
+        if (recordedGiftInThisPayload) {
+          saveState();
+        }
         console.error('Error handleIncomingTikTokJoin:', err);
         setTikTokStatusLog(`Error memproses ${cleanName}: ${err?.message || err}`, true);
       }
