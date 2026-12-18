@@ -50,6 +50,9 @@ const cli = parseCliArgs(process.argv.slice(2));
 const TIKTOK_USERNAME = String(cli.user || process.env.TIKTOK_USERNAME || DEFAULT_TIKTOK_USERNAME)
   .trim()
   .replace(/^@+/, '');
+const TOP_GIFT_ALLOWED_HOSTS = new Set(['herzg1209', 'herz1209']);
+const HOST_USERNAME_KEY = TIKTOK_USERNAME.toLowerCase();
+const IS_TOP_GIFT_ALLOWED_HOST = TOP_GIFT_ALLOWED_HOSTS.has(HOST_USERNAME_KEY);
 const STREAM_KEY = String(cli.room || process.env.KOTH_ROOM || DEFAULT_STREAM_KEY).trim() || 'hervandisipada';
 const MQTT_BROKER = String(cli.broker || process.env.MQTT_BROKER || DEFAULT_MQTT_BROKER).trim();
 const MQTT_STATE_TOPIC = `koth/naruto/${STREAM_KEY}`;
@@ -395,6 +398,7 @@ function publishJoinPayload({ action, displayName, trackingId, char, tier, match
     action,
     name: displayName,
     tiktokId: trackingId,
+    host: HOST_USERNAME_KEY,
     char: char || '',
     tier,
     matches,
@@ -455,9 +459,30 @@ function handleGiftEvent(data) {
 
   if (nextCoins < vipPrice) {
     userCoinBalances.set(trackingId, nextCoins);
-    console.log(
-      `[GIFT TABUNG] ${displayName} (@${uniqueId || trackingId}) kirim ${repeatCount}x ${giftName} (+${totalCoins}C) -> Saldo: ${nextCoins}/${vipPrice}C (${currentGameMode.toUpperCase()})`
-    );
+    if (!IS_TOP_GIFT_ALLOWED_HOST) {
+      console.log(
+        `[GIFT TABUNG] ${displayName} (@${uniqueId || trackingId}) kirim ${repeatCount}x ${giftName} (+${totalCoins}C) -> Saldo: ${nextCoins}/${vipPrice}C (Top Gift OFF untuk @${TIKTOK_USERNAME})`
+      );
+      return;
+    }
+    publishJoinPayload({
+      action: 'gift_track',
+      displayName,
+      trackingId,
+      char: '',
+      tier: '',
+      matches: 0,
+      extra: {
+        coins: totalCoins,
+        giftName,
+        repeatCount
+      },
+      onPublished: () => {
+        console.log(
+          `[GIFT TABUNG] ${displayName} (@${uniqueId || trackingId}) kirim ${repeatCount}x ${giftName} (+${totalCoins}C) -> Saldo: ${nextCoins}/${vipPrice}C (${currentGameMode.toUpperCase()})`
+        );
+      }
+    });
     return;
   }
 
@@ -473,6 +498,9 @@ function handleGiftEvent(data) {
     char: '',
     tier: 'vip',
     matches: vipMatches,
+    extra: IS_TOP_GIFT_ALLOWED_HOST
+      ? { coins: totalCoins, giftName, repeatCount }
+      : { giftName, repeatCount },
     onPublished: () => {
       console.log(
         `[GIFT -> VIP] ${displayName} (@${uniqueId || trackingId}) kirim ${repeatCount}x ${giftName} (+${totalCoins}C) -> +${vipMatches} match VIP (sisa saldo: ${remainingCoins}C)`
@@ -487,12 +515,12 @@ function handleGiftEvent(data) {
 function parseChatCommand(comment) {
   const sbMatch = comment.match(/^sb(?:\s+([\s\S]+))?$/i);
   if (sbMatch) {
-    return { action: 'upgrade_srobot', char: cleanText(sbMatch[1] || '', 80) };
+    return { action: 'upgrade_srobot', char: cleanText(sbMatch[1] || '', 120) };
   }
 
   const vipMatch = comment.match(/^vip\s+([\s\S]+)$/i);
   if (vipMatch) {
-    return { action: 'set_char', char: cleanText(vipMatch[1] || '', 80) };
+    return { action: 'set_char', char: cleanText(vipMatch[1] || '', 120) };
   }
 
   const fanMatch = comment.match(/^fan$/i);
@@ -502,7 +530,7 @@ function parseChatCommand(comment) {
 
   const freeMatch = comment.match(/^free(?:\s+([\s\S]+))?$/i);
   if (freeMatch) {
-    return { action: 'free_join', char: cleanText(freeMatch[1] || '', 80) };
+    return { action: 'free_join', char: cleanText(freeMatch[1] || '', 120) };
   }
 
   return null;
@@ -760,7 +788,7 @@ async function connectTikTok() {
     const vipPrice = MODE_VIP_COIN_PRICES[currentGameMode] || MODE_VIP_COIN_PRICES.solo;
     console.log(`[TikTok] Terhubung ke @${TIKTOK_USERNAME} (Room ID: ${state?.roomId || '-'})`);
     console.log(
-      `[INFO] Mode: ${currentGameMode.toUpperCase()} (Gift ${vipPrice}C = 1 VIP, 6 VIP = 1 SROBOT/${vipPrice * 6}C) | Cmd: free, fan, vip, sb | Follow=${REQUIRE_FOLLOW ? 'YA' : 'TIDAK'}, MinLike=${MIN_LIKES_REQUIRED}, Cooldown=${COOLDOWN_SECONDS}s`
+      `[INFO] Mode: ${currentGameMode.toUpperCase()} (Gift ${vipPrice}C = 1 VIP, 6 VIP = 1 SROBOT/${vipPrice * 6}C) | Cmd: free, fan, vip, sb | Follow=${REQUIRE_FOLLOW ? 'YA' : 'TIDAK'}, MinLike=${MIN_LIKES_REQUIRED}, Cooldown=${COOLDOWN_SECONDS}s | TopGift=${IS_TOP_GIFT_ALLOWED_HOST ? 'AKTIF' : 'OFF (bukan herzg1209/herz1209)'}`
     );
   } catch (err) {
     const retryMs = extractRetryAfterMs(err) || pendingRateLimitMs;

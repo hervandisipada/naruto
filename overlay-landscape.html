@@ -1362,8 +1362,25 @@
       const tickerEl = document.getElementById('overlay-ticker');
       const tickerWrap = document.querySelector('.ticker-marquee-wrap');
       const tickerText = document.getElementById('ticker-text');
+      const activeMode = appData.mode === 'tim' ? 'tim' : 'solo';
       const challengeItems = Array.isArray(appData.challenges)
-        ? appData.challenges.map(c => String(c || '').replace(/\s*[\r\n]+\s*/g, ' ').trim()).filter(Boolean)
+        ? appData.challenges
+          .map(c => {
+            if (typeof c === 'string') {
+              const text = c.replace(/\s*[\r\n]+\s*/g, ' ').trim();
+              return text ? { text, mode: 'all' } : null;
+            }
+            if (c && typeof c === 'object') {
+              const text = String(c.text || c.label || '').replace(/\s*[\r\n]+\s*/g, ' ').trim();
+              if (!text) return null;
+              const rawMode = String(c.mode || 'all').toLowerCase();
+              const mode = (rawMode === 'solo' || rawMode === 'tim') ? rawMode : 'all';
+              return { text, mode };
+            }
+            return null;
+          })
+          .filter(item => item && (item.mode === 'all' || item.mode === activeMode))
+          .map(item => item.text)
         : [];
       const challengeLine = challengeItems.map((c, idx) => `${idx + 1}. ${c}`).join(' | ');
       const annText = appData.announcement ? String(appData.announcement).replace(/\s*[\r\n]+\s*/g, ' ').trim() : '';

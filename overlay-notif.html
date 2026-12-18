@@ -435,7 +435,22 @@
           freeCooldownMinutes: raw.freeCooldownMinutes !== undefined ? Number(raw.freeCooldownMinutes) : 15,
           announcement: String(raw.announcement || '').trim(),
           challenges: Array.isArray(raw.challenges)
-            ? raw.challenges.map(c => String(c || '').replace(/\s*[\r\n]+\s*/g, ' ').trim()).filter(Boolean)
+            ? raw.challenges
+              .map(c => {
+                if (typeof c === 'string') {
+                  const text = c.replace(/\s*[\r\n]+\s*/g, ' ').trim();
+                  return text ? { text, mode: 'all' } : null;
+                }
+                if (c && typeof c === 'object') {
+                  const text = String(c.text || c.label || '').replace(/\s*[\r\n]+\s*/g, ' ').trim();
+                  if (!text) return null;
+                  const rawMode = String(c.mode || 'all').toLowerCase();
+                  const mode = (rawMode === 'solo' || rawMode === 'tim') ? rawMode : 'all';
+                  return { text, mode };
+                }
+                return null;
+              })
+              .filter(Boolean)
             : [],
           overlayListMode: raw.overlayListMode === 'saved' ? 'saved' : 'queue',
           arenaExitEvents: Array.isArray(raw.arenaExitEvents) ? raw.arenaExitEvents.map(ev => ({ ...ev })) : [],
@@ -828,12 +843,16 @@
           });
         }
 
-        const prevClLine = prev.challenges.map((c, idx) => `${idx + 1}. ${c}`).join(' | ');
-        const nextClLine = next.challenges.map((c, idx) => `${idx + 1}. ${c}`).join(' | ');
+        const getModeClLine = snap => snap.challenges
+          .filter(item => item && (item.mode === 'all' || item.mode === snap.mode))
+          .map((item, idx) => `${idx + 1}. ${item.text}`)
+          .join(' | ');
+        const prevClLine = getModeClLine(prev);
+        const nextClLine = getModeClLine(next);
         if (prevClLine !== nextClLine) {
           events.push({
             category: 'CL',
-            message: nextClLine ? `Challenge: ${nextClLine}` : 'Semua challenge dihapus',
+            message: nextClLine ? `Challenge: ${nextClLine}` : 'Challenge aktif kosong',
             level: 'info'
           });
         }

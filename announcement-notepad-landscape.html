@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Info Pendaftaran — Notepad Landscape 1280×536</title>
+  <title>Info Pendaftaran — Notepad Landscape 1280×570</title>
   <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
   <style>
     :root {
@@ -38,7 +38,7 @@
       top: 50%;
       left: 50%;
       width: 1280px;
-      height: 536px;
+      height: 570px;
       transform-origin: center center;
       transform: translate(-50%, -50%) scale(var(--frame-scale, 1));
       display: grid;
@@ -384,6 +384,14 @@
     }
 
     /* BOTTOM TICKER LINE */
+    .np-bottom-tickers {
+      flex: 0 0 auto;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
     .np-donate-line {
       flex: 0 0 auto;
       min-width: 0;
@@ -395,6 +403,11 @@
       font-weight: 800;
       white-space: nowrap;
       overflow: hidden;
+    }
+
+    .np-ticker-prefix {
+      flex: 0 0 auto;
+      font-weight: 900;
     }
 
     .np-marquee-wrap {
@@ -512,7 +525,7 @@
           <div class="np-block">
             <div class="np-block-head">
               <span class="np-tag">[FAN]</span>
-              <span>DAPAT 1x VIP/hari (khusus Fan Club)</span>
+              <span>DAPAT 1x VIP per hari (khusus Fan Club)</span>
             </div>
             <div class="np-block-line">
               <span>Klaim ketik:</span>
@@ -581,14 +594,23 @@
 
       <hr class="np-divider">
 
-      <footer class="np-donate-line" aria-label="Link Sociabuzz atau donasi">
-        <span>D0n4te :</span>
-        <div class="np-marquee-wrap">
-          <span id="donate-text" class="donate-content"> D0n4te di
-            sociabuzz.com/herzg/tribe atau scan barcode di postingan tersemat (tulis @username &amp; char di
-            pesan)<span class="np-caret" aria-hidden="true"></span></span>
+      <div class="np-bottom-tickers">
+        <div class="np-donate-line" aria-label="Daftar Top Gift">
+          <span class="np-ticker-prefix">Top G1ft:</span>
+          <div class="np-marquee-wrap">
+            <span id="top-gift-text" class="donate-content">Belum ada gift</span>
+          </div>
         </div>
-      </footer>
+
+        <footer class="np-donate-line" aria-label="Link Sociabuzz atau donasi">
+          <span class="np-ticker-prefix">D0n4te&nbsp; :</span>
+          <div class="np-marquee-wrap">
+            <span id="donate-text" class="donate-content"> D0n4te di
+              "sociabuzz.com/herzg/tribe" atau scan barcode di postingan tersemat (tulis @username &amp; char di
+              pesan)<span class="np-caret" aria-hidden="true"></span></span>
+          </div>
+        </footer>
+      </div>
     </div>
 
     <!-- Status Bar -->
@@ -747,11 +769,11 @@
 
   <script>
     (() => {
-      const container = document.querySelector('.np-marquee-wrap');
-      const wrap = document.getElementById('donate-text');
-      if (!container || !wrap) return;
+      const tickerRows = Array.from(document.querySelectorAll('.np-donate-line'));
+      if (tickerRows.length === 0) return;
 
-      const applyMarquee = () => {
+      const applyMarqueeToRow = (container, wrap) => {
+        if (!container || !wrap) return;
         if (wrap._marqueeAnim) {
           try { wrap._marqueeAnim.cancel(); } catch (e) { }
           wrap._marqueeAnim = null;
@@ -824,9 +846,22 @@
         }
       };
 
-      window.addEventListener('load', applyMarquee);
-      window.addEventListener('resize', applyMarquee);
-      applyMarquee();
+      const applyAllMarquees = () => {
+        tickerRows.forEach(row => {
+          applyMarqueeToRow(row.querySelector('.np-marquee-wrap'), row.querySelector('.donate-content'));
+        });
+      };
+
+      window.__refreshTickerMarquee = wrapId => {
+        const el = document.getElementById(wrapId);
+        if (!el) return;
+        const container = el.closest('.np-marquee-wrap');
+        if (container) applyMarqueeToRow(container, el);
+      };
+
+      window.addEventListener('load', applyAllMarquees);
+      window.addEventListener('resize', applyAllMarquees);
+      applyAllMarquees();
     })();
   </script>
 
@@ -950,6 +985,93 @@
         if (srobotExample) srobotExample.textContent = pricing.srobotExample;
       };
 
+      const topGiftTextEl = document.getElementById('top-gift-text');
+      let lastTopGiftSignature = '';
+
+      const getTodayLocalDateKey = () => {
+        const now = new Date();
+        const yyyy = now.getFullYear();
+        const mm = String(now.getMonth() + 1).padStart(2, '0');
+        const dd = String(now.getDate()).padStart(2, '0');
+        return `${yyyy}-${mm}-${dd}`;
+      };
+
+      const getCurrentWeekStartDateKey = () => {
+        const now = new Date();
+        const day = now.getDay();
+        const diffToMonday = day === 0 ? 6 : day - 1;
+        const mon = new Date(now.getFullYear(), now.getMonth(), now.getDate() - diffToMonday);
+        const yyyy = mon.getFullYear();
+        const mm = String(mon.getMonth() + 1).padStart(2, '0');
+        const dd = String(mon.getDate()).padStart(2, '0');
+        return `${yyyy}-${mm}-${dd}`;
+      };
+
+      const getTopGiftCoinsForPeriod = (donor, period) => {
+        if (!donor || typeof donor !== 'object') return 0;
+        if (period === 'all') return Math.max(0, Math.round(Number(donor.allTime) || 0));
+        const daily = donor.daily && typeof donor.daily === 'object' ? donor.daily : {};
+        const todayKey = getTodayLocalDateKey();
+        if (period === 'today') return Math.max(0, Math.round(Number(daily[todayKey]) || 0));
+        if (period === 'week') {
+          const weekStart = getCurrentWeekStartDateKey();
+          return Object.entries(daily).reduce((sum, [dateKey, val]) => (
+            dateKey >= weekStart && dateKey <= todayKey ? sum + (Number(val) || 0) : sum
+          ), 0);
+        }
+        if (period === 'month') {
+          const monthPrefix = todayKey.slice(0, 7);
+          return Object.entries(daily).reduce((sum, [dateKey, val]) => (
+            dateKey.startsWith(monthPrefix) ? sum + (Number(val) || 0) : sum
+          ), 0);
+        }
+        return 0;
+      };
+
+      const renderTopGifts = (topGiftDonors, topGiftConfig) => {
+        if (!topGiftTextEl) return;
+        const cfg = topGiftConfig && typeof topGiftConfig === 'object' ? topGiftConfig : {};
+        const period = ['all', 'month', 'week', 'today'].includes(cfg.period) ? cfg.period : 'all';
+        const showCoins = cfg.showCoins !== false;
+        const limit = Math.max(1, Math.min(10, Number(cfg.limit) || 10));
+        const donors = topGiftDonors && typeof topGiftDonors === 'object' ? topGiftDonors : {};
+
+        const ranked = Object.values(donors)
+          .map(donor => ({
+            name: String((donor && donor.name) || '-'),
+            coins: getTopGiftCoinsForPeriod(donor, period),
+            lastGiftAt: Number(donor && donor.lastGiftAt) || 0
+          }))
+          .filter(item => item.coins > 0)
+          .sort((a, b) => (b.coins - a.coins) || (b.lastGiftAt - a.lastGiftAt) || a.name.localeCompare(b.name, 'id'))
+          .slice(0, limit);
+
+        const nextText = ranked.length > 0
+          ? ranked.map((item, idx) => (
+            showCoins
+              ? `${idx + 1}. ${item.name} (${item.coins.toLocaleString('id-ID')}C)`
+              : `${idx + 1}. ${item.name}`
+          )).join(' | ')
+          : 'Belum ada gift';
+
+        if (nextText === lastTopGiftSignature) return;
+        lastTopGiftSignature = nextText;
+
+        if (topGiftTextEl._marqueeAnim) {
+          try { topGiftTextEl._marqueeAnim.cancel(); } catch (e) { }
+          topGiftTextEl._marqueeAnim = null;
+        }
+        if (topGiftTextEl._marqueeFrame !== null && topGiftTextEl._marqueeFrame !== undefined) {
+          cancelAnimationFrame(topGiftTextEl._marqueeFrame);
+          topGiftTextEl._marqueeFrame = null;
+        }
+        topGiftTextEl.style.transform = 'none';
+        topGiftTextEl.textContent = nextText;
+        if (typeof window.__refreshTickerMarquee === 'function') {
+          requestAnimationFrame(() => window.__refreshTickerMarquee('top-gift-text'));
+        }
+      };
+
       const applyIncomingState = (incoming, { fromStorage = false } = {}) => {
         if (!incoming || typeof incoming !== 'object') return;
         const incomingTs = Number(incoming._ts) || 0;
@@ -957,6 +1079,9 @@
         lastStateTs = incomingTs || Date.now();
         renderModePricing(incoming.mode);
         renderFreeCooldown(incoming.freeCooldownMinutes);
+        if (incoming.topGiftDonors !== undefined || incoming.topGiftConfig !== undefined) {
+          renderTopGifts(incoming.topGiftDonors, incoming.topGiftConfig);
+        }
         requestAnimationFrame(fitUniformColumns);
         if (!fromStorage) {
           try {
@@ -1032,8 +1157,8 @@
     (() => {
       const updateScale = () => {
         const vw = window.innerWidth || document.documentElement.clientWidth || 1280;
-        const vh = window.innerHeight || document.documentElement.clientHeight || 536;
-        const scale = Math.max(0.1, Math.min(vw / 1280, vh / 536));
+        const vh = window.innerHeight || document.documentElement.clientHeight || 570;
+        const scale = Math.max(0.1, Math.min(vw / 1280, vh / 570));
         document.documentElement.style.setProperty('--frame-scale', String(scale));
       };
       window.addEventListener('resize', updateScale);

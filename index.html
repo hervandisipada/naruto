@@ -1794,11 +1794,16 @@
           <span>Challenge (CL) &amp; Running Text</span>
           <button type="button" class="btn btn-sm btn-success" onclick="addChallengeItem()">+ Tambah Challenge</button>
         </div>
-        <p class="instructions" style="margin-bottom: 8px;">Tambahkan 1 atau beberapa challenge. Di overlay tampil 1 baris: <code>1. ... | 2. ...</code></p>
+        <p class="instructions" style="margin-bottom: 8px;">Pilih target mode challenge: <b>Semua</b> (SOLO &amp; TIM), <b>Khusus SOLO</b>, atau <b>Khusus TIM</b>.</p>
+        <div style="display: flex; gap: 6px; margin-bottom: 8px; flex-wrap: wrap;">
+          <button type="button" id="cl-tab-all" class="btn btn-sm btn-primary" onclick="switchChallengeTab('all')">Semua (<span id="cl-count-all">0</span>)</button>
+          <button type="button" id="cl-tab-solo" class="btn btn-sm btn-blue" onclick="switchChallengeTab('solo')">Khusus SOLO (<span id="cl-count-solo">0</span>)</button>
+          <button type="button" id="cl-tab-tim" class="btn btn-sm btn-blue" onclick="switchChallengeTab('tim')">Khusus TIM (<span id="cl-count-tim">0</span>)</button>
+        </div>
         <div id="challenge-list-editor" style="display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px;"></div>
         <div style="display: flex; gap: 8px; margin-bottom: 12px;">
           <button type="button" class="btn btn-primary" style="flex: 1;" onclick="saveChallenges()">Simpan Challenge</button>
-          <button type="button" class="btn btn-danger" onclick="clearChallenges()" title="Hapus semua challenge">Hapus CL</button>
+          <button type="button" class="btn btn-danger" onclick="clearChallenges()" title="Hapus challenge pada tab aktif">Hapus CL</button>
         </div>
         <div style="border-top: 1px dashed var(--border-color); padding-top: 10px;">
           <p class="instructions" style="margin-bottom: 6px;">Catatan cadangan / Running Text (dipakai jika CL kosong):</p>
@@ -1864,6 +1869,45 @@
         <div style="display: flex; gap: 8px;">
           <button class="btn btn-primary" style="flex: 1;" onclick="saveTopRecord()">Simpan Top 3 Rekor</button>
           <button class="btn btn-danger" style="flex: 1;" onclick="resetTopRecord()">Reset Top 3</button>
+        </div>
+      </div>
+
+      <!-- TOP GIFT TIKTOK (TOP 10) -->
+      <div class="card">
+        <div class="card-title" style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
+          <span>Top Gift TikTok (Top 10)</span>
+          <span id="top-gift-period-badge" class="badge"
+            style="background: var(--c-white); color: var(--c-dark); font-weight: 800; padding: 2px 8px; border-radius: 4px;">All Time</span>
+        </div>
+        <p class="instructions" style="margin-bottom: 8px;">Otomatis mencatat &amp; mengakumulasi gift dari host <code>@herzg1209</code> &amp; <code>@herz1209</code>. Live akun lain tidak disimpan.</p>
+
+        <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; background: var(--panel-subtle); padding: 8px; border-radius: 6px; border: 1px solid var(--border-color);">
+          <div style="display: flex; align-items: center; gap: 6px; flex: 1 1 150px;">
+            <label for="top-gift-period" style="font-size: 0.78rem; font-weight: 700; margin: 0; white-space: nowrap;">Waktu:</label>
+            <select id="top-gift-period" class="form-control" style="padding: 4px 8px; height: 30px; font-size: 0.8rem;" onchange="setTopGiftPeriod(this.value)">
+              <option value="all">All Time</option>
+              <option value="month">Bulan Ini</option>
+              <option value="week">Minggu Ini</option>
+              <option value="today">Hari Ini</option>
+            </select>
+          </div>
+          <label style="display: inline-flex; align-items: center; gap: 6px; margin: 0; cursor: pointer; font-size: 0.78rem; font-weight: 700;">
+            <input type="checkbox" id="top-gift-show-coins" checked onchange="setTopGiftShowCoins(this.checked)">
+            <span>Tampilkan koin</span>
+          </label>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 90px auto; gap: 6px; margin-bottom: 8px;">
+          <input type="text" id="top-gift-input-name" class="form-control" placeholder="Nama gifter...">
+          <input type="number" id="top-gift-input-coins" class="form-control" placeholder="Koin" min="1">
+          <button type="button" class="btn btn-sm btn-success" onclick="addTopGiftManual()">+ Tambah</button>
+        </div>
+
+        <div id="top-gift-admin-list" style="display: flex; flex-direction: column; gap: 4px; max-height: 210px; overflow-y: auto; margin-bottom: 8px;"></div>
+
+        <div style="display: flex; gap: 8px;">
+          <button type="button" class="btn btn-blue" style="flex: 1;" onclick="resetTopGiftPeriod()">Reset Periode Ini</button>
+          <button type="button" class="btn btn-danger" style="flex: 1;" onclick="resetAllTopGifts()">Reset Semua</button>
         </div>
       </div>
 
@@ -2124,6 +2168,8 @@
       freeLossCooldowns: {},
       freeCooldownMinutes: 15,
       sociabuzzBalances: {},
+      topGiftConfig: { period: 'all', showCoins: true, limit: 10 },
+      topGiftDonors: {},
       tournament: makeEmptyTournamentData(),
       tournamentWinners: []
     };
@@ -2887,7 +2933,20 @@
         changed = true;
       } else {
         const cleanedChallenges = st.challenges
-          .map(c => String(c || '').replace(/\s*[\r\n]+\s*/g, ' ').trim())
+          .map(c => {
+            if (typeof c === 'string') {
+              const text = c.replace(/\s*[\r\n]+\s*/g, ' ').trim();
+              return text ? { text, mode: 'all' } : null;
+            }
+            if (c && typeof c === 'object') {
+              const text = String(c.text || c.label || '').replace(/\s*[\r\n]+\s*/g, ' ').trim();
+              if (!text) return null;
+              const rawMode = String(c.mode || 'all').toLowerCase();
+              const mode = (rawMode === 'solo' || rawMode === 'tim') ? rawMode : 'all';
+              return { text, mode };
+            }
+            return null;
+          })
           .filter(Boolean);
         if (JSON.stringify(cleanedChallenges) !== JSON.stringify(st.challenges)) {
           st.challenges = cleanedChallenges;
@@ -2909,6 +2968,54 @@
       if (!st.sociabuzzBalances || typeof st.sociabuzzBalances !== 'object' || Array.isArray(st.sociabuzzBalances)) {
         st.sociabuzzBalances = {};
         changed = true;
+      }
+      if (!st.topGiftConfig || typeof st.topGiftConfig !== 'object' || Array.isArray(st.topGiftConfig)) {
+        st.topGiftConfig = { period: 'all', showCoins: true, limit: 10 };
+        changed = true;
+      } else {
+        if (!['all', 'month', 'week', 'today'].includes(st.topGiftConfig.period)) {
+          st.topGiftConfig.period = 'all';
+          changed = true;
+        }
+        if (typeof st.topGiftConfig.showCoins !== 'boolean') {
+          st.topGiftConfig.showCoins = true;
+          changed = true;
+        }
+        if (!Number.isFinite(Number(st.topGiftConfig.limit)) || Number(st.topGiftConfig.limit) < 1) {
+          st.topGiftConfig.limit = 10;
+          changed = true;
+        }
+      }
+      if (!st.topGiftDonors || typeof st.topGiftDonors !== 'object' || Array.isArray(st.topGiftDonors)) {
+        st.topGiftDonors = {};
+        changed = true;
+      } else {
+        const cutoffKey = getLocalDateKeyDaysAgo(62);
+        Object.keys(st.topGiftDonors).forEach(key => {
+          const d = st.topGiftDonors[key];
+          if (!d || typeof d !== 'object' || !d.name) {
+            delete st.topGiftDonors[key];
+            changed = true;
+            return;
+          }
+          const cleanAll = Math.max(0, Math.round(Number(d.allTime) || 0));
+          if (d.allTime !== cleanAll) { d.allTime = cleanAll; changed = true; }
+          if (!d.daily || typeof d.daily !== 'object' || Array.isArray(d.daily)) {
+            d.daily = {};
+            changed = true;
+          } else {
+            Object.keys(d.daily).forEach(dateKey => {
+              const c = Math.max(0, Math.round(Number(d.daily[dateKey]) || 0));
+              if (!/^\d{4}-\d{2}-\d{2}$/.test(dateKey) || dateKey < cutoffKey || c <= 0) {
+                delete d.daily[dateKey];
+                changed = true;
+              } else if (d.daily[dateKey] !== c) {
+                d.daily[dateKey] = c;
+                changed = true;
+              }
+            });
+          }
+        });
       }
       if (!st.fanClubClaims || typeof st.fanClubClaims !== 'object' || Array.isArray(st.fanClubClaims)) {
         st.fanClubClaims = {};
@@ -3448,14 +3555,13 @@
     }
 
     function resolveIncomingCharacter(rawChar, canonicalTier) {
-      const cleanedChar = sanitizeIncomingText(rawChar, 80);
+      const cleanedChar = sanitizeIncomingText(rawChar, 120);
       if (!cleanedChar) return { char: 'TBA', notice: '' };
 
       if (appData.mode === 'tim') {
         const parts = splitTeamCharPartsProtected(cleanedChar);
         if (parts.length === 0) return { char: 'TBA', notice: '' };
 
-        const resolvedParts = [];
         for (const part of parts) {
           const { candidateChar, availability } = resolveSingleIncomingCharacter(part, canonicalTier);
           if (!availability.allowed) {
@@ -3464,9 +3570,9 @@
               notice: ` (Char "${candidateChar}" ${availability.reason}, diset TBA)`
             };
           }
-          resolvedParts.push(candidateChar);
         }
-        return { char: resolvedParts.join(' / '), notice: '' };
+        // Pertahankan teks komentar apa adanya (tidak mengubah ", " menjadi " / " atau mengganti nama)
+        return { char: cleanedChar, notice: '' };
       }
 
       const { candidateChar, availability } = resolveSingleIncomingCharacter(cleanedChar, canonicalTier);
@@ -3476,7 +3582,8 @@
           notice: ` (Char "${candidateChar}" ${availability.reason}, diset TBA)`
         };
       }
-      return { char: candidateChar, notice: '' };
+      // Pertahankan teks komentar viewer apa adanya setelah lolos validasi tier/banned
+      return { char: cleanedChar, notice: '' };
     }
 
     function findPlayerLocationInTier(cleanName, cleanTiktokId, canonicalTier) {
@@ -3530,7 +3637,7 @@
     }
 
     function updatePlayerCharFromTikTok(target, rawChar, cleanName, cleanTiktokId) {
-      const cleanedChar = sanitizeIncomingText(rawChar, 80);
+      const cleanedChar = sanitizeIncomingText(rawChar, 120);
       if (!cleanedChar) {
         setTikTokStatusLog(`Komen ${getTierLabel(target.player.type)} dari ${cleanName} tanpa nama karakter.`);
         return false;
@@ -3561,12 +3668,147 @@
       return true;
     }
 
+    const TOP_GIFT_ALLOWED_HOSTS = new Set(['herzg1209', 'herz1209']);
+
+    function isAllowedTopGiftHost(hostUsername) {
+      const cleanHost = String(hostUsername || '').trim().replace(/^@+/, '').toLowerCase();
+      return Boolean(cleanHost && TOP_GIFT_ALLOWED_HOSTS.has(cleanHost));
+    }
+
     function getTodayLocalDateKey() {
       const now = new Date();
       const yyyy = now.getFullYear();
       const mm = String(now.getMonth() + 1).padStart(2, '0');
       const dd = String(now.getDate()).padStart(2, '0');
       return `${yyyy}-${mm}-${dd}`;
+    }
+
+    function getLocalDateKeyDaysAgo(daysAgo) {
+      const d = new Date();
+      d.setDate(d.getDate() - (Number(daysAgo) || 0));
+      const yyyy = d.getFullYear();
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const dd = String(d.getDate()).padStart(2, '0');
+      return `${yyyy}-${mm}-${dd}`;
+    }
+
+    function getCurrentWeekStartDateKey() {
+      const now = new Date();
+      const day = now.getDay(); // 0=Minggu, 1=Senin
+      const diffToMonday = day === 0 ? 6 : day - 1;
+      const mon = new Date(now.getFullYear(), now.getMonth(), now.getDate() - diffToMonday);
+      const yyyy = mon.getFullYear();
+      const mm = String(mon.getMonth() + 1).padStart(2, '0');
+      const dd = String(mon.getDate()).padStart(2, '0');
+      return `${yyyy}-${mm}-${dd}`;
+    }
+
+    function getTopGiftPeriodLabel(period) {
+      if (period === 'today') return 'Hari Ini';
+      if (period === 'week') return 'Minggu Ini';
+      if (period === 'month') return 'Bulan Ini';
+      return 'All Time';
+    }
+
+    function getTopGiftDonorKey(name, tiktokId = '') {
+      const lowerId = tiktokId ? String(tiktokId).trim().replace(/^@+/, '').toLowerCase() : '';
+      if (lowerId) return `id:${lowerId}`;
+      const lowerName = name ? String(name).trim().toLowerCase() : '';
+      return lowerName ? `name:${lowerName}` : '';
+    }
+
+    function getTopGiftCoinsForPeriod(donor, period) {
+      if (!donor || typeof donor !== 'object') return 0;
+      if (period === 'all') return Math.max(0, Math.round(Number(donor.allTime) || 0));
+      const daily = donor.daily && typeof donor.daily === 'object' ? donor.daily : {};
+      const todayKey = getTodayLocalDateKey();
+      if (period === 'today') {
+        return Math.max(0, Math.round(Number(daily[todayKey]) || 0));
+      }
+      if (period === 'week') {
+        const weekStart = getCurrentWeekStartDateKey();
+        return Object.entries(daily).reduce((sum, [dateKey, val]) => (
+          dateKey >= weekStart && dateKey <= todayKey ? sum + (Number(val) || 0) : sum
+        ), 0);
+      }
+      if (period === 'month') {
+        const monthPrefix = todayKey.slice(0, 7);
+        return Object.entries(daily).reduce((sum, [dateKey, val]) => (
+          dateKey.startsWith(monthPrefix) ? sum + (Number(val) || 0) : sum
+        ), 0);
+      }
+      return 0;
+    }
+
+    function getTopGiftLeaderboard(period = (appData.topGiftConfig && appData.topGiftConfig.period) || 'all', limit = 10) {
+      const donors = appData.topGiftDonors && typeof appData.topGiftDonors === 'object' ? appData.topGiftDonors : {};
+      return Object.entries(donors)
+        .map(([key, donor]) => ({
+          key,
+          name: String((donor && donor.name) || '-'),
+          tiktokId: String((donor && donor.tiktokId) || ''),
+          coins: getTopGiftCoinsForPeriod(donor, period),
+          lastGiftAt: Number(donor && donor.lastGiftAt) || 0
+        }))
+        .filter(item => item.coins > 0)
+        .sort((a, b) => (b.coins - a.coins) || (b.lastGiftAt - a.lastGiftAt) || a.name.localeCompare(b.name, 'id'))
+        .slice(0, limit);
+    }
+
+    function recordTikTokGiftCoins(cleanName, cleanTiktokId, coins, shouldSave = false) {
+      const coinAmount = Math.max(0, Math.round(Number(coins) || 0));
+      if (!cleanName || coinAmount <= 0) return false;
+      if (!appData.topGiftDonors || typeof appData.topGiftDonors !== 'object') appData.topGiftDonors = {};
+
+      const cleanId = cleanTiktokId ? String(cleanTiktokId).trim().replace(/^@+/, '').toLowerCase() : '';
+      let key = getTopGiftDonorKey(cleanName, cleanId);
+      if (!key) return false;
+
+      // Migrasi jika sebelumnya tersimpan pakai name:<nama> lalu sekarang ada tiktokId
+      if (cleanId && !appData.topGiftDonors[key]) {
+        const nameFallbackKey = `name:${cleanName.trim().toLowerCase()}`;
+        if (appData.topGiftDonors[nameFallbackKey]) {
+          appData.topGiftDonors[key] = appData.topGiftDonors[nameFallbackKey];
+          appData.topGiftDonors[key].key = key;
+          appData.topGiftDonors[key].tiktokId = cleanId;
+          delete appData.topGiftDonors[nameFallbackKey];
+        }
+      }
+
+      const todayKey = getTodayLocalDateKey();
+      const existing = appData.topGiftDonors[key] || {
+        key,
+        name: cleanName,
+        tiktokId: cleanId,
+        allTime: 0,
+        daily: {},
+        lastGiftAt: 0
+      };
+      existing.name = cleanName;
+      if (cleanId) existing.tiktokId = cleanId;
+      existing.allTime = (Number(existing.allTime) || 0) + coinAmount;
+      if (!existing.daily || typeof existing.daily !== 'object') existing.daily = {};
+      existing.daily[todayKey] = (Number(existing.daily[todayKey]) || 0) + coinAmount;
+      existing.lastGiftAt = Date.now();
+
+      const cutoffKey = getLocalDateKeyDaysAgo(62);
+      Object.keys(existing.daily).forEach(dKey => {
+        if (dKey < cutoffKey) delete existing.daily[dKey];
+      });
+
+      appData.topGiftDonors[key] = existing;
+
+      // Batasi jumlah entri agar state tetap ringan (buang allTime terkecil jika > 400 entri)
+      const allKeys = Object.keys(appData.topGiftDonors);
+      if (allKeys.length > 400) {
+        allKeys
+          .sort((a, b) => (Number(appData.topGiftDonors[b].allTime) || 0) - (Number(appData.topGiftDonors[a].allTime) || 0))
+          .slice(400)
+          .forEach(k => delete appData.topGiftDonors[k]);
+      }
+
+      if (shouldSave) saveState();
+      return true;
     }
 
     function getFanClubClaimKey(cleanName, cleanTiktokId) {
@@ -3969,7 +4211,7 @@
         if (parts.length > 0 && parts.length <= 3) {
           const matchedParts = parts.map(findKnownCharacterMatch);
           if (matchedParts.every(Boolean)) {
-            const resolved = resolveIncomingCharacter(matchedParts.join(' / '), 'VIP');
+            const resolved = resolveIncomingCharacter(matchedParts.join(', '), 'VIP');
             return { tiktokId, char: resolved.char, notice: resolved.notice };
           }
         }
@@ -4127,7 +4369,7 @@
       const cleanTiktokId = sanitizeIncomingText(payload.tiktokId || '', 40).toLowerCase();
       const action = sanitizeIncomingText(payload.action || '', 30).toLowerCase();
       const incomingTier = normalizeIncomingTier(payload.tier);
-      const incomingCharText = sanitizeIncomingText(payload.char, 80);
+      const incomingCharText = sanitizeIncomingText(payload.char, 120);
 
       const existingFreeForChar = (incomingTier === 'FREE' && incomingCharText && (!action || action === 'free_join'))
         ? checkDuplicatePlayer(cleanName, 'FREE', cleanTiktokId)
@@ -4152,6 +4394,36 @@
         setTikTokStatusLog(`🧡 Fan Club: ${msg}`, true);
         emitOverlayNotif('FAN CLUB', 'Keluar Fan Club', msg, 'warn');
         return;
+      }
+
+      const payloadHost = sanitizeIncomingText(payload.host || payload.hostUsername || '', 40)
+        .replace(/^@+/, '')
+        .toLowerCase();
+      const canSaveTopGift = isAllowedTopGiftHost(payloadHost);
+      const giftCoins = Math.max(0, Math.round(Number(payload.coins) || 0));
+      if (action === 'gift_track') {
+        if (giftCoins > 0 && canSaveTopGift) {
+          recordTikTokGiftCoins(cleanName, cleanTiktokId, giftCoins, true);
+          setTikTokStatusLog(`🎁 Gift masuk (@${payloadHost}): ${cleanName} (+${giftCoins}C)`);
+        } else if (giftCoins > 0) {
+          setTikTokStatusLog(`🎁 Gift uji coba (@${payloadHost || '?'}) tidak disimpan ke Top Gift`);
+        }
+        return;
+      }
+
+      if (action === 'gift_vip' && giftCoins > 0) {
+        if (canSaveTopGift) {
+          recordTikTokGiftCoins(cleanName, cleanTiktokId, giftCoins, false);
+        }
+        if (!tiktokAutoJoinEnabled) {
+          if (canSaveTopGift) saveState();
+          setTikTokStatusLog(
+            canSaveTopGift
+              ? `🎁 Gift tercatat (@${payloadHost}: ${cleanName} +${giftCoins}C), Auto-Join sedang dijeda.`
+              : `🎁 Gift (@${payloadHost || '?'}) tidak masuk Top Gift, Auto-Join sedang dijeda.`
+          );
+          return;
+        }
       }
 
       // Izinkan free / vip / sb ubah char untuk pemain yg sudah di antrean meski Auto-Join dijeda
@@ -5414,6 +5686,8 @@
       const keepUsers = appData.registeredUsers || [];
       const keepAnnouncement = appData.announcement || '';
       const keepChallenges = Array.isArray(appData.challenges) ? appData.challenges.slice() : [];
+      const keepTopGiftConfig = appData.topGiftConfig ? { ...appData.topGiftConfig } : { period: 'all', showCoins: true, limit: 10 };
+      const keepTopGiftDonors = appData.topGiftDonors ? JSON.parse(JSON.stringify(appData.topGiftDonors)) : {};
       const keepFreeCooldownMinutes = getFreeCooldownMinutes();
       const prevEvents = Array.isArray(appData.arenaExitEvents) ? appData.arenaExitEvents.slice() : [];
       const prevSolo = appData.solo;
@@ -5424,6 +5698,8 @@
         tim: makeEmptyModeData(),
         announcement: keepAnnouncement,
         challenges: keepChallenges,
+        topGiftConfig: keepTopGiftConfig,
+        topGiftDonors: keepTopGiftDonors,
         overlayListMode: keepOverlayListMode,
         customCharacters: keepCustom,
         registeredUsers: keepUsers,
@@ -5793,6 +6069,7 @@
         }
       }
       renderChallengeAdmin();
+      renderTopGiftAdmin();
     }
 
     function renderTopRecordAdmin() {
@@ -5880,11 +6157,49 @@
     }
 
     let challengeDrafts = [];
+    let activeChallengeTab = 'all'; // 'all' | 'solo' | 'tim'
+
+    function normalizeChallengeDraft(c) {
+      if (typeof c === 'string') {
+        return { text: c, mode: 'all' };
+      }
+      if (c && typeof c === 'object') {
+        const rawMode = String(c.mode || 'all').toLowerCase();
+        const mode = (rawMode === 'solo' || rawMode === 'tim') ? rawMode : 'all';
+        return { text: String(c.text || c.label || ''), mode };
+      }
+      return { text: '', mode: 'all' };
+    }
 
     function syncChallengeDraftsFromState() {
-      challengeDrafts = Array.isArray(appData.challenges) && appData.challenges.length > 0
-        ? appData.challenges.map(c => String(c || ''))
-        : [''];
+      challengeDrafts = Array.isArray(appData.challenges)
+        ? appData.challenges.map(normalizeChallengeDraft)
+        : [];
+    }
+
+    function updateChallengeTabUI() {
+      const counts = { all: 0, solo: 0, tim: 0 };
+      challengeDrafts.forEach(item => {
+        if (!item || !String(item.text || '').trim()) return;
+        const m = (item.mode === 'solo' || item.mode === 'tim') ? item.mode : 'all';
+        counts[m] += 1;
+      });
+      ['all', 'solo', 'tim'].forEach(tabKey => {
+        const countEl = document.getElementById(`cl-count-${tabKey}`);
+        if (countEl) countEl.textContent = String(counts[tabKey]);
+        const btnEl = document.getElementById(`cl-tab-${tabKey}`);
+        if (btnEl) {
+          const isActive = activeChallengeTab === tabKey;
+          btnEl.className = isActive ? 'btn btn-sm btn-primary' : 'btn btn-sm btn-blue';
+          btnEl.style.opacity = isActive ? '1' : '0.78';
+        }
+      });
+    }
+
+    function switchChallengeTab(tabMode) {
+      if (!['all', 'solo', 'tim'].includes(tabMode)) return;
+      activeChallengeTab = tabMode;
+      renderChallengeAdmin(true);
     }
 
     function renderChallengeAdmin(force = false) {
@@ -5893,30 +6208,50 @@
       if (!force && container.contains(document.activeElement)) return;
       if (!force) {
         const stateItems = Array.isArray(appData.challenges) ? appData.challenges : [];
-        const hasPendingEmptyExtra = challengeDrafts.length > Math.max(1, stateItems.length);
+        const hasPendingEmptyExtra = challengeDrafts.some(item => !String(item.text || '').trim()) &&
+          challengeDrafts.length > stateItems.length;
         if (!hasPendingEmptyExtra) {
           syncChallengeDraftsFromState();
         }
       }
-      if (challengeDrafts.length === 0) challengeDrafts = [''];
 
+      if (!challengeDrafts.some(item => item.mode === activeChallengeTab)) {
+        challengeDrafts.push({ text: '', mode: activeChallengeTab });
+      }
+
+      updateChallengeTabUI();
       container.innerHTML = '';
-      challengeDrafts.forEach((val, idx) => {
+
+      const visibleEntries = [];
+      challengeDrafts.forEach((item, rawIdx) => {
+        if (item.mode === activeChallengeTab) {
+          visibleEntries.push({ item, rawIdx });
+        }
+      });
+
+      const modePlaceholderLabel = activeChallengeTab === 'solo'
+        ? 'Challenge khusus SOLO'
+        : activeChallengeTab === 'tim'
+          ? 'Challenge khusus TIM'
+          : 'Challenge semua mode';
+
+      visibleEntries.forEach(({ item, rawIdx }, visibleIdx) => {
         const row = document.createElement('div');
-        row.style.cssText = 'display: flex; align-items: center; gap: 6px;';
+        row.style.cssText = 'display: flex; align-items: center; gap: 6px; flex-wrap: nowrap;';
 
         const numBadge = document.createElement('span');
-        numBadge.textContent = `${idx + 1}.`;
-        numBadge.style.cssText = 'min-width: 24px; font-weight: 800; font-size: 0.85rem; color: var(--text-light); text-align: right;';
+        numBadge.textContent = `${visibleIdx + 1}.`;
+        numBadge.style.cssText = 'min-width: 22px; font-weight: 800; font-size: 0.85rem; color: var(--text-light); text-align: right;';
 
         const input = document.createElement('input');
         input.type = 'text';
         input.className = 'form-control';
-        input.value = val;
-        input.placeholder = `Challenge ${idx + 1}...`;
-        input.dataset.challengeIdx = String(idx);
+        input.value = item.text;
+        input.placeholder = `${modePlaceholderLabel} ${visibleIdx + 1}...`;
+        input.style.flex = '1 1 auto';
         input.oninput = (e) => {
-          challengeDrafts[idx] = e.target.value;
+          challengeDrafts[rawIdx].text = e.target.value;
+          updateChallengeTabUI();
         };
         input.onkeydown = (e) => {
           if (e.key === 'Enter') {
@@ -5925,82 +6260,282 @@
           }
         };
 
+        const modeSel = document.createElement('select');
+        modeSel.className = 'form-control';
+        modeSel.style.cssText = 'width: auto; min-width: 82px; padding: 4px 6px; font-size: 0.78rem; height: 34px;';
+        modeSel.title = 'Target mode challenge';
+        [
+          { value: 'all', label: 'Semua' },
+          { value: 'solo', label: 'SOLO' },
+          { value: 'tim', label: 'TIM' }
+        ].forEach(optDef => {
+          const opt = document.createElement('option');
+          opt.value = optDef.value;
+          opt.textContent = optDef.label;
+          if (item.mode === optDef.value) opt.selected = true;
+          modeSel.appendChild(opt);
+        });
+        modeSel.onchange = (e) => {
+          challengeDrafts[rawIdx].mode = e.target.value;
+          renderChallengeAdmin(true);
+        };
+
         const upBtn = document.createElement('button');
         upBtn.type = 'button';
         upBtn.className = 'btn btn-sm btn-blue';
         upBtn.textContent = '↑';
         upBtn.title = 'Naikkan urutan';
-        upBtn.disabled = idx === 0;
-        upBtn.onclick = () => moveChallengeItem(idx, -1);
+        upBtn.disabled = visibleIdx === 0;
+        upBtn.onclick = () => moveChallengeItem(rawIdx, visibleEntries[visibleIdx - 1].rawIdx);
 
         const downBtn = document.createElement('button');
         downBtn.type = 'button';
         downBtn.className = 'btn btn-sm btn-blue';
         downBtn.textContent = '↓';
         downBtn.title = 'Turunkan urutan';
-        downBtn.disabled = idx === challengeDrafts.length - 1;
-        downBtn.onclick = () => moveChallengeItem(idx, 1);
+        downBtn.disabled = visibleIdx === visibleEntries.length - 1;
+        downBtn.onclick = () => moveChallengeItem(rawIdx, visibleEntries[visibleIdx + 1].rawIdx);
 
         const delBtn = document.createElement('button');
         delBtn.type = 'button';
         delBtn.className = 'btn btn-sm btn-danger';
         delBtn.textContent = '✕';
         delBtn.title = 'Hapus challenge ini';
-        delBtn.onclick = () => removeChallengeItem(idx);
+        delBtn.onclick = () => removeChallengeItem(rawIdx);
 
-        row.append(numBadge, input, upBtn, downBtn, delBtn);
+        row.append(numBadge, input, modeSel, upBtn, downBtn, delBtn);
         container.appendChild(row);
       });
     }
 
     function addChallengeItem() {
-      challengeDrafts.push('');
+      challengeDrafts.push({ text: '', mode: activeChallengeTab });
       renderChallengeAdmin(true);
       const container = document.getElementById('challenge-list-editor');
       const inputs = container ? container.querySelectorAll('input') : [];
       if (inputs.length > 0) inputs[inputs.length - 1].focus();
     }
 
-    function moveChallengeItem(idx, dir) {
-      const targetIdx = idx + dir;
-      if (targetIdx < 0 || targetIdx >= challengeDrafts.length) return;
-      const tmp = challengeDrafts[idx];
-      challengeDrafts[idx] = challengeDrafts[targetIdx];
-      challengeDrafts[targetIdx] = tmp;
+    function moveChallengeItem(fromIdx, toIdx) {
+      if (fromIdx < 0 || toIdx < 0 || fromIdx >= challengeDrafts.length || toIdx >= challengeDrafts.length) return;
+      const tmp = challengeDrafts[fromIdx];
+      challengeDrafts[fromIdx] = challengeDrafts[toIdx];
+      challengeDrafts[toIdx] = tmp;
       renderChallengeAdmin(true);
     }
 
-    function removeChallengeItem(idx) {
-      if (challengeDrafts.length <= 1) {
-        challengeDrafts = [''];
-      } else {
-        challengeDrafts.splice(idx, 1);
-      }
-      appData.challenges = challengeDrafts
-        .map(c => String(c || '').replace(/\s*[\r\n]+\s*/g, ' ').trim())
+    function cleanChallengesForSave(list) {
+      return (Array.isArray(list) ? list : [])
+        .map(item => {
+          const norm = normalizeChallengeDraft(item);
+          const text = norm.text.replace(/\s*[\r\n]+\s*/g, ' ').trim();
+          return text ? { text, mode: norm.mode } : null;
+        })
         .filter(Boolean);
+    }
+
+    function removeChallengeItem(rawIdx) {
+      if (rawIdx < 0 || rawIdx >= challengeDrafts.length) return;
+      const sameModeCount = challengeDrafts.filter(item => item.mode === activeChallengeTab).length;
+      if (sameModeCount <= 1) {
+        challengeDrafts[rawIdx].text = '';
+      } else {
+        challengeDrafts.splice(rawIdx, 1);
+      }
+      const cleaned = cleanChallengesForSave(challengeDrafts);
+      appData.challenges = cleaned;
       renderChallengeAdmin(true);
       saveState();
       showToast('Challenge diperbarui!');
     }
 
     function saveChallenges() {
-      const cleaned = challengeDrafts
-        .map(c => String(c || '').replace(/\s*[\r\n]+\s*/g, ' ').trim())
-        .filter(Boolean);
+      const cleaned = cleanChallengesForSave(challengeDrafts);
       appData.challenges = cleaned;
-      challengeDrafts = cleaned.length > 0 ? cleaned.slice() : [''];
+      challengeDrafts = cleaned.map(item => ({ ...item }));
       renderChallengeAdmin(true);
       saveState();
       showToast(cleaned.length > 0 ? `Challenge (${cleaned.length}) berhasil disimpan!` : 'Challenge dikosongkan.');
     }
 
     function clearChallenges() {
-      appData.challenges = [];
-      challengeDrafts = [''];
+      challengeDrafts = challengeDrafts.filter(item => item.mode !== activeChallengeTab);
+      const cleaned = cleanChallengesForSave(challengeDrafts);
+      appData.challenges = cleaned;
+      challengeDrafts = cleaned.map(item => ({ ...item }));
       renderChallengeAdmin(true);
       saveState();
-      showToast('Semua challenge dihapus.');
+      const label = activeChallengeTab === 'solo' ? 'khusus SOLO' : activeChallengeTab === 'tim' ? 'khusus TIM' : 'Semua Mode';
+      showToast(`Challenge (${label}) dihapus.`);
+    }
+
+    function setTopGiftPeriod(period) {
+      if (!['all', 'month', 'week', 'today'].includes(period)) return;
+      if (!appData.topGiftConfig) appData.topGiftConfig = { period: 'all', showCoins: true, limit: 10 };
+      appData.topGiftConfig.period = period;
+      saveState();
+      showToast(`Top Gift diubah ke: ${getTopGiftPeriodLabel(period)}`);
+    }
+
+    function setTopGiftShowCoins(checked) {
+      if (!appData.topGiftConfig) appData.topGiftConfig = { period: 'all', showCoins: true, limit: 10 };
+      appData.topGiftConfig.showCoins = Boolean(checked);
+      saveState();
+    }
+
+    function addTopGiftManual() {
+      const nameInput = document.getElementById('top-gift-input-name');
+      const coinInput = document.getElementById('top-gift-input-coins');
+      const name = nameInput ? sanitizeIncomingText(nameInput.value, 40) : '';
+      const coins = coinInput ? Math.max(0, Math.round(Number(coinInput.value) || 0)) : 0;
+      if (!name) {
+        alert('Masukkan nama gifter!');
+        return;
+      }
+      if (coins <= 0) {
+        alert('Masukkan jumlah koin minimal 1!');
+        return;
+      }
+      recordTikTokGiftCoins(name, '', coins, true);
+      if (nameInput) nameInput.value = '';
+      if (coinInput) coinInput.value = '';
+      showToast(`🎁 +${coins}C ditambahkan untuk ${name}`);
+    }
+
+    function editTopGiftDonor(key) {
+      const donors = appData.topGiftDonors || {};
+      const donor = donors[key];
+      if (!donor) return;
+      const period = (appData.topGiftConfig && appData.topGiftConfig.period) || 'all';
+      const curCoins = getTopGiftCoinsForPeriod(donor, period);
+      const val = prompt(`Ubah koin "${donor.name}" (${getTopGiftPeriodLabel(period)}):`, String(curCoins));
+      if (val === null) return;
+      const nextCoins = Math.max(0, Math.round(Number(val)));
+      if (!Number.isFinite(nextCoins)) return;
+
+      if (period === 'all') {
+        donor.allTime = nextCoins;
+      } else {
+        const delta = nextCoins - curCoins;
+        const todayKey = getTodayLocalDateKey();
+        if (!donor.daily || typeof donor.daily !== 'object') donor.daily = {};
+        if (period === 'today') {
+          donor.daily[todayKey] = nextCoins;
+        } else {
+          donor.daily[todayKey] = Math.max(0, (Number(donor.daily[todayKey]) || 0) + delta);
+        }
+        donor.allTime = Math.max(0, (Number(donor.allTime) || 0) + delta);
+      }
+      saveState();
+      showToast(`✏️ Koin ${donor.name} diperbarui jadi ${nextCoins}C`);
+    }
+
+    function deleteTopGiftDonor(key) {
+      const donors = appData.topGiftDonors || {};
+      const donor = donors[key];
+      if (!donor) return;
+      if (!confirm(`Hapus "${donor.name}" dari data Top Gift?`)) return;
+      delete donors[key];
+      saveState();
+      showToast(`🗑️ ${donor.name} dihapus dari Top Gift`);
+    }
+
+    function resetTopGiftPeriod() {
+      const period = (appData.topGiftConfig && appData.topGiftConfig.period) || 'all';
+      if (period === 'all') {
+        resetAllTopGifts();
+        return;
+      }
+      if (!confirm(`Reset catatan koin periode "${getTopGiftPeriodLabel(period)}"?`)) return;
+      const donors = appData.topGiftDonors || {};
+      const todayKey = getTodayLocalDateKey();
+      const weekStart = getCurrentWeekStartDateKey();
+      const monthPrefix = todayKey.slice(0, 7);
+      Object.values(donors).forEach(donor => {
+        if (!donor || !donor.daily) return;
+        let removed = 0;
+        Object.keys(donor.daily).forEach(dateKey => {
+          const match =
+            (period === 'today' && dateKey === todayKey) ||
+            (period === 'week' && dateKey >= weekStart && dateKey <= todayKey) ||
+            (period === 'month' && dateKey.startsWith(monthPrefix));
+          if (match) {
+            removed += Number(donor.daily[dateKey]) || 0;
+            delete donor.daily[dateKey];
+          }
+        });
+        if (removed > 0) {
+          donor.allTime = Math.max(0, (Number(donor.allTime) || 0) - removed);
+        }
+      });
+      saveState();
+      showToast(`Data Top Gift (${getTopGiftPeriodLabel(period)}) di-reset.`);
+    }
+
+    function resetAllTopGifts() {
+      if (!confirm('Reset SEMUA data Top Gift (termasuk All Time)?')) return;
+      appData.topGiftDonors = {};
+      saveState();
+      showToast('Semua data Top Gift di-reset.');
+    }
+
+    function renderTopGiftAdmin() {
+      const cfg = appData.topGiftConfig || { period: 'all', showCoins: true, limit: 10 };
+      const period = ['all', 'month', 'week', 'today'].includes(cfg.period) ? cfg.period : 'all';
+      const periodLabel = getTopGiftPeriodLabel(period);
+
+      const badge = document.getElementById('top-gift-period-badge');
+      if (badge) badge.textContent = periodLabel;
+
+      const sel = document.getElementById('top-gift-period');
+      if (sel && document.activeElement !== sel) sel.value = period;
+
+      const chk = document.getElementById('top-gift-show-coins');
+      if (chk) chk.checked = cfg.showCoins !== false;
+
+      const listEl = document.getElementById('top-gift-admin-list');
+      if (!listEl) return;
+
+      const topList = getTopGiftLeaderboard(period, 10);
+      if (topList.length === 0) {
+        listEl.innerHTML = `<div style="font-size:0.78rem; color:var(--text-muted); padding:6px 8px; background:var(--panel-subtle); border-radius:6px; border:1px dashed var(--border-color);">Belum ada data gift (${escapeHtml(periodLabel)}).</div>`;
+        return;
+      }
+
+      listEl.innerHTML = '';
+      topList.forEach((item, idx) => {
+        const row = document.createElement('div');
+        row.style.cssText = 'display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 4px 8px; border-radius: 6px; background: var(--panel-subtle); border: 1px solid var(--border-color); font-size: 0.8rem;';
+
+        const left = document.createElement('div');
+        left.style.cssText = 'min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700;';
+        left.textContent = `${idx + 1}. ${item.name}`;
+
+        const right = document.createElement('div');
+        right.style.cssText = 'display: flex; align-items: center; gap: 4px; flex: 0 0 auto;';
+
+        const coinBadge = document.createElement('span');
+        coinBadge.style.cssText = 'font-weight: 800; color: var(--accent-gold, #fbbf24); margin-right: 4px;';
+        coinBadge.textContent = `${item.coins.toLocaleString('id-ID')}C`;
+
+        const editBtn = document.createElement('button');
+        editBtn.type = 'button';
+        editBtn.className = 'btn btn-sm btn-blue';
+        editBtn.textContent = '✏️';
+        editBtn.title = 'Edit jumlah koin';
+        editBtn.onclick = () => editTopGiftDonor(item.key);
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'btn btn-sm btn-danger';
+        delBtn.textContent = '✕';
+        delBtn.title = 'Hapus dari Top Gift';
+        delBtn.onclick = () => deleteTopGiftDonor(item.key);
+
+        right.append(coinBadge, editBtn, delBtn);
+        row.append(left, right);
+        listEl.appendChild(row);
+      });
     }
 
     function saveAnnouncement() {
