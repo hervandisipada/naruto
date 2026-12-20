@@ -5561,7 +5561,8 @@
         showToast(`🏆 ${winner.name} (SROBOT) mencapai 7 WS! +3× VIP masuk ke Tabungan ${activeModeLabel}.`);
       }
 
-      if (winner.ws % 10 !== 0) return;
+      // Challenge WS 10: +10x VIP otomatis (hanya tepat 10 WS, tidak berlaku kelipatan)
+      if (winner.ws !== 10) return;
       const rewardMatches = 10;
 
       winner.bonusBase = Number(winner.matchesLeft) || 0;
