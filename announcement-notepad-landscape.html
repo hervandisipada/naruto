@@ -818,18 +818,16 @@
 
         const loopDistance = segment.offsetWidth + loopGap;
         const dist = -loopDistance;
-        const pauseDuration = 2000;
+        const initialPauseMs = 3000;
         const moveDuration = Math.max(2000, (loopDistance / 90) * 1000);
-        const duration = pauseDuration + moveDuration;
-        const pauseOffset = pauseDuration / duration;
 
         try {
           wrap._marqueeAnim = wrap.animate([
-            { transform: 'translateX(0px)', offset: 0 },
-            { transform: 'translateX(0px)', offset: pauseOffset },
-            { transform: `translateX(${dist}px)`, offset: 1 }
+            { transform: 'translateX(0px)' },
+            { transform: `translateX(${dist}px)` }
           ], {
-            duration,
+            delay: initialPauseMs,
+            duration: moveDuration,
             iterations: Infinity,
             easing: 'linear'
           });
@@ -837,8 +835,8 @@
           let startTime = null;
           const animateFallback = time => {
             if (startTime === null) startTime = time;
-            const elapsed = (time - startTime) % duration;
-            const progress = elapsed <= pauseDuration ? 0 : (elapsed - pauseDuration) / moveDuration;
+            const elapsed = time - startTime;
+            const progress = elapsed < initialPauseMs ? 0 : ((elapsed - initialPauseMs) % moveDuration) / moveDuration;
             wrap.style.transform = `translateX(${dist * progress}px)`;
             wrap._marqueeFrame = requestAnimationFrame(animateFallback);
           };

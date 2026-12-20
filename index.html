@@ -1766,6 +1766,9 @@
             <span style="font-size: 0.82rem; color: var(--text-muted);">Pemain dalam match queue:</span>
             <button class="btn btn-sm btn-danger" onclick="clearQueue()">Reset Match Queue</button>
           </div>
+          <div id="queue-tier-controls-bar"
+            style="background: var(--panel-subtle); padding: 8px 10px; border-radius: 8px; margin-bottom: 10px; border: 1px solid var(--border-color); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px;">
+          </div>
           <div id="queue-list-container"></div>
         </div>
 
@@ -3224,8 +3227,35 @@
       const cur = modeData.tierStatus[tierKey] || 'AKTIF';
       const next = isTierStatusClosed(cur) ? 'AKTIF' : 'PENUH';
       modeData.tierStatus[tierKey] = next;
-      saveState();
+      if (tierKey === 'FREE') {
+        modeData.freeAutoClosed = false;
+      }
+      saveState(false, tierKey === 'FREE' ? { skipAutoFree: true } : {});
       showToast(`Status ${tierKey}: ${next}`);
+    }
+
+    function toggleAllTierStatuses(mode = appData.mode) {
+      const modeData = appData[mode];
+      if (!modeData) return;
+      if (!modeData.tierStatus) {
+        modeData.tierStatus = { 'SROBOT': 'AKTIF', 'VIP': 'AKTIF', 'FREE': 'AKTIF' };
+      }
+      const allClosed = ['SROBOT', 'VIP', 'FREE'].every(k => isTierStatusClosed(modeData.tierStatus[k] || 'AKTIF'));
+      if (allClosed) {
+        modeData.tierStatus.SROBOT = 'AKTIF';
+        modeData.tierStatus.VIP = 'AKTIF';
+        modeData.tierStatus.FREE = 'AKTIF';
+        modeData.freeAutoClosed = false;
+        saveState(false, { skipAutoFree: true });
+        showToast(`🟢 Semua antrean dibuka (${mode.toUpperCase()})`);
+      } else {
+        modeData.tierStatus.SROBOT = 'PENUH';
+        modeData.tierStatus.VIP = 'PENUH';
+        modeData.tierStatus.FREE = 'TUTUP';
+        modeData.freeAutoClosed = false;
+        saveState(false, { skipAutoFree: true });
+        showToast(`🔒 Semua antrean ditutup (${mode.toUpperCase()})`);
+      }
     }
 
     function openFreeStatusModal(mode = appData.mode) {
@@ -3269,19 +3299,48 @@
         modeData.tierStatus = { 'SROBOT': 'AKTIF', 'VIP': 'AKTIF', 'FREE': 'AKTIF' };
       }
       if (modeData.tierStatus.FREE === status) {
+        modeData.freeAutoClosed = false;
         closeFreeStatusModal();
         return;
       }
 
       modeData.tierStatus.FREE = status;
+      modeData.freeAutoClosed = false;
       closeFreeStatusModal();
-      saveState();
+      saveState(false, { skipAutoFree: true });
       showToast(`Status FREE: ${getStatusLabel(status)} (${mode.toUpperCase()})`);
+    }
+
+    function syncAutoFreeTierStatus() {
+      ['solo', 'tim'].forEach(modeKey => {
+        const modeData = appData[modeKey];
+        if (!modeData) return;
+        if (!modeData.tierStatus) {
+          modeData.tierStatus = { 'SROBOT': 'AKTIF', 'VIP': 'AKTIF', 'FREE': 'AKTIF' };
+        }
+        const freeCount = Array.isArray(modeData.queue)
+          ? modeData.queue.filter(p => getTierLabel(p && p.type) === 'FREE').length
+          : 0;
+        const curStatus = modeData.tierStatus.FREE || 'AKTIF';
+
+        if (curStatus === 'AKTIF' && freeCount >= 10) {
+          modeData.tierStatus.FREE = 'TUTUP_SEMENTARA';
+          modeData.freeAutoClosed = true;
+          showToast(`⏸️ Antrean FREE ${modeKey.toUpperCase()} mencapai ${freeCount} → AUTO TUTUP SEMENTARA`);
+        } else if (curStatus === 'TUTUP_SEMENTARA' && modeData.freeAutoClosed && freeCount <= 9) {
+          modeData.tierStatus.FREE = 'AKTIF';
+          modeData.freeAutoClosed = false;
+          showToast(`🟢 Antrean FREE ${modeKey.toUpperCase()} turun ke ${freeCount} → AUTO BUKA`);
+        }
+      });
     }
 
     let pendingMqttPublish = false;
 
-    function saveState(isUndoRedo = false) {
+    function saveState(isUndoRedo = false, options = {}) {
+      if (!isUndoRedo && !options.skipAutoFree) {
+        syncAutoFreeTierStatus();
+      }
       appData._ts = Date.now();
       const currentStateJson = JSON.stringify(appData);
 
@@ -6696,7 +6755,42 @@
       }
     }
 
+    function renderQueueTierControlsBar() {
+      const bar = document.getElementById('queue-tier-controls-bar');
+      if (!bar) return;
+      const tierStatus = state.tierStatus || { 'SROBOT': 'AKTIF', 'VIP': 'AKTIF', 'FREE': 'AKTIF' };
+      const rawFast = tierStatus['SROBOT'] || tierStatus['SROBOT++'] || tierStatus['FAST'] || tierStatus['VVIP'] || 'AKTIF';
+      const rawVip = tierStatus['VIP'] || 'AKTIF';
+      const rawFree = tierStatus['FREE'] || 'AKTIF';
+
+      const fastLabel = getStatusLabel(rawFast) === 'AKTIF' ? 'AKTIF' : 'PENUH';
+      const vipLabel = getStatusLabel(rawVip) === 'AKTIF' ? 'AKTIF' : 'PENUH';
+      const freeLabel = getStatusLabel(rawFree);
+
+      const fastCls = getStatusCls(rawFast);
+      const vipCls = getStatusCls(rawVip);
+      const freeCls = getStatusCls(rawFree);
+
+      const allClosed = isTierStatusClosed(rawFast) && isTierStatusClosed(rawVip) && isTierStatusClosed(rawFree);
+      const allBtnCls = allClosed ? 'open' : 'closed';
+      const allBtnText = allClosed ? '🟢 Buka Semua Tier' : '🔒 Tutup Semua Tier';
+      const allBtnTitle = allClosed
+        ? 'Buka antrean SROBOT, VIP, dan FREE sekaligus'
+        : 'Tutup antrean SROBOT, VIP, dan FREE sekaligus';
+
+      bar.innerHTML = `
+        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+          <span style="font-size:0.75rem; font-weight:700; color:var(--text-muted);">Status Antrean:</span>
+          <button class="tier-status-btn ${fastCls}" onclick="toggleTierStatus('SROBOT')" title="Klik untuk buka/tutup SROBOT">SROBOT: ${fastLabel}</button>
+          <button class="tier-status-btn ${vipCls}" onclick="toggleTierStatus('VIP')" title="Klik untuk buka/tutup VIP">VIP: ${vipLabel}</button>
+          <button class="tier-status-btn ${freeCls}" onclick="openFreeStatusModal()" title="Klik untuk atur status FREE (AKTIF / TUTUP SEMENTARA / TUTUP)">FREE: ${freeLabel}</button>
+        </div>
+        <button class="tier-status-btn ${allBtnCls}" onclick="toggleAllTierStatuses()" title="${allBtnTitle}">${allBtnText}</button>
+      `;
+    }
+
     function renderQueue() {
+      renderQueueTierControlsBar();
       const container = document.getElementById('queue-list-container');
       const qCountEl = document.getElementById('queue-count');
       if (qCountEl) qCountEl.innerText = `${state.queue.length}`;
