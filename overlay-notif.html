@@ -33,7 +33,7 @@
       overflow: hidden;
       background: transparent;
       color: var(--win-text);
-      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      font-family: "Segoe UI", system-ui, -apple-system, "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Noto Emoji", sans-serif;
       pointer-events: none;
     }
 
@@ -97,7 +97,7 @@
       background: #ffffff;
       color: #000000;
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
-      font-family: Consolas, "Cascadia Mono", "Courier New", monospace;
+      font-family: Consolas, "Cascadia Mono", "Courier New", "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Noto Emoji", monospace;
       font-size: 13px;
       line-height: 1.15;
       font-weight: 900;
@@ -148,7 +148,7 @@
       display: inline-block;
       padding: 0 2px;
       white-space: nowrap;
-      font-family: Consolas, "Cascadia Mono", "Courier New", "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", monospace;
+      font-family: Consolas, "Cascadia Mono", "Courier New", "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", "Noto Emoji", monospace;
       font-size: 18px;
       line-height: 1.2;
       font-weight: 900;
@@ -166,9 +166,10 @@
     img.emoji {
       width: 1.08em;
       height: 1.08em;
-      margin: 0 0.06em;
+      margin: 0 0.08em;
       vertical-align: -0.16em;
       display: inline-block;
+      flex: 0 0 auto;
       object-fit: contain;
       -webkit-text-stroke: 0;
       filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.9));
@@ -495,8 +496,10 @@
         `;
 
         stage.appendChild(card);
+        const badgeEl = card.querySelector('.notif-badge');
         const textEl = card.querySelector('.notif-text');
         const wrapEl = card.querySelector('.notif-text-wrap');
+        applyEmojiToElement(badgeEl);
         applyEmojiToElement(textEl);
         fitNotifLineText(textEl, wrapEl);
 
