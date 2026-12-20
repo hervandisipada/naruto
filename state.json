@@ -129,7 +129,7 @@
     }
   ],
   "_clientId": "tt_bot_1795851863",
-  "_ts": 1797765187469,
+  "_ts": 1797766656012,
   "solo": {
     "p1": {
       "id": "tt-1797605973420-rbrg",
@@ -378,15 +378,7 @@
       "tiktokId": "user550272842",
       "queueOrder": 1797761113197
     },
-    "p2": {
-      "id": "1797765183144",
-      "name": "_lalhann_",
-      "char": "TBA",
-      "matchesLeft": 0,
-      "ws": 0,
-      "type": "SROBOT",
-      "queueOrder": 1797765183144
-    },
+    "p2": null,
     "queue": [
       {
         "id": "tt-1797762230238-pnnp",
@@ -396,7 +388,16 @@
         "ws": 0,
         "type": "VIP",
         "tiktokId": "eliass6117",
-        "queueOrder": 1797764904426
+        "queueOrder": 1797762230238
+      },
+      {
+        "id": "1797766439560",
+        "name": "Mail?",
+        "char": "TBA",
+        "matchesLeft": 1,
+        "ws": 0,
+        "type": "FREE",
+        "queueOrder": 1797766439560
       }
     ],
     "saved": [
@@ -1029,7 +1030,7 @@
   ],
   "topGiftConfig": {
     "period": "all",
-    "showCoins": true,
+    "showCoins": false,
     "limit": 10
   },
   "topGiftDonors": {
