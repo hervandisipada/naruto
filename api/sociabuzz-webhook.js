@@ -4,12 +4,28 @@ const mqtt = require('mqtt');
 const DEFAULT_ROOM = 'hervandisipada';
 const DEFAULT_BROKER = 'wss://broker.emqx.io:8084/mqtt';
 
+function sliceByGraphemes(text, maxLength) {
+  if (!text || maxLength <= 0) return '';
+  if (typeof Intl !== 'undefined' && typeof Intl.Segmenter === 'function') {
+    const segmenter = new Intl.Segmenter('id', { granularity: 'grapheme' });
+    let out = '';
+    let count = 0;
+    for (const { segment } of segmenter.segment(text)) {
+      if (count >= maxLength) break;
+      out += segment;
+      count++;
+    }
+    return out;
+  }
+  return Array.from(text).slice(0, maxLength).join('');
+}
+
 function sanitizeText(value, maxLength) {
-  return String(value ?? '')
-    .replace(/[\u0000-\u001F\u007F-\u009F\u200B-\u200D\uFEFF]/g, '')
+  const cleaned = String(value ?? '')
+    .replace(/[\u0000-\u001F\u007F-\u009F\u200B\u200C\uFEFF]/g, '')
     .replace(/\s+/g, ' ')
-    .trim()
-    .slice(0, maxLength);
+    .trim();
+  return sliceByGraphemes(cleaned, maxLength);
 }
 
 function parseAmount(rawValue) {

@@ -5,6 +5,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Naruto Storm Connections - KotH Queue & Overlay System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Color+Emoji&display=swap">
   <!-- MQTT.js for Realtime Cloud Sync across HP & TikTok Live Studio -->
   <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
   <script src="characters.js"></script>
@@ -55,14 +58,23 @@
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: 'Consolas', 'Courier New', Courier, monospace;
+      font-family: 'Consolas', 'Courier New', Courier, 'Noto Color Emoji', 'Apple Color Emoji', 'Segoe UI Emoji', monospace;
+    }
+
+    img.emoji {
+      width: 1.08em;
+      height: 1.08em;
+      margin: 0 0.06em;
+      vertical-align: -0.16em;
+      display: inline-block;
+      object-fit: contain;
     }
 
     button,
     input,
     select,
     textarea {
-      font-family: 'Consolas', 'Courier New', Courier, monospace;
+      font-family: 'Consolas', 'Courier New', Courier, 'Noto Color Emoji', 'Apple Color Emoji', 'Segoe UI Emoji', monospace;
     }
 
     body {
@@ -70,7 +82,7 @@
       color: var(--text-light);
       min-height: 100vh;
       font-size: 15px;
-      font-family: 'Consolas', 'Courier New', Courier, monospace;
+      font-family: 'Consolas', 'Courier New', Courier, 'Noto Color Emoji', 'Apple Color Emoji', 'Segoe UI Emoji', monospace;
       transition: background-color 0.2s ease, color 0.2s ease;
     }
 
@@ -2731,34 +2743,83 @@
       return null;
     }
 
-    function findPaidSavedForFreeBlock(name, tiktokId, modeData = state) {
-      if (!name || typeof name !== 'string' || !modeData || !Array.isArray(modeData.saved)) return null;
+    function findPaidPlayerForFreeBlock(name, tiktokId, modeData = state) {
+      if (!name || typeof name !== 'string' || !modeData) return null;
       const cleanNameLower = name.trim().toLowerCase();
       if (!cleanNameLower || cleanNameLower === '-' || cleanNameLower === 'menunggu...' || cleanNameLower === 'tba') return null;
       const cleanId = tiktokId ? String(tiktokId).trim().replace(/^@+/, '').toLowerCase() : '';
 
-      for (const p of modeData.saved) {
-        if (!p) continue;
-        const tierLabel = getTierLabel(p.type);
-        if (tierLabel !== 'VIP' && tierLabel !== 'SB') continue;
-        if ((Number(p.matchesLeft) || 0) <= 0) continue;
-
+      const matchesIdentity = (p) => {
+        if (!p) return false;
         const pTiktokId = p.tiktokId ? String(p.tiktokId).trim().replace(/^@+/, '').toLowerCase() : '';
-        const matched = (cleanId && pTiktokId)
-          ? (pTiktokId === cleanId)
-          : (
-            (p.name && p.name.trim().toLowerCase() === cleanNameLower) ||
-            (cleanId && p.name && p.name.trim().toLowerCase().replace(/^@+/, '') === cleanId)
-          );
-        if (matched) {
-          return {
-            player: p,
-            tierLabel: tierLabel === 'SB' ? 'SROBOT' : 'VIP',
-            matchesLeft: Number(p.matchesLeft) || 0
-          };
+        if (cleanId && pTiktokId) return pTiktokId === cleanId;
+        if (p.name && p.name.trim().toLowerCase() === cleanNameLower) return true;
+        if (cleanId && p.name && p.name.trim().toLowerCase().replace(/^@+/, '') === cleanId) return true;
+        return false;
+      };
+
+      const checkEntry = (p, locationKey, locationLabel, requireMatches = false) => {
+        if (!p) return null;
+        const tierLabel = getTierLabel(p.type);
+        if (tierLabel !== 'VIP' && tierLabel !== 'SB') return null;
+        const matchesLeft = Number(p.matchesLeft) || 0;
+        if (requireMatches && matchesLeft <= 0) return null;
+        if (!matchesIdentity(p)) return null;
+        return {
+          player: p,
+          tierLabel: tierLabel === 'SB' ? 'SROBOT' : 'VIP',
+          matchesLeft,
+          locationKey,
+          locationLabel
+        };
+      };
+
+      const arenaP1 = checkEntry(modeData.p1, 'p1', 'Arena (P1)', false);
+      if (arenaP1) return arenaP1;
+      const arenaP2 = checkEntry(modeData.p2, 'p2', 'Arena (P2)', false);
+      if (arenaP2) return arenaP2;
+
+      if (Array.isArray(modeData.queue)) {
+        for (const p of modeData.queue) {
+          const hit = checkEntry(p, 'queue', 'Match Queue', true);
+          if (hit) return hit;
+        }
+      }
+      if (Array.isArray(modeData.saved)) {
+        for (const p of modeData.saved) {
+          const hit = checkEntry(p, 'saved', 'List Tabungan', true);
+          if (hit) return hit;
         }
       }
       return null;
+    }
+
+    function findPaidSavedForFreeBlock(name, tiktokId, modeData = state) {
+      return findPaidPlayerForFreeBlock(name, tiktokId, modeData);
+    }
+
+    function buildPaidBlockInstruction(paidHold, displayName) {
+      const targetName = displayName || (paidHold && paidHold.player && paidHold.player.name) || 'Pemain';
+      if (!paidHold) return '';
+      if (paidHold.tierLabel === 'VIP') {
+        if (paidHold.locationKey === 'saved') {
+          return `${targetName} punya ${paidHold.matchesLeft}x VIP di Tabungan — ketik: VIP nama char`;
+        }
+        if (paidHold.locationKey === 'queue') {
+          if (isPlayerCharEmpty(paidHold.player && paidHold.player.char)) {
+            return `${targetName} punya ${paidHold.matchesLeft}x VIP di Antrean — ketik: VIP nama char`;
+          }
+          return `${targetName} masih punya ${paidHold.matchesLeft}x VIP di Antrean, pakai VIP dulu!`;
+        }
+        return `${targetName} sedang main VIP di ${paidHold.locationLabel}, selesaikan dulu!`;
+      }
+      if (paidHold.locationKey === 'saved') {
+        return `${targetName} punya ${paidHold.matchesLeft}x SROBOT di Tabungan, pakai SROBOT dulu!`;
+      }
+      if (paidHold.locationKey === 'queue') {
+        return `${targetName} masih punya ${paidHold.matchesLeft}x SROBOT di Antrean, pakai SROBOT dulu!`;
+      }
+      return `${targetName} sedang main SROBOT di ${paidHold.locationLabel}, selesaikan dulu!`;
     }
 
     function updatePlayerFormValidation() {
@@ -2771,22 +2832,22 @@
       const val = input.value.trim();
       const selectedType = (document.getElementById('input-type') && document.getElementById('input-type').value) || 'FREE';
       const dup = checkDuplicatePlayer(val, selectedType);
-      const paidSaved = !dup && getTierLabel(selectedType) === 'FREE' ? findPaidSavedForFreeBlock(val) : null;
+      const paidHold = !dup && getTierLabel(selectedType) === 'FREE' ? findPaidPlayerForFreeBlock(val) : null;
 
-      if (dup || paidSaved) {
+      if (dup || paidHold) {
         if (warnEl) {
           warnEl.style.display = 'block';
           if (dup) {
             warnEl.innerHTML = `⚠️ <b>PERINGATAN DOUBLE USER DI TIER YANG SAMA (AKAN GAGAL):</b><br>${escapeHtml(dup.message)}.<br><span style="font-size:0.75rem; font-weight:normal; opacity:0.9;">Pemain masih boleh didaftarkan jika memakai tier berbeda (FREE / VIP / SROBOT).</span>`;
           } else {
-            warnEl.innerHTML = `⛔ <b>TIDAK BISA DAFTAR FREE (PUNYA TABUNGAN ${escapeHtml(paidSaved.tierLabel)}):</b><br>Pemain "${escapeHtml(paidSaved.player.name)}" masih memiliki ${paidSaved.matchesLeft}x match ${escapeHtml(paidSaved.tierLabel)} di List Tabungan.`;
+            warnEl.innerHTML = `⛔ <b>TIDAK BISA DAFTAR FREE (MASIH ADA ${escapeHtml(paidHold.tierLabel)}):</b><br>${escapeHtml(buildPaidBlockInstruction(paidHold, paidHold.player.name))}`;
           }
         }
         input.style.borderColor = '#ef4444';
         input.style.boxShadow = '0 0 0 2px rgba(239, 68, 68, 0.25)';
         const blockReason = dup
           ? `Pemain "${val}" sudah ada di ${dup.location}. Menambahkan akan ditolak.`
-          : `Pemain "${val}" masih punya tabungan ${paidSaved.tierLabel} (${paidSaved.matchesLeft}x).`;
+          : buildPaidBlockInstruction(paidHold, val);
         if (btnQueue) {
           btnQueue.style.opacity = '0.65';
           btnQueue.title = blockReason;
@@ -3572,12 +3633,28 @@
       showToast(tiktokAutoJoinEnabled ? '📱 Auto-Join TikTok Live AKTIF' : '⏸️ Auto-Join TikTok Live DIJEDA');
     }
 
+    function sliceByGraphemes(text, maxLength) {
+      if (!text || maxLength <= 0) return '';
+      if (typeof Intl !== 'undefined' && typeof Intl.Segmenter === 'function') {
+        const segmenter = new Intl.Segmenter('id', { granularity: 'grapheme' });
+        let out = '';
+        let count = 0;
+        for (const { segment } of segmenter.segment(text)) {
+          if (count >= maxLength) break;
+          out += segment;
+          count++;
+        }
+        return out;
+      }
+      return Array.from(text).slice(0, maxLength).join('');
+    }
+
     function sanitizeIncomingText(value, maxLength) {
-      return String(value || '')
-        .replace(/[\u0000-\u001F\u007F-\u009F\u200B-\u200D\uFEFF]/g, '')
+      const cleaned = String(value || '')
+        .replace(/[\u0000-\u001F\u007F-\u009F\u200B\u200C\uFEFF]/g, '')
         .replace(/\s+/g, ' ')
-        .trim()
-        .slice(0, maxLength);
+        .trim();
+      return sliceByGraphemes(cleaned, maxLength);
     }
 
     function normalizeIncomingTier(rawTier) {
@@ -3707,7 +3784,7 @@
         const msg = `Ganti char ditolak: ${cleanName} sudah ada di ${locLabel}`;
         setTikTokStatusLog(msg, true);
         showToast(`⛔ ${msg}`);
-        emitOverlayNotif('CHAR', 'Ganti Char Ditolak', `${cleanName} sudah di ${locLabel}, tidak bisa ganti char`, 'warn');
+        emitOverlayNotif('CHAR', 'Ganti Char Ditolak', `${cleanName} sudah di ${locLabel}, char tidak bisa diubah`, 'warn');
         return false;
       }
 
@@ -3924,7 +4001,7 @@
         const msg = `${cleanName} sudah klaim gratis 1x VIP Fan Club hari ini`;
         setTikTokStatusLog(msg, true);
         showToast(`⚠️ ${msg}`);
-        emitOverlayNotif('FAN', 'Sudah Klaim Hari Ini', msg, 'warn');
+        emitOverlayNotif('FAN', 'Sudah Klaim Hari Ini', `${cleanName} sudah klaim VIP Fan Club hari ini`, 'warn');
         return;
       }
 
@@ -3933,7 +4010,7 @@
         const msg = `Klaim FAN ditolak: ${cleanName} (Tier VIP sedang ${getStatusLabel(rawTierStatus)})`;
         setTikTokStatusLog(msg, true);
         showToast(`⛔ ${msg}`);
-        emitOverlayNotif('DITOLAK', 'Antrean VIP Tutup', `${cleanName} gagal klaim FAN, antrean VIP sedang ${getStatusLabel(rawTierStatus)}`, 'warn');
+        emitOverlayNotif('DITOLAK', 'Antrean VIP Tutup', `${cleanName} gagal klaim FAN (VIP ${getStatusLabel(rawTierStatus)})`, 'warn');
         return;
       }
 
@@ -3950,12 +4027,12 @@
         if (countEl) countEl.textContent = `Masuk: ${tiktokAutoJoinCount} (${cleanName})`;
 
         const fillHint = isPlayerCharEmpty(existingVip.player.char) && !isPlayerTargetInArena(existingVip)
-          ? ' • Ketik: VIP nama karakter'
+          ? ' • ketik: VIP nama char'
           : '';
         const msg = `🧡 Fan Club Claim (+1 VIP di ${existingVip.locationLabel}): ${cleanName} (Total: ${existingVip.player.matchesLeft})${fillHint}`;
         setTikTokStatusLog(msg);
         showToast(msg);
-        emitOverlayNotif('FAN', 'Klaim VIP Fan Club', `${cleanName} klaim +1x VIP Fan Club (Total ${existingVip.player.matchesLeft}x di ${existingVip.locationLabel})${fillHint}`, 'fan');
+        emitOverlayNotif('FAN', 'Klaim VIP Fan Club', `${cleanName} +1x VIP Fan Club (Total ${existingVip.player.matchesLeft}x di ${existingVip.locationLabel})${fillHint}`, 'fan');
         return;
       }
 
@@ -3983,20 +4060,109 @@
       if (countEl) countEl.textContent = `Masuk: ${tiktokAutoJoinCount} (${cleanName})`;
 
       const destLabel = autoFilled ? 'Arena P1' : 'Match Queue';
-      const charHint = autoFilled ? '' : ' • Ketik: VIP nama karakter';
+      const charHint = autoFilled ? '' : ' • ketik: VIP nama char';
       const msg = `🧡 Fan Club Claim → VIP (${destLabel}): ${cleanName} (+1x VIP)${charHint}`;
       setTikTokStatusLog(msg);
       showToast(msg);
-      emitOverlayNotif('FAN', 'Klaim VIP Fan Club', `${cleanName} klaim gratis 1x VIP Fan Club → ${destLabel}${charHint}`, 'fan');
+      emitOverlayNotif('FAN', 'Klaim VIP Fan Club', `${cleanName} klaim +1x VIP Fan Club → ${destLabel}${charHint}`, 'fan');
+    }
+
+    function moveSavedVipToQueueWithCharFromTikTok(target, rawChar, cleanName, cleanTiktokId) {
+      const player = target && target.player;
+      if (!player || !Array.isArray(state.saved)) return false;
+      const totalMatches = Number(player.matchesLeft) || 0;
+      if (totalMatches <= 0) {
+        setTikTokStatusLog(`VIP Tabungan ${cleanName} habis (0 match).`, true);
+        return false;
+      }
+
+      const cleanedChar = sanitizeIncomingText(rawChar, 120);
+      if (!cleanedChar) {
+        setTikTokStatusLog(`Komen VIP dari ${cleanName} tanpa nama karakter.`);
+        return false;
+      }
+
+      const rawTierStatus = (state.tierStatus && state.tierStatus['VIP']) || 'AKTIF';
+      if (isTierStatusClosed(rawTierStatus)) {
+        const msg = `VIP Tabungan ditolak: ${cleanName} (Tier VIP sedang ${getStatusLabel(rawTierStatus)})`;
+        setTikTokStatusLog(msg, true);
+        showToast(`⛔ ${msg}`);
+        emitOverlayNotif('DITOLAK', 'Antrean VIP Tutup', `${cleanName} gagal pakai VIP Tabungan (VIP ${getStatusLabel(rawTierStatus)})`, 'warn');
+        return false;
+      }
+
+      const { char, notice } = resolveIncomingCharacter(cleanedChar, player.type);
+      if (char === 'TBA') {
+        setTikTokStatusLog(`Pakai VIP Tabungan ${cleanName} ditolak${notice}`, true);
+        showToast(`⛔ Char untuk ${cleanName} ditolak${notice}`);
+        emitOverlayNotif('CHAR', 'Char VIP Ditolak', `${cleanName}: char tidak valid${notice}`, 'warn');
+        return false;
+      }
+
+      state.saved.splice(target.index, 1);
+      delete player.savedAt;
+      player.char = char;
+      applyTikTokPlayerMetadata(player, cleanName, cleanTiktokId);
+      enqueueAtQueueEnd(state, player);
+      sortQueue();
+      const autoFilled = checkAutoFillArena();
+      if (!autoFilled) {
+        saveState();
+      }
+
+      tiktokAutoJoinCount += 1;
+      const countEl = document.getElementById('tiktok-autojoin-count');
+      if (countEl) {
+        countEl.textContent = `Masuk: ${tiktokAutoJoinCount} (${cleanName})`;
+      }
+
+      const destLabel = autoFilled ? 'Arena P1' : 'Match Queue';
+      const msg = `VIP Tabungan → ${destLabel}: ${cleanName} (${totalMatches}x) • Char: ${char}${notice}`;
+      setTikTokStatusLog(msg);
+      showToast(`💎 ${msg}`);
+      emitOverlayNotif('VIP', 'VIP Tabungan Dipakai', `${cleanName} pakai VIP Tabungan (${totalMatches}x) → ${destLabel} (${char})`, 'vip');
+      return true;
     }
 
     function handleTikTokSetCharAction(cleanName, cleanTiktokId, rawChar) {
-      const target = findPlayerLocationInTier(cleanName, cleanTiktokId, 'VIP');
-      if (!target) {
-        setTikTokStatusLog(`Komen vip char diabaikan: ${cleanName} belum ada di antrean VIP.`);
+      const targetTierLabel = 'VIP';
+      const cleanLower = cleanName.trim().toLowerCase();
+      const matchesIdentity = (p) => isSamePlayerIdentityInTier(p, cleanLower, cleanTiktokId, targetTierLabel);
+
+      const savedIdx = Array.isArray(state.saved) ? state.saved.findIndex(matchesIdentity) : -1;
+      const queueIdx = Array.isArray(state.queue) ? state.queue.findIndex(matchesIdentity) : -1;
+
+      if (savedIdx !== -1 && queueIdx === -1) {
+        moveSavedVipToQueueWithCharFromTikTok(
+          { container: 'saved', index: savedIdx, player: state.saved[savedIdx], locationLabel: 'List Tabungan' },
+          rawChar,
+          cleanName,
+          cleanTiktokId
+        );
         return;
       }
-      updatePlayerCharFromTikTok(target, rawChar, cleanName, cleanTiktokId);
+
+      if (queueIdx !== -1) {
+        const queueTarget = { container: 'queue', index: queueIdx, player: state.queue[queueIdx], locationLabel: 'Match Queue' };
+        const updated = updatePlayerCharFromTikTok(queueTarget, rawChar, cleanName, cleanTiktokId);
+        if (updated && savedIdx !== -1) {
+          const savedPlayer = state.saved[savedIdx];
+          const extraMatches = Number(savedPlayer && savedPlayer.matchesLeft) || 0;
+          state.saved.splice(savedIdx, 1);
+          if (extraMatches > 0) {
+            queueTarget.player.matchesLeft = (Number(queueTarget.player.matchesLeft) || 0) + extraMatches;
+            saveState();
+          }
+        }
+        return;
+      }
+
+      const arenaTarget = findPlayerLocationInTier(cleanName, cleanTiktokId, 'VIP');
+      if (!arenaTarget) {
+        setTikTokStatusLog(`Komen vip char diabaikan: ${cleanName} belum punya VIP di Tabungan maupun antrean.`);
+        return;
+      }
+      updatePlayerCharFromTikTok(arenaTarget, rawChar, cleanName, cleanTiktokId);
     }
 
     function handleTikTokUpgradeSrobotAction(cleanName, cleanTiktokId, rawChar) {
@@ -4015,7 +4181,7 @@
         const msg = `Upgrade SROBOT ditolak: ${cleanName} (Tier SROBOT sedang ${getStatusLabel(rawSrobotStatus)})`;
         setTikTokStatusLog(msg, true);
         showToast(`⛔ ${msg}`);
-        emitOverlayNotif('SROBOT', 'Upgrade SROBOT Ditolak', `${cleanName} gagal ke SROBOT, antrean sedang ${getStatusLabel(rawSrobotStatus)}`, 'warn');
+        emitOverlayNotif('SROBOT', 'Upgrade SROBOT Ditolak', `${cleanName} gagal ke SROBOT (SROBOT ${getStatusLabel(rawSrobotStatus)})`, 'warn');
         return;
       }
 
@@ -4296,7 +4462,7 @@
         const msg = `Tes Webhook SociaBuzz masuk: ${cleanName} (${currency} ${amount.toLocaleString('id-ID')})${msgPreview}`;
         setTikTokStatusLog(`🧪 ${msg}`);
         showToast(`🧪 ${msg}`);
-        emitOverlayNotif('DONATE', 'Tes SociaBuzz', `Tes donasi SociaBuzz masuk dari ${cleanName} (Rp${amount.toLocaleString('id-ID')})`, 'info');
+        emitOverlayNotif('DONATE', 'Tes SociaBuzz', `Tes SociaBuzz: ${cleanName} (Rp${amount.toLocaleString('id-ID')})`, 'info');
         return;
       }
 
@@ -4336,7 +4502,7 @@
         const msg = `⛔ SociaBuzz ${cleanName} (Rp${amount.toLocaleString('id-ID')}): Tier VIP sedang ${getStatusLabel(rawTierStatus)}, saldo Rp${totalAmount.toLocaleString('id-ID')} disimpan`;
         setTikTokStatusLog(msg, true);
         showToast(msg);
-        emitOverlayNotif('DONATE', 'Saldo SociaBuzz Disimpan', `Donasi ${cleanName} Rp${totalAmount.toLocaleString('id-ID')} disimpan dulu (VIP ${getStatusLabel(rawTierStatus)})`, 'warn');
+        emitOverlayNotif('DONATE', 'Saldo SociaBuzz Disimpan', `Donasi ${cleanName} Rp${totalAmount.toLocaleString('id-ID')} disimpan (VIP ${getStatusLabel(rawTierStatus)})`, 'warn');
         return;
       }
 
@@ -4445,13 +4611,13 @@
       if (action === 'user_unfollow') {
         const msg = `${cleanName} berhenti mengikuti host`;
         setTikTokStatusLog(`💔 Unfollow: ${msg}`, true);
-        emitOverlayNotif('UNFOLLOW', 'Berhenti Mengikuti', msg, 'danger');
+        emitOverlayNotif('UNFOLLOW', 'Berhenti Mengikuti', `${cleanName} unfollow host`, 'danger');
         return;
       }
       if (action === 'fan_club_leave') {
         const msg = `${cleanName} keluar / berhenti dari Fan Club`;
         setTikTokStatusLog(`🧡 Fan Club: ${msg}`, true);
-        emitOverlayNotif('FAN CLUB', 'Keluar Fan Club', msg, 'warn');
+        emitOverlayNotif('FAN CLUB', 'Keluar Fan Club', `${cleanName} keluar Fan Club`, 'warn');
         return;
       }
 
@@ -4525,7 +4691,7 @@
           const msg = `Duplikat diabaikan: ${cleanName} sudah ada di ${existing.location}`;
           setTikTokStatusLog(msg, true);
           showToast(`⚠️ TikTok Join duplikat: ${cleanName} sudah ada di ${existing.location}`);
-          emitOverlayNotif('ANTREAN', 'Sudah Terdaftar', `${cleanName} sudah ada di ${existing.location}`, 'warn');
+          emitOverlayNotif('ANTREAN', 'Sudah Terdaftar', `${cleanName} sudah di ${existing.location}`, 'warn');
           return;
         }
 
@@ -4537,17 +4703,18 @@
           const msg = `Ditolak: ${cleanName} (Tier ${getTierLabel(canonicalTier)} sedang ${getStatusLabel(rawTierStatus)})`;
           setTikTokStatusLog(msg, true);
           showToast(`⛔ TikTok Join ditolak: ${cleanName} (Tier ${getTierLabel(canonicalTier)} sedang ${getStatusLabel(rawTierStatus)})`);
-          emitOverlayNotif('DITOLAK', 'Antrean Tutup', `${cleanName} gagal daftar, antrean ${getTierLabel(canonicalTier)} sedang ${getStatusLabel(rawTierStatus)}`, 'warn');
+          emitOverlayNotif('DITOLAK', 'Antrean Tutup', `${cleanName} gagal daftar (${getTierLabel(canonicalTier)} ${getStatusLabel(rawTierStatus)})`, 'warn');
           return;
         }
 
         if (!existing && canonicalTier === 'FREE') {
-          const paidSaved = findPaidSavedForFreeBlock(cleanName, cleanTiktokId);
-          if (paidSaved) {
-            const msg = `Ditolak FREE: ${cleanName} masih punya tabungan ${paidSaved.tierLabel} (${paidSaved.matchesLeft}x)`;
+          const paidHold = findPaidPlayerForFreeBlock(cleanName, cleanTiktokId);
+          if (paidHold) {
+            const instruction = buildPaidBlockInstruction(paidHold, cleanName);
+            const msg = `Ditolak FREE: ${instruction}`;
             setTikTokStatusLog(msg, true);
             showToast(`⛔ ${msg}`);
-            emitOverlayNotif('DITOLAK', 'Punya Tabungan VIP/SB', `${cleanName} tidak bisa daftar FREE (punya tabungan ${paidSaved.tierLabel} ${paidSaved.matchesLeft}x)`, 'warn');
+            emitOverlayNotif('DITOLAK', `Pakai ${paidHold.tierLabel} Dulu`, instruction, 'warn');
             return;
           }
 
@@ -4557,7 +4724,7 @@
             const msg = `Cooldown FREE (${getFreeCooldownMinutes()}m): ${cleanName} tunggu ${waitText} setelah kalah di arena`;
             setTikTokStatusLog(msg, true);
             showToast(`⏳ ${msg}`);
-            emitOverlayNotif('COOLDOWN', 'Cooldown FREE', `${cleanName} masih cooldown FREE, tunggu ${waitText} lagi`, 'warn');
+            emitOverlayNotif('COOLDOWN', 'Cooldown FREE', `${cleanName} cooldown FREE, tunggu ${waitText}`, 'warn');
             return;
           }
         }
@@ -4771,6 +4938,128 @@
       return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
 
+    const EMOJI_CDN_BASES = [
+      'https://cdn.jsdelivr.net/gh/jdecked/twemoji@latest/assets/svg/',
+      'https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/',
+      'https://cdnjs.cloudflare.com/ajax/libs/twemoji/14.0.2/svg/'
+    ];
+    const EMOJI_GRAPHEME_SEGMENTER = (typeof Intl !== 'undefined' && typeof Intl.Segmenter === 'function')
+      ? new Intl.Segmenter('en', { granularity: 'grapheme' })
+      : null;
+
+    function isEmojiGrapheme(seg) {
+      if (!seg) return false;
+      if (/^[\u{1F1E6}-\u{1F1FF}]{2}$/u.test(seg)) return true;
+      if (/^[#*0-9]\uFE0F?\u20E3$/u.test(seg)) return true;
+      if (/^\u{1F3F4}[\u{E0061}-\u{E007A}]+\u{E007F}$/u.test(seg)) return true;
+      if (/\p{Extended_Pictographic}/u.test(seg)) {
+        if (/^[\u00A9\u00AE\u2122]$/u.test(seg)) return false;
+        return true;
+      }
+      return false;
+    }
+
+    function emojiToTwemojiCode(seg) {
+      const codepoints = [];
+      const hasZwj = seg.includes('\u200D');
+      for (const ch of seg) {
+        const cp = ch.codePointAt(0);
+        if (!hasZwj && cp === 0xFE0F) continue;
+        codepoints.push(cp.toString(16));
+      }
+      return codepoints.join('-');
+    }
+
+    function getRegionalFlagIso2(seg) {
+      if (!/^[\u{1F1E6}-\u{1F1FF}]{2}$/u.test(seg)) return '';
+      return Array.from(seg).map(ch => String.fromCharCode(ch.codePointAt(0) - 0x1F1E6 + 97)).join('');
+    }
+
+    function createEmojiImgElement(seg) {
+      const code = emojiToTwemojiCode(seg);
+      if (!code) return document.createTextNode(seg);
+      const iso2 = getRegionalFlagIso2(seg);
+      const urls = EMOJI_CDN_BASES.map(base => `${base}${code}.svg`);
+      if (iso2) {
+        urls.push(`https://flagcdn.com/${iso2}.svg`);
+        urls.push(`https://flagcdn.com/w40/${iso2}.png`);
+      }
+      const img = document.createElement('img');
+      img.className = 'emoji';
+      img.alt = seg;
+      img.draggable = false;
+      img.decoding = 'sync';
+      img.dataset.emojiUrls = JSON.stringify(urls);
+      img.dataset.emojiUrlIdx = '0';
+      img.src = urls[0];
+      return img;
+    }
+
+    function segmentEmojiText(text) {
+      if (EMOJI_GRAPHEME_SEGMENTER) {
+        return Array.from(EMOJI_GRAPHEME_SEGMENTER.segment(text), s => s.segment);
+      }
+      const fallbackRegex = /[\u{1F1E6}-\u{1F1FF}]{2}|[#*0-9]\uFE0F?\u20E3|\u{1F3F4}[\u{E0061}-\u{E007A}]+\u{E007F}|\p{Extended_Pictographic}(?:\uFE0F|\p{Emoji_Modifier})?(?:\u200D\p{Extended_Pictographic}(?:\uFE0F|\p{Emoji_Modifier})?)*/gu;
+      const parts = [];
+      let lastIdx = 0;
+      for (const m of text.matchAll(fallbackRegex)) {
+        if (m.index > lastIdx) parts.push(text.slice(lastIdx, m.index));
+        parts.push(m[0]);
+        lastIdx = m.index + m[0].length;
+      }
+      if (lastIdx < text.length) parts.push(text.slice(lastIdx));
+      return parts;
+    }
+
+    document.addEventListener('error', event => {
+      const img = event.target;
+      if (!img || img.tagName !== 'IMG' || !img.classList.contains('emoji')) return;
+      let urls = [];
+      try { urls = JSON.parse(img.dataset.emojiUrls || '[]'); } catch (e) { }
+      const nextIdx = (Number(img.dataset.emojiUrlIdx) || 0) + 1;
+      if (nextIdx < urls.length) {
+        img.dataset.emojiUrlIdx = String(nextIdx);
+        img.src = urls[nextIdx];
+        return;
+      }
+      const fallbackNode = document.createTextNode(img.alt || '');
+      if (img.parentNode) img.parentNode.replaceChild(fallbackNode, img);
+    }, true);
+
+    function applyEmojiToElement(el) {
+      if (!el) return el;
+      const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      const textNodes = [];
+      let node;
+      while ((node = walker.nextNode())) {
+        const parentTag = node.parentElement ? node.parentElement.tagName : '';
+        if (parentTag === 'SCRIPT' || parentTag === 'STYLE' || parentTag === 'TEXTAREA' || parentTag === 'OPTION') continue;
+        if (node.nodeValue && /[\u{1F1E6}-\u{1F1FF}]|\p{Extended_Pictographic}|\u20E3/u.test(node.nodeValue)) {
+          textNodes.push(node);
+        }
+      }
+      for (const textNode of textNodes) {
+        const segments = segmentEmojiText(textNode.nodeValue);
+        if (!segments.some(isEmojiGrapheme)) continue;
+        const frag = document.createDocumentFragment();
+        let textBuffer = '';
+        for (const seg of segments) {
+          if (isEmojiGrapheme(seg)) {
+            if (textBuffer) {
+              frag.appendChild(document.createTextNode(textBuffer));
+              textBuffer = '';
+            }
+            frag.appendChild(createEmojiImgElement(seg));
+          } else {
+            textBuffer += seg;
+          }
+        }
+        if (textBuffer) frag.appendChild(document.createTextNode(textBuffer));
+        if (textNode.parentNode) textNode.parentNode.replaceChild(frag, textNode);
+      }
+      return el;
+    }
+
     // Helper Format Durasi Saved
     function formatSavedDuration(savedAt) {
       if (!savedAt) return '0m';
@@ -4925,9 +5214,9 @@
       }
 
       if (getTierLabel(type) === 'FREE') {
-        const paidSaved = findPaidSavedForFreeBlock(name);
-        if (paidSaved) {
-          alert(`❌ TIDAK BISA DAFTAR FREE!\n\nPemain "${paidSaved.player.name}" masih memiliki Tabungan ${paidSaved.tierLabel} (${paidSaved.matchesLeft}x match).`);
+        const paidHold = findPaidPlayerForFreeBlock(name);
+        if (paidHold) {
+          alert(`❌ TIDAK BISA DAFTAR FREE!\n\n${buildPaidBlockInstruction(paidHold, paidHold.player.name)}`);
           updatePlayerFormValidation();
           return;
         }
@@ -6137,6 +6426,18 @@
       }
       renderChallengeAdmin();
       renderTopGiftAdmin();
+
+      applyEmojiToElement(document.getElementById('p1-slot-card'));
+      applyEmojiToElement(document.getElementById('p2-slot-card'));
+      applyEmojiToElement(document.getElementById('queue-list-container'));
+      applyEmojiToElement(document.getElementById('saved-list-container'));
+      applyEmojiToElement(document.getElementById('top-gift-admin-list'));
+      applyEmojiToElement(document.getElementById('ov-top-rec-text'));
+      applyEmojiToElement(document.getElementById('ov-p1-name'));
+      applyEmojiToElement(document.getElementById('ov-p1-char'));
+      applyEmojiToElement(document.getElementById('ov-p2-name'));
+      applyEmojiToElement(document.getElementById('ov-p2-char'));
+      applyEmojiToElement(document.getElementById('ov-queue-list'));
     }
 
     function renderTopRecordAdmin() {
@@ -6603,6 +6904,7 @@
         row.append(left, right);
         listEl.appendChild(row);
       });
+      applyEmojiToElement(listEl);
     }
 
     function saveAnnouncement() {
@@ -6969,6 +7271,7 @@
 
         container.appendChild(tierSec);
       });
+      applyEmojiToElement(container);
     }
 
     function renderSaved() {
@@ -7133,6 +7436,7 @@
 
         container.appendChild(tierSec);
       });
+      applyEmojiToElement(container);
     }
 
     function renderOverlay() {
