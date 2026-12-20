@@ -97,12 +97,35 @@ const userCooldowns = new Map();
 const userLastFreeHadNoChar = new Map();
 const userLastFreeChar = new Map();
 const userLastFanCmdAt = new Map();
-const sessionFollowers = new Set();
+const sessionFollowers = new Map();
 const sessionFanClubMembers = new Map();
 const userLastUnfollowNotifAt = new Map();
 const userLastFanLeaveNotifAt = new Map();
 const userLikeCounts = new Map();
 const userCoinBalances = new Map();
+
+const FOLLOW_CHAT_SYNC_GRACE_MS = 60000;
+
+function markSessionFollower(trackingId, confirmedInChat = false) {
+  if (!trackingId) return;
+  const now = Date.now();
+  const existing = sessionFollowers.get(trackingId);
+  if (existing) {
+    if (confirmedInChat) {
+      existing.confirmedInChat = true;
+      existing.zeroStrikeCount = 0;
+      existing.lastZeroAt = 0;
+    }
+    return;
+  }
+  sessionFollowers.set(trackingId, {
+    followedAt: now,
+    confirmedInChat: Boolean(confirmedInChat),
+    zeroStrikeCount: 0,
+    lastZeroAt: 0
+  });
+  trimMapSize(sessionFollowers, 10000);
+}
 
 function pruneExpiredCooldowns(now) {
   for (const [userKey, ts] of userCooldowns.entries()) {
@@ -186,9 +209,28 @@ function extractUserIdentity(data) {
     : (nickname || uniqueId);
   // Tracking konsisten memakai username (@uniqueId / displayId) seperti NIK, fallback uid:<userId> / nickname
   const trackingId = (uniqueId || (userId ? `uid:${userId}` : '') || nickname).toLowerCase();
-  const rawFollowStatus = userObj?.followInfo?.followStatus ?? data?.followInfo?.followStatus ?? data?.followRole;
-  const followStatus = Number(rawFollowStatus);
-  return { uniqueId, nickname, userId, displayName, trackingId, followStatus };
+  const followInfo = (userObj?.followInfo && typeof userObj.followInfo === 'object')
+    ? userObj.followInfo
+    : ((data?.followInfo && typeof data.followInfo === 'object') ? data.followInfo : null);
+  const rawFollowStatus = followInfo?.followStatus;
+  const parsedFollowStatus = (
+    rawFollowStatus !== undefined &&
+    rawFollowStatus !== null &&
+    rawFollowStatus !== '' &&
+    typeof rawFollowStatus !== 'boolean'
+  ) ? Number(rawFollowStatus) : NaN;
+  const hasPopulatedFollowInfo = Boolean(
+    followInfo && (
+      parsedFollowStatus >= 1 ||
+      Number(followInfo.followerCount) > 0 ||
+      Number(followInfo.followingCount) > 0 ||
+      (followInfo.pushStatus !== undefined && followInfo.pushStatus !== null && Number.isFinite(Number(followInfo.pushStatus)))
+    )
+  );
+  const followStatus = Number.isFinite(parsedFollowStatus) && (parsedFollowStatus >= 1 || (parsedFollowStatus === 0 && hasPopulatedFollowInfo))
+    ? parsedFollowStatus
+    : NaN;
+  return { uniqueId, nickname, userId, displayName, trackingId, followStatus, hasPopulatedFollowInfo };
 }
 
 function extractFanClubStatus(data, userObj) {
@@ -274,36 +316,48 @@ function emitFanClubLeaveIfWasMember(trackingId, displayName, uniqueId) {
   });
 }
 
-function processUserStatusChanges(identity, data, { trustMissingFanBadge = false, checkUnfollow = true } = {}) {
-  const { uniqueId, displayName, trackingId, followStatus } = identity;
+function processUserStatusChanges(identity, data, { trustMissingFanBadge = false, checkUnfollow = false } = {}) {
+  const { uniqueId, displayName, trackingId, followStatus, hasPopulatedFollowInfo } = identity;
   if (!trackingId) return { fcInfo: { known: false, isMember: false, level: 0 } };
 
   // 1. Follow / Unfollow host tracking
   if (Number.isFinite(followStatus)) {
     if (followStatus >= 1) {
-      sessionFollowers.add(trackingId);
-      if (sessionFollowers.size > 10000) {
-        const oldest = sessionFollowers.values().next().value;
-        sessionFollowers.delete(oldest);
-      }
-    } else if (followStatus === 0 && checkUnfollow) {
-      const wasFollowing = sessionFollowers.has(trackingId);
-      sessionFollowers.delete(trackingId);
-      if (wasFollowing && displayName) {
+      markSessionFollower(trackingId, checkUnfollow);
+    } else if (followStatus === 0 && checkUnfollow && hasPopulatedFollowInfo) {
+      const followerInfo = sessionFollowers.get(trackingId);
+      if (followerInfo) {
         const now = Date.now();
-        const lastAt = userLastUnfollowNotifAt.get(trackingId) || 0;
-        if (now - lastAt >= 60000) {
-          userLastUnfollowNotifAt.set(trackingId, now);
-          trimMapSize(userLastUnfollowNotifAt, 5000);
-          console.log(`[UNFOLLOW] ${displayName} (@${uniqueId || trackingId}) berhenti mengikuti host`);
-          publishJoinPayload({
-            action: 'user_unfollow',
-            displayName,
-            trackingId,
-            char: '',
-            tier: '',
-            matches: 0
-          });
+        const inPostFollowGrace = !followerInfo.confirmedInChat && (now - followerInfo.followedAt) < FOLLOW_CHAT_SYNC_GRACE_MS;
+        if (!inPostFollowGrace) {
+          let confirmedUnfollow = Boolean(followerInfo.confirmedInChat);
+          if (!confirmedUnfollow) {
+            if (!followerInfo.lastZeroAt || (now - followerInfo.lastZeroAt) >= 3000) {
+              followerInfo.zeroStrikeCount = (followerInfo.zeroStrikeCount || 0) + 1;
+              followerInfo.lastZeroAt = now;
+            }
+            confirmedUnfollow = followerInfo.zeroStrikeCount >= 2;
+          }
+
+          if (confirmedUnfollow) {
+            sessionFollowers.delete(trackingId);
+            if (displayName) {
+              const lastAt = userLastUnfollowNotifAt.get(trackingId) || 0;
+              if (now - lastAt >= 60000) {
+                userLastUnfollowNotifAt.set(trackingId, now);
+                trimMapSize(userLastUnfollowNotifAt, 5000);
+                console.log(`[UNFOLLOW] ${displayName} (@${uniqueId || trackingId}) berhenti mengikuti host`);
+                publishJoinPayload({
+                  action: 'user_unfollow',
+                  displayName,
+                  trackingId,
+                  char: '',
+                  tier: '',
+                  matches: 0
+                });
+              }
+            }
+          }
         }
       }
     }
@@ -329,11 +383,7 @@ function handleFollowEvent(data) {
   const { displayName, uniqueId, trackingId } = identity;
   if (!trackingId) return;
   const isNew = !sessionFollowers.has(trackingId);
-  sessionFollowers.add(trackingId);
-  if (sessionFollowers.size > 10000) {
-    const oldest = sessionFollowers.values().next().value;
-    sessionFollowers.delete(oldest);
-  }
+  markSessionFollower(trackingId, false);
   if (isNew && displayName) {
     console.log(`[FOLLOW] ${displayName} (@${uniqueId || trackingId}) baru saja follow host`);
   }
@@ -344,8 +394,14 @@ function handleSocialEvent(data) {
   const identity = extractUserIdentity(data);
   if (!identity.trackingId) return;
   const actionType = String(data?.displayType ?? data?.action ?? '').toLowerCase();
-  if (actionType.includes('follow') && !actionType.includes('unfollow')) {
-    sessionFollowers.add(identity.trackingId);
+  const isFollowSocial = Number(data?.action) === 1 || (
+    actionType.includes('follow') &&
+    !actionType.includes('unfollow') &&
+    !actionType.includes('share') &&
+    !actionType.includes('guidance')
+  );
+  if (isFollowSocial) {
+    markSessionFollower(identity.trackingId, false);
   }
   processUserStatusChanges(identity, data, { trustMissingFanBadge: false, checkUnfollow: false });
 }
@@ -353,7 +409,7 @@ function handleSocialEvent(data) {
 function handleMemberEvent(data) {
   const identity = extractUserIdentity(data);
   if (!identity.trackingId) return;
-  processUserStatusChanges(identity, data, { trustMissingFanBadge: true });
+  processUserStatusChanges(identity, data, { trustMissingFanBadge: true, checkUnfollow: false });
 }
 
 function handleFansClubEvent(data) {
@@ -631,7 +687,7 @@ function handleChatMessage(data) {
   const comment = String(data?.comment ?? data?.content ?? '').trim();
   if (!comment || !displayName || !trackingId) return;
 
-  const { fcInfo } = processUserStatusChanges(identity, data, { trustMissingFanBadge: true });
+  const { fcInfo } = processUserStatusChanges(identity, data, { trustMissingFanBadge: true, checkUnfollow: true });
 
   const cmd = parseChatCommand(comment);
   if (!cmd) return;
