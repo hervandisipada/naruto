@@ -792,7 +792,7 @@
         <div class="p-stats p-stats-p1">
           <div class="p-ws">
             <span>WS: <span id="p1-ws">0</span></span>
-            <span id="p1-bonus" class="bonus-badge" style="display:none;">+10 VIP</span>
+            <span id="p1-bonus" class="bonus-badge" style="display:none;">+10 PIP</span>
           </div>
           <div class="p-ticket">Match: <b id="p1-tickets">-</b></div>
         </div>
@@ -804,7 +804,7 @@
         <div class="p-stats p-stats-p2">
           <div class="p-ws">
             <span>WS: <span id="p2-ws">0</span></span>
-            <span id="p2-bonus" class="bonus-badge" style="display:none;">+10 VIP</span>
+            <span id="p2-bonus" class="bonus-badge" style="display:none;">+10 PIP</span>
           </div>
           <div class="p-ticket">Match: <b id="p2-tickets">-</b></div>
         </div>
@@ -831,17 +831,24 @@
   </main>
 
   <script>
+    const MAX_TOP_WS_RECORDS = 10;
+
+    function makeEmptyTopRecords(count = MAX_TOP_WS_RECORDS) {
+      return Array.from({ length: count }, (_, i) => ({ rank: i + 1, name: '-', char: '-', ws: 0 }));
+    }
+
+    function normalizeTopWsDisplayLimit(val) {
+      const n = Number(val);
+      return (n === 3 || n === 5 || n === 10) ? n : 10;
+    }
+
     function makeEmptyModeData() {
       return {
         p1: null,
         p2: null,
         queue: [],
         saved: [],
-        topRecords: [
-          { rank: 1, name: '-', char: '-', ws: 0 },
-          { rank: 2, name: '-', char: '-', ws: 0 },
-          { rank: 3, name: '-', char: '-', ws: 0 }
-        ],
+        topRecords: makeEmptyTopRecords(),
         topRecord: { name: '-', char: '-', ws: 0 },
         vipConsecutiveCount: 0,
         tierStatus: { SROBOT: 'AKTIF', VIP: 'AKTIF', FREE: 'AKTIF' }
@@ -855,6 +862,7 @@
       announcement: '',
       challenges: [],
       overlayListMode: 'queue',
+      topWsDisplayLimit: 10,
       customCharacters: [],
       registeredUsers: []
     };
@@ -1090,13 +1098,13 @@
 
     function getTierCls(type) {
       if (type === 'SROBOT' || type === 'SB' || type === 'SROBOT++' || type === 'FAST' || type === 'VVIP') return 'fast';
-      if (type === 'VIP') return 'vip';
+      if (type === 'VIP' || type === 'PIP') return 'vip';
       return 'free';
     }
 
     function getTierLabel(type) {
       if (type === 'SROBOT' || type === 'SB' || type === 'SROBOT++' || type === 'FAST' || type === 'VVIP') return 'SB';
-      if (type === 'VIP') return 'VIP';
+      if (type === 'VIP' || type === 'PIP') return 'PIP';
       return 'FREE';
     }
 
@@ -1145,6 +1153,7 @@
       if (typeof st.announcement !== 'string') st.announcement = st.announcement || '';
       if (!Array.isArray(st.challenges)) st.challenges = [];
       if (!st.overlayListMode) st.overlayListMode = 'queue';
+      st.topWsDisplayLimit = normalizeTopWsDisplayLimit(st.topWsDisplayLimit);
       if (!Array.isArray(st.customCharacters)) st.customCharacters = [];
       if (!Array.isArray(st.registeredUsers)) st.registeredUsers = [];
 
@@ -1152,6 +1161,7 @@
         const fixP = p => {
           if (!p) return;
           if (p.type === 'VVIP' || p.type === 'FAST' || p.type === 'SROBOT++' || p.type === 'SB') p.type = 'SROBOT';
+          if (p.type === 'PIP') p.type = 'VIP';
           if (!p.type || p.type === 'SAVE' || (p.type !== 'SROBOT' && p.type !== 'VIP' && p.type !== 'FREE')) {
             p.type = 'FREE';
           }
@@ -1183,6 +1193,10 @@
             delete m.tierStatus.FAST;
             delete m.tierStatus.VVIP;
           }
+          if (m.tierStatus.PIP) {
+            if (!m.tierStatus.VIP) m.tierStatus.VIP = m.tierStatus.PIP;
+            delete m.tierStatus.PIP;
+          }
           ['SROBOT', 'VIP', 'FREE'].forEach(k => {
             if (m.tierStatus[k] === 'OPEN') m.tierStatus[k] = 'AKTIF';
             if (m.tierStatus[k] === 'CLOSED') m.tierStatus[k] = 'PENUH';
@@ -1191,15 +1205,15 @@
         }
 
         if (!m.topRecord || typeof m.topRecord !== 'object') m.topRecord = { name: '-', char: '-', ws: 0 };
-        if (!Array.isArray(m.topRecords) || m.topRecords.length < 3) {
+        if (!Array.isArray(m.topRecords) || m.topRecords.length !== MAX_TOP_WS_RECORDS) {
           const existing = Array.isArray(m.topRecords) ? m.topRecords.slice() : [];
           if (existing.length === 0 && m.topRecord && m.topRecord.name && m.topRecord.name !== '-') {
             existing.push({ rank: 1, name: m.topRecord.name, char: formatChar(m.topRecord.char), ws: Number(m.topRecord.ws) || 0 });
           }
-          while (existing.length < 3) {
+          while (existing.length < MAX_TOP_WS_RECORDS) {
             existing.push({ rank: existing.length + 1, name: '-', char: '-', ws: 0 });
           }
-          m.topRecords = existing.slice(0, 3).map((r, i) => ({
+          m.topRecords = existing.slice(0, MAX_TOP_WS_RECORDS).map((r, i) => ({
             rank: i + 1,
             name: r.name || '-',
             char: formatChar(r.char),
@@ -1394,7 +1408,8 @@
 
       const recContent = document.getElementById('record-text');
       if (recContent) {
-        const recs = (Array.isArray(state.topRecords) && state.topRecords.length >= 3)
+        const displayLimit = normalizeTopWsDisplayLimit(appData.topWsDisplayLimit);
+        const recs = (Array.isArray(state.topRecords) && state.topRecords.length > 0)
           ? state.topRecords
           : [
               state.topRecord || { rank: 1, name: '-', char: '-', ws: 0 },
@@ -1402,7 +1417,10 @@
               { rank: 3, name: '-', char: '-', ws: 0 }
             ];
         const medals = ['🥇', '🥈', '🥉'];
-        recContent.innerHTML = recs.slice(0, 3).map((r, i) => `
+        const visibleRecs = recs
+          .slice(0, displayLimit)
+          .filter((r, i) => i < 3 || (r && ((r.name && r.name !== '-') || Number(r.ws) > 0)));
+        recContent.innerHTML = visibleRecs.map((r, i) => `
           <span class="rec-item">
             <span class="rec-medal">${medals[i] || `#${i + 1}`}</span>
             <span class="rec-ws">${(r.ws !== undefined && r.ws !== null) ? r.ws : 0}</span>
@@ -1441,12 +1459,12 @@
           let globalSavedIdx = 0;
 
           const fastSaved = sList.filter(p => getTierLabel(p.type) === 'SB');
-          const vipSaved = sList.filter(p => getTierLabel(p.type) === 'VIP');
+          const vipSaved = sList.filter(p => getTierLabel(p.type) === 'PIP');
           const freeSaved = sList.filter(p => getTierLabel(p.type) === 'FREE');
 
           const savedSections = [];
           if (fastSaved.length > 0) savedSections.push({ key: 'SROBOT', label: 'SROBOT', cls: 'fast', players: fastSaved });
-          savedSections.push({ key: 'VIP', label: 'VIP', cls: 'vip', players: vipSaved });
+          savedSections.push({ key: 'VIP', label: 'PIP', cls: 'vip', players: vipSaved });
           savedSections.push({ key: 'FREE', label: 'FREE', cls: 'free', players: freeSaved });
 
           savedSections.forEach(sec => {
@@ -1484,7 +1502,7 @@
         (state.queue || []).forEach(p => {
           const pTier = getTierLabel(p.type);
           if (pTier === 'SB') fastPlayers.push(p);
-          else if (pTier === 'VIP') vipPlayers.push(p);
+          else if (pTier === 'PIP') vipPlayers.push(p);
           else freePlayers.push(p);
         });
 
@@ -1541,7 +1559,7 @@
           };
 
           appendTierSection(fastPlayers, 'SROBOT', 'fast', 'SROBOT');
-          appendTierSection(vipPlayers, 'VIP', 'vip', 'VIP');
+          appendTierSection(vipPlayers, 'PIP', 'vip', 'VIP');
           appendTierSection(freePlayers, 'FREE', 'free', 'FREE');
         }
       }

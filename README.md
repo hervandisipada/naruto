@@ -25,11 +25,11 @@ Sistem Antrean & Overlay Interaktif untuk Live Streaming TikTok / YouTube / Twit
    - Pemain pemenang otomatis menjadi King di slot P1 untuk match berikutnya.
    - P1 vs P2: Admin dapat memilih penantang dari antrean atau menukar posisi slot pemain kapan saja dengan tombol Swap (⇄).
 
-2. **Challenge Win Streak (WS10 = +10× VIP di Mode Aktif)**:
-   - Setiap kali pemain mencapai kelipatan 10x Win Streak (10x, 20x, 30x, dst) pada mode yang sedang dimainkan (`SOLO` atau `TIM`), sistem otomatis menambahkan **+10× VIP**.
-   - Untuk pemain **FREE** dan **VIP**, +10 match langsung ditambahkan ke sisa match pemain; jika pemain **FREE** kalah setelah menyentuh WS $\ge 10$, tier-nya otomatis berubah menjadi **VIP** membawa perolehan match VIP tersebut.
-   - Untuk pemain **SROBOT**, +10× VIP otomatis masuk ke **Tabungan** mode yang sedang dimainkan.
-   - Pada Live Overlay akan muncul badge animasi **`+10 VIP`** selama 5 detik.
+2. **Challenge Win Streak (WS10 = +10× PIP di Mode Aktif)**:
+   - Setiap kali pemain mencapai kelipatan 10x Win Streak (10x, 20x, 30x, dst) pada mode yang sedang dimainkan (`SOLO` atau `TIM`), sistem otomatis menambahkan **+10× PIP**.
+   - Untuk pemain **FREE** dan **PIP**, +10 match langsung ditambahkan ke sisa match pemain; jika pemain **FREE** kalah setelah menyentuh WS $\ge 10$, tier-nya otomatis berubah menjadi **PIP** membawa perolehan match PIP tersebut.
+   - Untuk pemain **SROBOT**, +10× PIP otomatis masuk ke **Tabungan** mode yang sedang dimainkan.
+   - Pada Live Overlay akan muncul badge animasi **`+10 PIP`** selama 5 detik.
 
 3. **Status Free Match & Fire Effect**:
    - Pemain pemenang (King) yang memiliki WS $\ge 1$ bermain secara **FREE MATCH** (tiket tidak dipotong lagi di match ke-2 dan seterusnya selama mempertahankan tahta).
@@ -37,9 +37,9 @@ Sistem Antrean & Overlay Interaktif untuk Live Streaming TikTok / YouTube / Twit
 
 4. **Kategori Antrean & Mode Tampilan Live**:
    - **SROBOT**: Tier prioritas tertinggi; selalu didahulukan.
-   - **VIP**: Prioritas di atas FREE (untuk donasi/gift mawar TikTok / Sociabuzz).
-   - **FREE**: Giliran reguler setelah 3 VIP.
-   - Antrean VIP dan FREE ditampilkan terpisah dan FIFO di dalam tier masing-masing. VIP lama tetap didahulukan dari FREE yang baru masuk; setelah giliran FREE, rotasi 3:1 berlanjut.
+   - **PIP**: Prioritas di atas FREE (untuk donasi/gift mawar TikTok / Sociabuzz).
+   - **FREE**: Giliran reguler setelah 3 PIP.
+   - Antrean PIP dan FREE ditampilkan terpisah dan FIFO di dalam tier masing-masing. PIP lama tetap didahulukan dari FREE yang baru masuk; setelah giliran FREE, rotasi 3:1 berlanjut.
    - **SAVE**: Simpan data pemain yang sedang istirahat atau belum siap tanding.
    - **Toggle Tampilan Live**: Admin dapat memilih menampilkan **Antrean Aktif** atau **Daftar Save** langsung ke layar live stream penonton.
 
@@ -55,9 +55,9 @@ Sistem Antrean & Overlay Interaktif untuk Live Streaming TikTok / YouTube / Twit
 8. **Turnamen 8 Pemain (Halaman Terpisah)**:
    - Admin turnamen berada di `tournament.html`; overlay turnamen khusus berada di `tournament-overlay.html`. Keduanya tidak mengganti atau mengganggu halaman KotH.
    - Sebelum dimulai, overlay menampilkan daftar peserta. Klik **MULAI TURNAMEN & ACAK BAGAN** untuk menampilkan proses undian selama 8 detik, lalu bracket eliminasi tunggal muncul. Setiap pertandingan dimainkan BO1.
-   - Slot peserta turnamen terdiri dari **5 VIP + 3 FREE**. Pada mode TIM, komposisi karakter diketik manual tanpa dropdown karakter.
+   - Slot peserta turnamen terdiri dari **5 PIP + 3 FREE**. Pada mode TIM, komposisi karakter diketik manual tanpa dropdown karakter.
    - Admin memilih pertandingan aktif dan mencatat pemenang untuk memajukan bracket. Juara otomatis masuk ke riwayat, dapat diedit admin, dan daftar juara tampil di bagian bawah overlay dalam setiap fase.
-   - Juara menerima **15 VIP untuk SOLO** atau **10 VIP untuk TIM**, otomatis masuk ke Tabungan pada mode tersebut. Admin dapat memilih peserta VIP dari dropdown Tabungan mode turnamen; 1 VIP baru dipotong saat peserta berhasil ditambahkan.
+   - Juara menerima **15 PIP untuk SOLO** atau **10 PIP untuk TIM**, otomatis masuk ke Tabungan pada mode tersebut. Admin dapat memilih peserta PIP dari dropdown Tabungan mode turnamen; 1 PIP baru dipotong saat peserta berhasil ditambahkan.
    - Mode turnamen tersedia untuk SOLO/TIM; tombol master dapat menyembunyikan atau menampilkan kembali bracket setelah turnamen dimulai.
 
 ---
@@ -76,19 +76,19 @@ Sistem Antrean & Overlay Interaktif untuk Live Streaming TikTok / YouTube / Twit
 
 1. Tambahkan browser source baru dengan URL `http://localhost:8000/overlay-landscape.html`.
 2. Atur ukuran source ke **1280 × 536**.
-3. `NOTE` dan `TOP WS` (beserta badge `MODE`) berada di paling atas, diikuti `ARENA` penuh di bawahnya, dan antrean terbagi 50% kiri (`SROBOT` dan `VIP`) dan 50% kanan (`FREE`).
+3. `NOTE` dan `TOP WS` (beserta badge `MODE`) berada di paling atas, diikuti `ARENA` penuh di bawahnya, dan antrean terbagi 50% kiri (`SROBOT` dan `PIP`) dan 50% kanan (`FREE`).
 
 ### Overlay Pengumuman Pendaftaran
 
 1. Tambahkan browser source baru dengan URL: `http://localhost:8000/announcement-overlay.html`.
 2. Atur ukuran source ke **400 × 740** seperti overlay KotH (atau sesuaikan antara 720–780 px).
-3. Pengumuman berisi cara daftar FREE/VIP/SROBOT, challenge WS10 = 10× VIP, dan daftar karakter yang scroll berulang otomatis.
+3. Pengumuman berisi cara daftar FREE/PIP/SROBOT, challenge WS10 = 10× PIP, dan daftar karakter yang scroll berulang otomatis.
 
 ### Overlay Pengumuman Pendaftaran (Landscape 1280×536)
 
 1. Tambahkan browser source baru dengan URL: `http://localhost:8000/announcement-overlay-landscape.html`.
 2. Atur ukuran source ke **1280 × 536** agar sesuai ukuran optimal overlay.
-3. Versi landscape menampilkan cara daftar 3 baris 1 kolom (`FREE`, `VIP`, `SROBOT` dengan tarif otomatis mengikuti mode `SOLO` atau `TIM` yang dipilih di Panel Admin), daftar karakter VIP/SROBOT 1 kolom dengan auto-scroll vertikal (tahan 2 detik di awal, 2 detik di akhir, dan 2 detik setelah kembali ke awal), banner `CHAR DILARANG` tetap di bawah, serta ticker Sociabuzz/Donate selebar overlay di bagian bawah.
+3. Versi landscape menampilkan cara daftar 3 baris 1 kolom (`FREE`, `PIP`, `SROBOT` dengan tarif otomatis mengikuti mode `SOLO` atau `TIM` yang dipilih di Panel Admin), daftar karakter PIP/SROBOT 1 kolom dengan auto-scroll vertikal (tahan 2 detik di awal, 2 detik di akhir, dan 2 detik setelah kembali ke awal), banner `CHAR DILARANG` tetap di bawah, serta ticker Sociabuzz/Donate selebar overlay di bagian bawah.
 
 ### Overlay Turnamen (Lanskap 16:9)
 

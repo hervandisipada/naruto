@@ -416,9 +416,9 @@
             <button id="mode-tim" type="button" onclick="setTournamentMode('tim')">TIM</button>
           </div>
         </div>
-        <p class="muted">8 peserta: 5 slot VIP + 3 slot FREE · eliminasi tunggal · BO1. Overlay menampilkan daftar
+        <p class="muted">8 peserta: 5 slot PIP + 3 slot FREE · eliminasi tunggal · BO1. Overlay menampilkan daftar
           peserta, lalu proses undian live saat turnamen dimulai.</p>
-        <p class="muted"><strong>Hadiah juara:</strong> SOLO mendapat 15× VIP, TIM men10× VIP. Hadiah otomatis masuk ke
+        <p class="muted"><strong>Hadiah juara:</strong> SOLO mendapat 15× PIP, TIM men10× PIP. Hadiah otomatis masuk ke
           Tabungan pada mode turnamen tersebut.</p>
         <div class="actions">
           <button id="draw-button" class="primary" type="button" onclick="drawTournamentBracket()" disabled>Isi 0/8 slot
@@ -432,14 +432,14 @@
       </article>
 
       <article class="card">
-        <h2>Daftar Peserta <span id="participant-count" class="muted">0/8 · VIP 0/5 · FREE 0/3</span></h2>
+        <h2>Daftar Peserta <span id="participant-count" class="muted">0/8 · PIP 0/5 · FREE 0/3</span></h2>
         <form id="participant-form" onsubmit="addTournamentParticipant(event)">
           <label class="field">
             Pilih dari Tabungan <span id="saved-player-mode-label">SOLO</span> (opsional)
             <select id="saved-player-select" onchange="selectTournamentSavedPlayer(this.value)">
-              <option value="">Pilih peserta VIP dari tabungan...</option>
+              <option value="">Pilih peserta PIP dari tabungan...</option>
             </select>
-            <span class="muted">Peserta yang dipakai mengurangi 1 VIP saat ditambahkan ke turnamen.</span>
+            <span class="muted">Peserta yang dipakai mengurangi 1 PIP saat ditambahkan ke turnamen.</span>
           </label>
           <label class="field">
             Nama pemain / tim
@@ -449,7 +449,7 @@
           <label class="field">
             Slot peserta
             <select id="participant-tier">
-              <option value="VIP">VIP · 5 slot</option>
+              <option value="VIP">PIP · 5 slot</option>
               <option value="FREE">FREE · 3 slot</option>
             </select>
           </label>

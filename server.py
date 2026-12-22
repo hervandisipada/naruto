@@ -16,9 +16,8 @@ default_state = {
     "saved": [],
     "announcement": "",
     "topRecords": [
-        {"rank": 1, "name": "-", "char": "-", "ws": 0},
-        {"rank": 2, "name": "-", "char": "-", "ws": 0},
-        {"rank": 3, "name": "-", "char": "-", "ws": 0}
+        {"rank": i, "name": "-", "char": "-", "ws": 0}
+        for i in range(1, 11)
     ],
     "topRecord": {
         "name": "-",

@@ -29,10 +29,10 @@ Mulai Live seperti biasa di akun TikTok **`@herzg1209`**.
 
 ### Langkah 2 — Buka Panel Admin Web di Laptop
 1. Buka Panel Admin web (lewat `start.bat` $\rightarrow$ `http://localhost:8000`, atau halaman GitHub Pages setelah di-push).
-2. Pilih mode yang sesuai: **🎮 SOLO** atau **👥 TIM** *(tarifC VIP/SROBOT di Termux otomatis mengikuti mode ini)*.
+2. Pilih mode yang sesuai: **🎮 SOLO** atau **👥 TIM** *(tarifC PIP/SROBOT di Termux otomatis mengikuti mode ini)*.
 3. Pastikan di kartu **Tambah Pemain**:
    - Badge kanan atas tertulis **`MQTT: Terhubung`**.
-   - Checkbox **`Auto-Join TikTok Live & SociaBuzz (free / fan / vip / sb)`** dalam keadaan tercentang.
+   - Checkbox **`Auto-Join TikTok Live & SociaBuzz (free / fan / pip / sb)`** dalam keadaan tercentang.
    - Topic cocok dengan room Anda (`hervandisipada`).
 4. *(Opsional)* Klik tombol **`Tes MQTT`** untuk memastikan antrean web siap menerima pesan.
 
@@ -52,7 +52,7 @@ Jika berhasil terhubung, akan muncul log seperti ini:
 ```text
 [MQTT] Terhubung!
 [TikTok] Terhubung ke @herzg1209 (Room ID: ...)
-[INFO] Mode: SOLO (Gift 5C = 1 VIP, 6 VIP = 1 SROBOT/30C) | Cmd: free, fan, vip, sb | Follow=YA, MinLike=1, Cooldown=30s
+[INFO] Mode: SOLO (Gift 5C = 1 PIP, 6 PIP = 1 SROBOT/30C) | Cmd: free, fan, pip (alias: vip), sb | Follow=YA, MinLike=1, Cooldown=30s
 ```
 
 > **Catatan:** Jika dijalankan sesaat sebelum Live dimulai, script akan otomatis mencoba menyambung ulang setiap 12 detik sampai Live terdeteksi aktif.
@@ -80,11 +80,11 @@ Jika berhasil terhubung, akan muncul log seperti ini:
 
 | Perintah / Aksi Penonton | Cara Kerja Otomatis |
 |---|---|
-| **`free`** atau **`free [char]`** | Masuk antrean **FREE** (1 match). Jika nama sudah ada di antrean/tabungan, `free [char]` juga mengisi/mengganti karakter (tidak berlaku jika sudah di Arena). Wajib **Follow host** + **Tap-Tap/Like** saat daftar baru, boleh ikut ulang **15 menit** setelah kalah dari arena. Karakter terlarang/khusus VIP otomatis jadi `TBA`. |
-| **`fan`** | Klaim **1x VIP gratis per hari** khusus anggota **Fan Club** (love oren). Otomatis masuk antrean VIP atau menambah +1 match di antrean/tabungan VIP jika sudah terdaftar; untuk isi/ganti karakter gunakan `vip [char]`. |
-| **Kirim GiftC** | **Otomatis masuk antrean VIP** (tanpa perlu komen dulu). **SOLO:** 5C = 1 VIP. **TIM:** 10C = 1 VIP. Jika sudah ada di VIP, jumlah match otomatis bertambah (dilacak lewat `@username`, tampil pakai Nama TikTok). |
-| **`vip [char]`** | Mengisi atau mengganti karakter untuk pemain yang sudah berada di antrean/tabungan **VIP** (tidak berlaku jika sudah di Arena). |
-| **`sb`** atau **`sb [char]`** | Menukar **6 match VIP $\rightarrow$ 1 match SROBOT** (setara 30C SOLO / 60C TIM) secara otomatis jika match VIP mencukupi, atau mengisi/mengganti karakter jika sudah di antrean/tabungan **SROBOT** (tidak berlaku jika sudah di Arena). |
+| **`free`** atau **`free [char]`** | Masuk antrean **FREE** (1 match). Jika nama sudah ada di antrean/tabungan, `free [char]` juga mengisi/mengganti karakter (tidak berlaku jika sudah di Arena). Wajib **Follow host** + **Tap-Tap/Like** saat daftar baru, boleh ikut ulang **15 menit** setelah kalah dari arena. Karakter terlarang/khusus PIP otomatis jadi `TBA`. |
+| **`fan`** | Klaim **1x PIP gratis per hari** khusus anggota **Fan Club** (love oren). Otomatis masuk antrean PIP atau menambah +1 match di antrean/tabungan PIP jika sudah terdaftar; untuk isi/ganti karakter gunakan `pip [char]`. |
+| **Kirim GiftC** | **Otomatis masuk antrean PIP** (tanpa perlu komen dulu). **SOLO:** 5C = 1 PIP. **TIM:** 10C = 1 PIP. Jika sudah ada di PIP, jumlah match otomatis bertambah (dilacak lewat `@username`, tampil pakai Nama TikTok). |
+| **`pip [char]`** | Mengisi atau mengganti karakter untuk pemain yang sudah berada di antrean/tabungan **PIP** (tidak berlaku jika sudah di Arena; alias lama `vip [char]` tetap diterima). |
+| **`sb`** atau **`sb [char]`** | Menukar **6 match PIP $\rightarrow$ 1 match SROBOT** (setara 30C SOLO / 60C TIM) secara otomatis jika match PIP mencukupi, atau mengisi/mengganti karakter jika sudah di antrean/tabungan **SROBOT** (tidak berlaku jika sudah di Arena). |
 
 ---
 

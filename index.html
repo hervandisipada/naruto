@@ -1602,7 +1602,7 @@
             <div class="player-stats">
               <span>WS: <span id="p1-ws" class="stat-val">0</span> <span id="p1-bonus-badge" class="badge"
                   style="display:none; background:var(--c-dark); color:var(--c-white); font-size:0.72rem; border:1px solid var(--c-slate);">+10
-                  VIP</span></span>
+                  PIP</span></span>
               <span style="cursor:pointer;" onclick="promptEditTickets('p1')" title="Klik untuk edit match">Match: <span
                   id="p1-matches" class="stat-val">0</span></span>
             </div>
@@ -1642,7 +1642,7 @@
             <div class="player-stats">
               <span>WS: <span id="p2-ws" class="stat-val">0</span> <span id="p2-bonus-badge" class="badge"
                   style="display:none; background:var(--c-dark); color:var(--c-white); font-size:0.75rem; border:1px solid var(--c-slate);">+10
-                  VIP</span></span>
+                  PIP</span></span>
               <span style="cursor:pointer;" onclick="promptEditTickets('p2')" title="Klik untuk edit match">Match: <span
                   id="p2-matches" class="stat-val">0</span></span>
             </div>
@@ -1690,7 +1690,7 @@
               style="display: flex; align-items: center; gap: 6px; margin: 0; cursor: pointer; font-size: 0.82rem; font-weight: 700; color: var(--text-light);">
               <input type="checkbox" id="toggle-tiktok-autojoin" checked
                 onchange="setTikTokAutoJoinEnabled(this.checked)">
-              <span>Auto-Join TikTok Live &amp; SociaBuzz (<code>free</code> / <code>fan</code> / <code>vip</code> / <code>sb</code>)</span>
+              <span>Auto-Join TikTok Live &amp; SociaBuzz (<code>free</code> / <code>fan</code> / <code>pip</code> / <code>sb</code>)</span>
             </label>
             <div id="tiktok-topic-info"
               style="font-size: 0.72rem; color: var(--text-muted); margin-top: 2px; overflow-wrap: anywhere; word-break: normal;">
@@ -1798,7 +1798,7 @@
               TIM</button>
           </div>
           <p class="instructions" style="margin:6px 0 10px;">TUKAR memproses match pemain pada baris itu saja. SOLO →
-            TIM: 2 match menjadi 1. VIP → SROBOT: 6 match menjadi 1; arah sebaliknya 1 menjadi 6.</p>
+            TIM: 2 match menjadi 1. PIP → SROBOT: 6 match menjadi 1; arah sebaliknya 1 menjadi 6.</p>
           <div id="saved-list-container"></div>
         </div>
       </div>
@@ -1829,52 +1829,26 @@
         </div>
       </div>
 
-      <!-- TOP WS (TOP 3) -->
+      <!-- TOP WS (TOP 10) -->
       <div class="card">
-        <div class="card-title" style="display: flex; justify-content: space-between; align-items: center;">
-          <span>TOP 3 WS</span>
+        <div class="card-title" style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
+          <span>TOP 10 WS</span>
           <span id="admin-top-ws-badge" class="badge"
             style="background: var(--c-white); color: var(--c-dark); font-weight: 800; padding: 2px 8px; border-radius: 4px;">🥇
             0 WS | 🥈 0 WS | 🥉 0 WS</span>
         </div>
-        <p class="instructions" style="margin-bottom: 8px;">Daftar 3 Rekor WS tertinggi di live overlay (otomatis
-          terupdate saat rekor baru tercapai di arena, atau edit manual di bawah).</p>
+        <p class="instructions" style="margin-bottom: 8px;">Daftar hingga 10 Rekor WS tertinggi (otomatis terupdate saat rekor baru tercapai di arena, atau edit manual di bawah).</p>
 
-        <!-- TOP 1 -->
-        <div class="top-record-row"
-          style="background: rgba(255,215,0,0.08); border: 1px solid rgba(255,215,0,0.35); border-radius: 6px; padding: 6px 8px; margin-bottom: 6px;">
-          <div style="font-weight: 800; font-size: 0.8rem; color: #ffd700; margin-bottom: 4px;">🥇 TOP 1 (JUARA 1)</div>
-          <div style="display: grid; grid-template-columns: 1fr 1fr 80px; gap: 6px;">
-            <input type="text" id="input-record-name-1" class="form-control" placeholder="Nama juara 1...">
-            <input type="text" id="input-record-char-1" class="form-control" placeholder="Karakter..."
-              list="storm-characters" autocomplete="off">
-            <input type="number" id="input-record-ws-1" class="form-control" placeholder="0" min="0">
+        <div style="display: flex; gap: 8px; align-items: center; justify-content: space-between; flex-wrap: wrap; margin-bottom: 8px; background: var(--panel-subtle); padding: 6px 8px; border-radius: 6px; border: 1px solid var(--border-color);">
+          <span style="font-size: 0.78rem; font-weight: 700;">Tampilkan di Overlay:</span>
+          <div style="display: flex; gap: 6px;">
+            <button type="button" id="top-ws-limit-btn-3" class="btn btn-sm btn-blue" onclick="setTopWsDisplayLimit(3)">Top 3</button>
+            <button type="button" id="top-ws-limit-btn-5" class="btn btn-sm btn-blue" onclick="setTopWsDisplayLimit(5)">Top 5</button>
+            <button type="button" id="top-ws-limit-btn-10" class="btn btn-sm btn-primary" onclick="setTopWsDisplayLimit(10)">Top 10</button>
           </div>
         </div>
 
-        <!-- TOP 2 -->
-        <div class="top-record-row"
-          style="background: rgba(192,192,192,0.08); border: 1px solid rgba(192,192,192,0.35); border-radius: 6px; padding: 6px 8px; margin-bottom: 6px;">
-          <div style="font-weight: 800; font-size: 0.8rem; color: #c0c0c0; margin-bottom: 4px;">🥈 TOP 2 (JUARA 2)</div>
-          <div style="display: grid; grid-template-columns: 1fr 1fr 80px; gap: 6px;">
-            <input type="text" id="input-record-name-2" class="form-control" placeholder="Nama juara 2...">
-            <input type="text" id="input-record-char-2" class="form-control" placeholder="Karakter..."
-              list="storm-characters" autocomplete="off">
-            <input type="number" id="input-record-ws-2" class="form-control" placeholder="0" min="0">
-          </div>
-        </div>
-
-        <!-- TOP 3 -->
-        <div class="top-record-row"
-          style="background: rgba(205,127,50,0.08); border: 1px solid rgba(205,127,50,0.35); border-radius: 6px; padding: 6px 8px; margin-bottom: 8px;">
-          <div style="font-weight: 800; font-size: 0.8rem; color: #cd7f32; margin-bottom: 4px;">🥉 TOP 3 (JUARA 3)</div>
-          <div style="display: grid; grid-template-columns: 1fr 1fr 80px; gap: 6px;">
-            <input type="text" id="input-record-name-3" class="form-control" placeholder="Nama juara 3...">
-            <input type="text" id="input-record-char-3" class="form-control" placeholder="Karakter..."
-              list="storm-characters" autocomplete="off">
-            <input type="number" id="input-record-ws-3" class="form-control" placeholder="0" min="0">
-          </div>
-        </div>
+        <div id="top-ws-admin-rows" style="max-height: 360px; overflow-y: auto; padding-right: 4px; margin-bottom: 8px;"></div>
 
         <!-- Hidden input picker fallback agar dropdown lama tidak error jika ada script membaca -->
         <input type="hidden" id="input-record-name">
@@ -1882,8 +1856,8 @@
         <input type="hidden" id="input-record-ws">
 
         <div style="display: flex; gap: 8px;">
-          <button class="btn btn-primary" style="flex: 1;" onclick="saveTopRecord()">Simpan Top 3 Rekor</button>
-          <button class="btn btn-danger" style="flex: 1;" onclick="resetTopRecord()">Reset Top 3</button>
+          <button class="btn btn-primary" style="flex: 1;" onclick="saveTopRecord()">Simpan Top 10 Rekor</button>
+          <button class="btn btn-danger" style="flex: 1;" onclick="resetTopRecord()">Reset Top 10</button>
         </div>
       </div>
 
@@ -1971,7 +1945,7 @@
           </div>
           <div style="text-align: right;">
             <div class="overlay-ws">WS: <span id="ov-p1-ws">0</span> <span id="ov-p1-bonus" class="free-streak-badge"
-                style="display:none; background:#a855f7;">+10 VIP</span></div>
+                style="display:none; background:#a855f7;">+10 PIP</span></div>
             <div style="font-size:0.75rem; color:#aaa;">Match: <span id="ov-p1-m">0</span></div>
           </div>
         </div>
@@ -1985,7 +1959,7 @@
           </div>
           <div style="text-align: right;">
             <div class="overlay-ws">WS: <span id="ov-p2-ws">0</span> <span id="ov-p2-bonus" class="free-streak-badge"
-                style="display:none; background:#a855f7;">+10 VIP</span></div>
+                style="display:none; background:#a855f7;">+10 PIP</span></div>
             <div style="font-size:0.75rem; color:#aaa;">Match: <span id="ov-p2-m">0</span></div>
           </div>
         </div>
@@ -2011,7 +1985,7 @@
           <label>Tier *</label>
           <select id="input-type" class="form-control" required onchange="updateAddPlayerCharacterOptions()">
             <option value="SROBOT">SROBOT (SB - Prioritas Tertinggi)</option>
-            <option value="VIP">VIP (Prioritas Menengah)</option>
+            <option value="VIP">PIP (Prioritas Menengah)</option>
             <option value="FREE" selected>FREE (Normal)</option>
           </select>
         </div>
@@ -2139,17 +2113,24 @@
     // appData menyimpan mode aktif + data kedua mode + global (announcement, dll).
     // `state` adalah alias ke objek mode aktif (appData.solo / appData.tim) agar
     // seluruh fungsi lama yang memakai state.p1/queue/saved/topRecords tetap jalan.
+    const MAX_TOP_WS_RECORDS = 10;
+
+    function makeEmptyTopRecords(count = MAX_TOP_WS_RECORDS) {
+      return Array.from({ length: count }, (_, i) => ({ rank: i + 1, name: '-', char: '-', ws: 0 }));
+    }
+
+    function normalizeTopWsDisplayLimit(val) {
+      const n = Number(val);
+      return (n === 3 || n === 5 || n === 10) ? n : 10;
+    }
+
     function makeEmptyModeData() {
       return {
         p1: null,
         p2: null,
         queue: [],
         saved: [],
-        topRecords: [
-          { rank: 1, name: '-', char: '-', ws: 0 },
-          { rank: 2, name: '-', char: '-', ws: 0 },
-          { rank: 3, name: '-', char: '-', ws: 0 }
-        ],
+        topRecords: makeEmptyTopRecords(),
         topRecord: { name: '-', char: '-', ws: 0 },
         vipConsecutiveCount: 0,
         tierStatus: { 'SROBOT': 'AKTIF', 'VIP': 'AKTIF', 'FREE': 'AKTIF' }
@@ -2185,6 +2166,7 @@
       sociabuzzBalances: {},
       topGiftConfig: { period: 'all', showCoins: true, limit: 10 },
       topGiftDonors: {},
+      topWsDisplayLimit: 10,
       tournament: makeEmptyTournamentData(),
       tournamentWinners: []
     };
@@ -2466,7 +2448,7 @@
 
       const options = getAddPlayerCharacterOptions();
       const currentValue = input && input.value.trim() ? input.value.trim() : select.value;
-      const tierName = type === 'VIP' || type === 'SROBOT' ? 'VIP/SROBOT' : 'FREE';
+      const tierName = type === 'VIP' || type === 'PIP' || type === 'SROBOT' ? 'PIP/SROBOT' : 'FREE';
       select.innerHTML = `<option value="">▼ PILIH KARAKTER ${tierName} (${options.length})...</option>`;
       options.forEach(character => {
         const availability = getCharacterAvailability(character, type);
@@ -2670,11 +2652,11 @@
       } catch (e) { }
     }
 
-    // === SISTEM CEK DUPLIKAT PEMAIN (BOLEH SAMA JIKA BEDA TIER FREE/VIP/SROBOT) ===
+    // === SISTEM CEK DUPLIKAT PEMAIN (BOLEH SAMA JIKA BEDA TIER FREE/PIP/SROBOT) ===
     // Jika kedua entri memiliki tiktokId (username TikTok), kecocokan hanya ditentukan oleh tiktokId
     // sehingga dua viewer berbeda dengan Nama TikTok sama tidak saling bentrok.
     function isSamePlayerIdentityInTier(p, cleanNameLower, cleanTiktokId, targetTierLabel) {
-      if (!p || getTierLabel(p.type) !== targetTierLabel) return false;
+      if (!p || getTierLabel(p.type) !== getTierLabel(targetTierLabel)) return false;
       const pTiktokId = p.tiktokId ? String(p.tiktokId).trim().replace(/^@+/, '').toLowerCase() : '';
       const cleanId = cleanTiktokId ? String(cleanTiktokId).trim().replace(/^@+/, '').toLowerCase() : '';
       if (cleanId && pTiktokId) {
@@ -2761,13 +2743,13 @@
       const checkEntry = (p, locationKey, locationLabel, requireMatches = false) => {
         if (!p) return null;
         const tierLabel = getTierLabel(p.type);
-        if (tierLabel !== 'VIP' && tierLabel !== 'SB') return null;
+        if (tierLabel !== 'PIP' && tierLabel !== 'SB') return null;
         const matchesLeft = Number(p.matchesLeft) || 0;
         if (requireMatches && matchesLeft <= 0) return null;
         if (!matchesIdentity(p)) return null;
         return {
           player: p,
-          tierLabel: tierLabel === 'SB' ? 'SROBOT' : 'VIP',
+          tierLabel: tierLabel === 'SB' ? 'SROBOT' : 'PIP',
           matchesLeft,
           locationKey,
           locationLabel
@@ -2801,17 +2783,17 @@
     function buildPaidBlockInstruction(paidHold, displayName) {
       const targetName = displayName || (paidHold && paidHold.player && paidHold.player.name) || 'Pemain';
       if (!paidHold) return '';
-      if (paidHold.tierLabel === 'VIP') {
+      if (paidHold.tierLabel === 'PIP') {
         if (paidHold.locationKey === 'saved') {
-          return `${targetName} punya ${paidHold.matchesLeft}x VIP di Tabungan — ketik: VIP nama char`;
+          return `${targetName} punya ${paidHold.matchesLeft}x PIP di Tabungan — ketik: PIP nama char`;
         }
         if (paidHold.locationKey === 'queue') {
           if (isPlayerCharEmpty(paidHold.player && paidHold.player.char)) {
-            return `${targetName} punya ${paidHold.matchesLeft}x VIP di Antrean — ketik: VIP nama char`;
+            return `${targetName} punya ${paidHold.matchesLeft}x PIP di Antrean — ketik: PIP nama char`;
           }
-          return `${targetName} masih punya ${paidHold.matchesLeft}x VIP di Antrean, pakai VIP dulu!`;
+          return `${targetName} masih punya ${paidHold.matchesLeft}x PIP di Antrean, pakai PIP dulu!`;
         }
-        return `${targetName} sedang main VIP di ${paidHold.locationLabel}, selesaikan dulu!`;
+        return `${targetName} sedang main PIP di ${paidHold.locationLabel}, selesaikan dulu!`;
       }
       if (paidHold.locationKey === 'saved') {
         return `${targetName} punya ${paidHold.matchesLeft}x SROBOT di Tabungan, pakai SROBOT dulu!`;
@@ -2838,7 +2820,7 @@
         if (warnEl) {
           warnEl.style.display = 'block';
           if (dup) {
-            warnEl.innerHTML = `⚠️ <b>PERINGATAN DOUBLE USER DI TIER YANG SAMA (AKAN GAGAL):</b><br>${escapeHtml(dup.message)}.<br><span style="font-size:0.75rem; font-weight:normal; opacity:0.9;">Pemain masih boleh didaftarkan jika memakai tier berbeda (FREE / VIP / SROBOT).</span>`;
+            warnEl.innerHTML = `⚠️ <b>PERINGATAN DOUBLE USER DI TIER YANG SAMA (AKAN GAGAL):</b><br>${escapeHtml(dup.message)}.<br><span style="font-size:0.75rem; font-weight:normal; opacity:0.9;">Pemain masih boleh didaftarkan jika memakai tier berbeda (FREE / PIP / SROBOT).</span>`;
           } else {
             warnEl.innerHTML = `⛔ <b>TIDAK BISA DAFTAR FREE (MASIH ADA ${escapeHtml(paidHold.tierLabel)}):</b><br>${escapeHtml(buildPaidBlockInstruction(paidHold, paidHold.player.name))}`;
           }
@@ -2934,13 +2916,13 @@
 
     function getTierCls(type) {
       if (type === 'SROBOT' || type === 'SB' || type === 'SROBOT++' || type === 'FAST' || type === 'VVIP') return 'fast';
-      if (type === 'VIP') return 'vip';
+      if (type === 'VIP' || type === 'PIP') return 'vip';
       return 'free';
     }
 
     function getTierLabel(type) {
       if (type === 'SROBOT' || type === 'SB' || type === 'SROBOT++' || type === 'FAST' || type === 'VVIP') return 'SB';
-      if (type === 'VIP') return 'VIP';
+      if (type === 'VIP' || type === 'PIP') return 'PIP';
       return 'FREE';
     }
 
@@ -3033,6 +3015,11 @@
         st.sociabuzzBalances = {};
         changed = true;
       }
+      const normTopWsLimit = normalizeTopWsDisplayLimit(st.topWsDisplayLimit);
+      if (st.topWsDisplayLimit !== normTopWsLimit) {
+        st.topWsDisplayLimit = normTopWsLimit;
+        changed = true;
+      }
       if (!st.topGiftConfig || typeof st.topGiftConfig !== 'object' || Array.isArray(st.topGiftConfig)) {
         st.topGiftConfig = { period: 'all', showCoins: true, limit: 10 };
         changed = true;
@@ -3103,6 +3090,7 @@
         const fixP = (p) => {
           if (!p) return;
           if (p.type === 'VVIP' || p.type === 'FAST' || p.type === 'SROBOT++' || p.type === 'SB') { p.type = 'SROBOT'; ch = true; }
+          if (p.type === 'PIP') { p.type = 'VIP'; ch = true; }
           if (!p.type || p.type === 'SAVE' || (p.type !== 'SROBOT' && p.type !== 'VIP' && p.type !== 'FREE')) {
             p.type = 'FREE';
             ch = true;
@@ -3146,6 +3134,11 @@
             delete m.tierStatus.VVIP;
             ch = true;
           }
+          if (m.tierStatus.PIP) {
+            if (!m.tierStatus.VIP) m.tierStatus.VIP = m.tierStatus.PIP;
+            delete m.tierStatus.PIP;
+            ch = true;
+          }
           ['SROBOT', 'VIP', 'FREE'].forEach(k => {
             if (m.tierStatus[k] === 'OPEN') { m.tierStatus[k] = 'AKTIF'; ch = true; }
             if (m.tierStatus[k] === 'CLOSED') { m.tierStatus[k] = 'PENUH'; ch = true; }
@@ -3156,15 +3149,23 @@
           m.topRecord = { name: '-', char: '-', ws: 0 };
           ch = true;
         }
-        if (!Array.isArray(m.topRecords) || m.topRecords.length < 3) {
+        if (!Array.isArray(m.topRecords) || m.topRecords.length < MAX_TOP_WS_RECORDS) {
           const existing = Array.isArray(m.topRecords) ? m.topRecords.slice() : [];
           if (existing.length === 0 && m.topRecord && m.topRecord.name && m.topRecord.name !== '-') {
             existing.push({ rank: 1, name: m.topRecord.name, char: formatChar(m.topRecord.char), ws: Number(m.topRecord.ws) || 0 });
           }
-          while (existing.length < 3) {
+          while (existing.length < MAX_TOP_WS_RECORDS) {
             existing.push({ rank: existing.length + 1, name: '-', char: '-', ws: 0 });
           }
-          m.topRecords = existing.slice(0, 3).map((r, i) => ({
+          m.topRecords = existing.slice(0, MAX_TOP_WS_RECORDS).map((r, i) => ({
+            rank: i + 1,
+            name: r.name || '-',
+            char: formatChar(r.char),
+            ws: Number(r.ws) || 0
+          }));
+          ch = true;
+        } else if (m.topRecords.length > MAX_TOP_WS_RECORDS) {
+          m.topRecords = m.topRecords.slice(0, MAX_TOP_WS_RECORDS).map((r, i) => ({
             rank: i + 1,
             name: r.name || '-',
             char: formatChar(r.char),
@@ -3292,7 +3293,8 @@
         modeData.freeAutoClosed = false;
       }
       saveState(false, tierKey === 'FREE' ? { skipAutoFree: true } : {});
-      showToast(`Status ${tierKey}: ${next}`);
+      const displayKey = tierKey === 'VIP' ? 'PIP' : tierKey;
+      showToast(`Status ${displayKey}: ${next}`);
     }
 
     function toggleAllTierStatuses(mode = appData.mode) {
@@ -3660,7 +3662,7 @@
     function normalizeIncomingTier(rawTier) {
       const upper = sanitizeIncomingText(rawTier || 'FREE', 20).toUpperCase();
       if (!upper || upper === 'FREE') return 'FREE';
-      if (upper === 'VIP') return 'VIP';
+      if (upper === 'VIP' || upper === 'PIP') return 'VIP';
       if (upper === 'SROBOT' || upper === 'SB' || upper === 'FAST' || upper === 'VVIP' || upper === 'SROBOT++') {
         return 'SROBOT';
       }
@@ -3998,19 +4000,19 @@
       }
 
       if (hasClaimedFanClubVipToday(cleanName, cleanTiktokId)) {
-        const msg = `${cleanName} sudah klaim gratis 1x VIP Fan Club hari ini`;
+        const msg = `${cleanName} sudah klaim gratis 1x PIP Fan Club hari ini`;
         setTikTokStatusLog(msg, true);
         showToast(`⚠️ ${msg}`);
-        emitOverlayNotif('FAN', 'Sudah Klaim Hari Ini', `${cleanName} sudah klaim VIP Fan Club hari ini`, 'warn');
+        emitOverlayNotif('FAN', 'Sudah Klaim Hari Ini', `${cleanName} sudah klaim PIP Fan Club hari ini`, 'warn');
         return;
       }
 
       const rawTierStatus = (state.tierStatus && state.tierStatus['VIP']) || 'AKTIF';
       if (isTierStatusClosed(rawTierStatus)) {
-        const msg = `Klaim FAN ditolak: ${cleanName} (Tier VIP sedang ${getStatusLabel(rawTierStatus)})`;
+        const msg = `Klaim FAN ditolak: ${cleanName} (Tier PIP sedang ${getStatusLabel(rawTierStatus)})`;
         setTikTokStatusLog(msg, true);
         showToast(`⛔ ${msg}`);
-        emitOverlayNotif('DITOLAK', 'Antrean VIP Tutup', `${cleanName} gagal klaim FAN (VIP ${getStatusLabel(rawTierStatus)})`, 'warn');
+        emitOverlayNotif('DITOLAK', 'Antrean PIP Tutup', `${cleanName} gagal klaim FAN (PIP ${getStatusLabel(rawTierStatus)})`, 'warn');
         return;
       }
 
@@ -4027,12 +4029,12 @@
         if (countEl) countEl.textContent = `Masuk: ${tiktokAutoJoinCount} (${cleanName})`;
 
         const fillHint = isPlayerCharEmpty(existingVip.player.char) && !isPlayerTargetInArena(existingVip)
-          ? ' • ketik: VIP nama char'
+          ? ' • ketik: PIP nama char'
           : '';
-        const msg = `🧡 Fan Club Claim (+1 VIP di ${existingVip.locationLabel}): ${cleanName} (Total: ${existingVip.player.matchesLeft})${fillHint}`;
+        const msg = `🧡 Fan Club Claim (+1 PIP di ${existingVip.locationLabel}): ${cleanName} (Total: ${existingVip.player.matchesLeft})${fillHint}`;
         setTikTokStatusLog(msg);
         showToast(msg);
-        emitOverlayNotif('FAN', 'Klaim VIP Fan Club', `${cleanName} +1x VIP Fan Club (Total ${existingVip.player.matchesLeft}x di ${existingVip.locationLabel})${fillHint}`, 'fan');
+        emitOverlayNotif('FAN', 'Klaim PIP Fan Club', `${cleanName} +1x PIP Fan Club (Total ${existingVip.player.matchesLeft}x di ${existingVip.locationLabel})${fillHint}`, 'fan');
         return;
       }
 
@@ -4060,11 +4062,11 @@
       if (countEl) countEl.textContent = `Masuk: ${tiktokAutoJoinCount} (${cleanName})`;
 
       const destLabel = autoFilled ? 'Arena P1' : 'Match Queue';
-      const charHint = autoFilled ? '' : ' • ketik: VIP nama char';
-      const msg = `🧡 Fan Club Claim → VIP (${destLabel}): ${cleanName} (+1x VIP)${charHint}`;
+      const charHint = autoFilled ? '' : ' • ketik: PIP nama char';
+      const msg = `🧡 Fan Club Claim → PIP (${destLabel}): ${cleanName} (+1x PIP)${charHint}`;
       setTikTokStatusLog(msg);
       showToast(msg);
-      emitOverlayNotif('FAN', 'Klaim VIP Fan Club', `${cleanName} klaim +1x VIP Fan Club → ${destLabel}${charHint}`, 'fan');
+      emitOverlayNotif('FAN', 'Klaim PIP Fan Club', `${cleanName} klaim +1x PIP Fan Club → ${destLabel}${charHint}`, 'fan');
     }
 
     function moveSavedVipToQueueWithCharFromTikTok(target, rawChar, cleanName, cleanTiktokId) {
@@ -4072,30 +4074,30 @@
       if (!player || !Array.isArray(state.saved)) return false;
       const totalMatches = Number(player.matchesLeft) || 0;
       if (totalMatches <= 0) {
-        setTikTokStatusLog(`VIP Tabungan ${cleanName} habis (0 match).`, true);
+        setTikTokStatusLog(`PIP Tabungan ${cleanName} habis (0 match).`, true);
         return false;
       }
 
       const cleanedChar = sanitizeIncomingText(rawChar, 120);
       if (!cleanedChar) {
-        setTikTokStatusLog(`Komen VIP dari ${cleanName} tanpa nama karakter.`);
+        setTikTokStatusLog(`Komen PIP dari ${cleanName} tanpa nama karakter.`);
         return false;
       }
 
       const rawTierStatus = (state.tierStatus && state.tierStatus['VIP']) || 'AKTIF';
       if (isTierStatusClosed(rawTierStatus)) {
-        const msg = `VIP Tabungan ditolak: ${cleanName} (Tier VIP sedang ${getStatusLabel(rawTierStatus)})`;
+        const msg = `PIP Tabungan ditolak: ${cleanName} (Tier PIP sedang ${getStatusLabel(rawTierStatus)})`;
         setTikTokStatusLog(msg, true);
         showToast(`⛔ ${msg}`);
-        emitOverlayNotif('DITOLAK', 'Antrean VIP Tutup', `${cleanName} gagal pakai VIP Tabungan (VIP ${getStatusLabel(rawTierStatus)})`, 'warn');
+        emitOverlayNotif('DITOLAK', 'Antrean PIP Tutup', `${cleanName} gagal pakai PIP Tabungan (PIP ${getStatusLabel(rawTierStatus)})`, 'warn');
         return false;
       }
 
       const { char, notice } = resolveIncomingCharacter(cleanedChar, player.type);
       if (char === 'TBA') {
-        setTikTokStatusLog(`Pakai VIP Tabungan ${cleanName} ditolak${notice}`, true);
+        setTikTokStatusLog(`Pakai PIP Tabungan ${cleanName} ditolak${notice}`, true);
         showToast(`⛔ Char untuk ${cleanName} ditolak${notice}`);
-        emitOverlayNotif('CHAR', 'Char VIP Ditolak', `${cleanName}: char tidak valid${notice}`, 'warn');
+        emitOverlayNotif('CHAR', 'Char PIP Ditolak', `${cleanName}: char tidak valid${notice}`, 'warn');
         return false;
       }
 
@@ -4117,15 +4119,15 @@
       }
 
       const destLabel = autoFilled ? 'Arena P1' : 'Match Queue';
-      const msg = `VIP Tabungan → ${destLabel}: ${cleanName} (${totalMatches}x) • Char: ${char}${notice}`;
+      const msg = `PIP Tabungan → ${destLabel}: ${cleanName} (${totalMatches}x) • Char: ${char}${notice}`;
       setTikTokStatusLog(msg);
       showToast(`💎 ${msg}`);
-      emitOverlayNotif('VIP', 'VIP Tabungan Dipakai', `${cleanName} pakai VIP Tabungan (${totalMatches}x) → ${destLabel} (${char})`, 'vip');
+      emitOverlayNotif('PIP', 'PIP Tabungan Dipakai', `${cleanName} pakai PIP Tabungan (${totalMatches}x) → ${destLabel} (${char})`, 'vip');
       return true;
     }
 
     function handleTikTokSetCharAction(cleanName, cleanTiktokId, rawChar) {
-      const targetTierLabel = 'VIP';
+      const targetTierLabel = 'PIP';
       const cleanLower = cleanName.trim().toLowerCase();
       const matchesIdentity = (p) => isSamePlayerIdentityInTier(p, cleanLower, cleanTiktokId, targetTierLabel);
 
@@ -4159,7 +4161,7 @@
 
       const arenaTarget = findPlayerLocationInTier(cleanName, cleanTiktokId, 'VIP');
       if (!arenaTarget) {
-        setTikTokStatusLog(`Komen vip char diabaikan: ${cleanName} belum punya VIP di Tabungan maupun antrean.`);
+        setTikTokStatusLog(`Komen pip/vip char diabaikan: ${cleanName} belum punya PIP di Tabungan maupun antrean.`);
         return;
       }
       updatePlayerCharFromTikTok(arenaTarget, rawChar, cleanName, cleanTiktokId);
@@ -4254,14 +4256,14 @@
         sortSaved();
         saveState();
 
-        const sisaText = remainingVip > 0 ? `, sisa ${remainingVip} VIP` : '';
-        const msg = `Upgrade SROBOT: ${cleanName} (${usedVip} VIP → +${srobotToAdd} SROBOT${sisaText})${charNotice}`;
+        const sisaText = remainingVip > 0 ? `, sisa ${remainingVip} PIP` : '';
+        const msg = `Upgrade SROBOT: ${cleanName} (${usedVip} PIP → +${srobotToAdd} SROBOT${sisaText})${charNotice}`;
         setTikTokStatusLog(msg);
         showToast(`🚀 ${msg}`);
         return;
       }
 
-      const rejectMsg = `Upgrade SROBOT ditolak: ${cleanName} baru punya ${vipMatches}/6 match VIP`;
+      const rejectMsg = `Upgrade SROBOT ditolak: ${cleanName} baru punya ${vipMatches}/6 match PIP`;
       setTikTokStatusLog(rejectMsg, true);
       showToast(`⛔ ${rejectMsg}`);
     }
@@ -4425,7 +4427,7 @@
       }
 
       text = text
-        .replace(/^(?:char|karakter|!?vip|!?sb)\s*[:\-]?\s*/i, '')
+        .replace(/^(?:char|karakter|!?(?:pip|vip)|!?sb)\s*[:\-]?\s*/i, '')
         .replace(/^[\s\-:|,/]+|[\s\-:|,/]+$/g, '')
         .trim();
 
@@ -4499,10 +4501,10 @@
       if (isTierStatusClosed(rawTierStatus)) {
         appData.sociabuzzBalances[balanceKey] = totalAmount;
         saveState();
-        const msg = `⛔ SociaBuzz ${cleanName} (Rp${amount.toLocaleString('id-ID')}): Tier VIP sedang ${getStatusLabel(rawTierStatus)}, saldo Rp${totalAmount.toLocaleString('id-ID')} disimpan`;
+        const msg = `⛔ SociaBuzz ${cleanName} (Rp${amount.toLocaleString('id-ID')}): Tier PIP sedang ${getStatusLabel(rawTierStatus)}, saldo Rp${totalAmount.toLocaleString('id-ID')} disimpan`;
         setTikTokStatusLog(msg, true);
         showToast(msg);
-        emitOverlayNotif('DONATE', 'Saldo SociaBuzz Disimpan', `Donasi ${cleanName} Rp${totalAmount.toLocaleString('id-ID')} disimpan (VIP ${getStatusLabel(rawTierStatus)})`, 'warn');
+        emitOverlayNotif('DONATE', 'Saldo SociaBuzz Disimpan', `Donasi ${cleanName} Rp${totalAmount.toLocaleString('id-ID')} disimpan (PIP ${getStatusLabel(rawTierStatus)})`, 'warn');
         return;
       }
 
@@ -4530,7 +4532,7 @@
         const countEl = document.getElementById('tiktok-autojoin-count');
         if (countEl) countEl.textContent = `Masuk: ${tiktokAutoJoinCount} (${cleanName})`;
 
-        const msg = `💰 SociaBuzz Top-Up (${existing.location}): ${cleanName} Rp${amount.toLocaleString('id-ID')} → +${vipMatches} VIP (Total: ${existing.player.matchesLeft})${sisaText}${charNotice}`;
+        const msg = `💰 SociaBuzz Top-Up (${existing.location}): ${cleanName} Rp${amount.toLocaleString('id-ID')} → +${vipMatches} PIP (Total: ${existing.player.matchesLeft})${sisaText}${charNotice}`;
         setTikTokStatusLog(msg);
         showToast(msg);
         return;
@@ -4560,7 +4562,7 @@
       if (countEl) countEl.textContent = `Masuk: ${tiktokAutoJoinCount} (${cleanName})`;
 
       const destLabel = autoFilled ? 'Arena P1' : 'Match Queue';
-      const msg = `💰 SociaBuzz → VIP (${destLabel}): ${cleanName} Rp${amount.toLocaleString('id-ID')} → +${vipMatches}x VIP • Char: ${resolvedChar}${sisaText}${charNotice}`;
+      const msg = `💰 SociaBuzz → PIP (${destLabel}): ${cleanName} Rp${amount.toLocaleString('id-ID')} → +${vipMatches}x PIP • Char: ${resolvedChar}${sisaText}${charNotice}`;
       setTikTokStatusLog(msg);
       showToast(msg);
     }
@@ -4652,7 +4654,7 @@
         }
       }
 
-      // Izinkan free / vip / sb ubah char untuk pemain yg sudah di antrean meski Auto-Join dijeda
+      // Izinkan free / pip / vip / sb ubah char untuk pemain yg sudah di antrean meski Auto-Join dijeda
       if (!tiktokAutoJoinEnabled && action !== 'set_char' && !isSrobotCharUpdateOnly && !existingFreeForChar) {
         setTikTokStatusLog('Pesan TikTok masuk, tapi Auto-Join sedang dimatikan (uncheck).');
         return;
@@ -5082,8 +5084,8 @@
       return `${totalSec}d`;
     }
 
-    // Rank Tier Prioritas: SROBOT (1) -> VIP (2) -> FREE (3)
-    const tierRank = { 'SROBOT': 1, 'SB': 1, 'SROBOT++': 1, 'FAST': 1, 'VVIP': 1, 'VIP': 2, 'FREE': 3 };
+    // Rank Tier Prioritas: SROBOT (1) -> PIP (2) -> FREE (3)
+    const tierRank = { 'SROBOT': 1, 'SB': 1, 'SROBOT++': 1, 'FAST': 1, 'VVIP': 1, 'VIP': 2, 'PIP': 2, 'FREE': 3 };
 
     // Helper Interleave Aturan Mutlak: Maksimal 3x VIP naik arena -> 1x FREE -> 3x VIP dst
     function interleaveVipFree(vipList, freeList, currentVipStreak = 0) {
@@ -5139,7 +5141,7 @@
       modeData.queue.forEach(p => {
         const pTier = getTierLabel(p.type);
         if (pTier === 'SB') fastPlayers.push(p);
-        else if (pTier === 'VIP') vipPlayers.push(p);
+        else if (pTier === 'PIP') vipPlayers.push(p);
         else freePlayers.push(p);
       });
 
@@ -5347,10 +5349,10 @@
       const pTier = getTierLabel(player.type);
 
       const fastList = list.filter(p => getTierLabel(p.type) === 'SB');
-      const vipList = list.filter(p => getTierLabel(p.type) === 'VIP');
+      const vipList = list.filter(p => getTierLabel(p.type) === 'PIP');
       const freeList = list.filter(p => getTierLabel(p.type) === 'FREE');
 
-      let targetList = (pTier === 'SB') ? fastList : ((pTier === 'VIP') ? vipList : freeList);
+      let targetList = (pTier === 'SB') ? fastList : ((pTier === 'PIP') ? vipList : freeList);
       const curIdx = targetList.findIndex(p => String(p.id) === String(id));
       if (curIdx === -1) return;
 
@@ -5381,7 +5383,7 @@
       const curTier = getTierLabel(player.type);
       if (curTier === 'FREE') {
         nextTier = 'VIP';
-      } else if (curTier === 'VIP') {
+      } else if (curTier === 'PIP') {
         nextTier = 'SROBOT';
       } else {
         nextTier = 'FREE';
@@ -5544,7 +5546,7 @@
       if (!existingPlayer) return;
       existingPlayer.matchesLeft = (Number(existingPlayer.matchesLeft) || 0) + 1;
       const existingTier = getTierLabel(existingPlayer.type);
-      if (existingTier === 'VIP' && (state.vipConsecutiveCount || 0) > 0) {
+      if (existingTier === 'PIP' && (state.vipConsecutiveCount || 0) > 0) {
         state.vipConsecutiveCount -= 1;
       } else if (existingTier === 'FREE') {
         state.vipConsecutiveCount = 3;
@@ -5578,7 +5580,7 @@
       player.matchesLeft = Math.max(0, (Number(player.matchesLeft) || 0) - 1);
       player.ws = (player.ws !== undefined && player.ws !== null) ? player.ws : 0;
 
-      if (pTier === 'VIP') {
+      if (pTier === 'PIP') {
         state.vipConsecutiveCount = Math.min(3, (state.vipConsecutiveCount || 0) + 1);
       } else if (pTier === 'FREE') {
         state.vipConsecutiveCount = 0;
@@ -5612,7 +5614,7 @@
       player.matchesLeft = Math.max(0, (Number(player.matchesLeft) || 0) - 1);
       player.ws = (player.ws !== undefined && player.ws !== null) ? player.ws : 0;
 
-      if (pTier === 'VIP') {
+      if (pTier === 'PIP') {
         state.vipConsecutiveCount = Math.min(3, (state.vipConsecutiveCount || 0) + 1);
       } else if (pTier === 'FREE') {
         state.vipConsecutiveCount = 0;
@@ -5648,7 +5650,7 @@
       // PENTING: BUKAN KALAH! player.ws dan player.char TIDAK DIRESET!
       // Diturunkan admin -> otomatis masuk ke urutan terakhir sesuai tier-nya
       const pTier = getTierLabel(player.type);
-      if (pTier === 'VIP' && (state.vipConsecutiveCount || 0) > 0) {
+      if (pTier === 'PIP' && (state.vipConsecutiveCount || 0) > 0) {
         state.vipConsecutiveCount -= 1;
       } else if (pTier === 'FREE') {
         state.vipConsecutiveCount = 3;
@@ -5688,7 +5690,7 @@
 
     function promptSetVipStreak() {
       const cur = state.vipConsecutiveCount || 0;
-      const val = prompt("Atur giliran VIP berturut-turut saat ini (0 - 3):\n0 = Giliran 3x VIP baru dimulai\n1 = Sudah 1x VIP naik (sisa 2x VIP)\n2 = Sudah 2x VIP naik (sisa 1x VIP)\n3 = Sudah 3x VIP naik (Giliran 1x FREE berikutnya)", cur);
+      const val = prompt("Atur giliran PIP berturut-turut saat ini (0 - 3):\n0 = Giliran 3x PIP baru dimulai\n1 = Sudah 1x PIP naik (sisa 2x PIP)\n2 = Sudah 2x PIP naik (sisa 1x PIP)\n3 = Sudah 3x PIP naik (Giliran 1x FREE berikutnya)", cur);
       if (val !== null) {
         const num = parseInt(val);
         if (!isNaN(num) && num >= 0 && num <= 3) {
@@ -5718,12 +5720,12 @@
 
     function checkAndUpdateTopRecord(candidate) {
       if (!candidate || candidate.ws === undefined || candidate.ws === null || candidate.ws <= 0) return;
-      if (!Array.isArray(state.topRecords) || state.topRecords.length < 3) {
-        state.topRecords = [
-          { rank: 1, name: '-', char: '-', ws: 0 },
-          { rank: 2, name: '-', char: '-', ws: 0 },
-          { rank: 3, name: '-', char: '-', ws: 0 }
-        ];
+      if (!Array.isArray(state.topRecords) || state.topRecords.length < MAX_TOP_WS_RECORDS) {
+        const existing = Array.isArray(state.topRecords) ? state.topRecords.slice() : [];
+        while (existing.length < MAX_TOP_WS_RECORDS) {
+          existing.push({ rank: existing.length + 1, name: '-', char: '-', ws: 0 });
+        }
+        state.topRecords = existing.slice(0, MAX_TOP_WS_RECORDS);
       }
 
       const candName = String(candidate.name).trim();
@@ -5751,16 +5753,16 @@
           const valid = state.topRecords.filter(r => r.name && r.name !== '-' && (r.ws || 0) > 0);
           valid.push({ name: candName, char: candChar, ws: candWs });
           valid.sort((a, b) => (b.ws || 0) - (a.ws || 0));
-          const top3 = valid.slice(0, 3);
-          while (top3.length < 3) {
-            top3.push({ name: '-', char: '-', ws: 0 });
+          const topList = valid.slice(0, MAX_TOP_WS_RECORDS);
+          while (topList.length < MAX_TOP_WS_RECORDS) {
+            topList.push({ name: '-', char: '-', ws: 0 });
           }
-          state.topRecords = top3.map((r, i) => ({ rank: i + 1, ...r }));
+          state.topRecords = topList.map((r, i) => ({ rank: i + 1, ...r }));
         }
       }
 
       state.topRecords.sort((a, b) => (b.ws || 0) - (a.ws || 0));
-      state.topRecords = state.topRecords.slice(0, 3).map((r, i) => ({
+      state.topRecords = state.topRecords.slice(0, MAX_TOP_WS_RECORDS).map((r, i) => ({
         rank: i + 1,
         name: r.name || '-',
         char: formatChar(r.char),
@@ -5790,7 +5792,7 @@
 
     function addVipMatchesToSaved(playerName, charName, rewardMatches, modeData = state, tiktokId = '') {
       if (!Array.isArray(modeData.saved)) modeData.saved = [];
-      const existingVip = findMatchingTierPlayer(modeData.saved, playerName, 'VIP', tiktokId);
+      const existingVip = findMatchingTierPlayer(modeData.saved, playerName, 'PIP', tiktokId);
       if (existingVip) {
         existingVip.matchesLeft = (Number(existingVip.matchesLeft) || 0) + rewardMatches;
         if ((!existingVip.char || existingVip.char === '-') && charName && charName !== '-') {
@@ -5819,53 +5821,53 @@
       const winnerTier = getTierLabel(winner.type);
       const activeModeLabel = appData.mode.toUpperCase();
 
-      // Challenge FREE WS 7: +1x VIP (diakumulasikan / diubah ke VIP saat kalah)
+      // Challenge FREE WS 7: +1x PIP (diakumulasikan / diubah ke PIP saat kalah)
       if (winnerTier === 'FREE' && winner.ws === 7) {
         winner.ws7VipRewarded = true;
         winner.bonusBase = Number(winner.matchesLeft) || 0;
         winner.bonusAmount = 1;
-        winner.bonusLabel = '+1 VIP';
+        winner.bonusLabel = '+1 PIP';
         winner.bonusAnimUntil = Date.now() + 5000;
         winner.matchesLeft = winner.bonusBase + 1;
-        showToast(`🏆 ${winner.name} (FREE) mencapai 7 WS! Otomatis dapat +1× VIP saat kalah nanti (${activeModeLabel}).`);
+        showToast(`🏆 ${winner.name} (FREE) mencapai 7 WS! Otomatis dapat +1× PIP saat kalah nanti (${activeModeLabel}).`);
       }
 
-      // Challenge VIP WS 7: +2x VIP otomatis
-      if (winnerTier === 'VIP' && winner.ws === 7) {
+      // Challenge PIP WS 7: +2x PIP otomatis
+      if (winnerTier === 'PIP' && winner.ws === 7) {
         winner.bonusBase = Number(winner.matchesLeft) || 0;
         winner.bonusAmount = 2;
-        winner.bonusLabel = '+2 VIP';
+        winner.bonusLabel = '+2 PIP';
         winner.bonusAnimUntil = Date.now() + 5000;
         winner.matchesLeft = winner.bonusBase + 2;
-        showToast(`🏆 ${winner.name} (VIP) mencapai 7 WS! +2× VIP otomatis ditambahkan (${activeModeLabel}).`);
+        showToast(`🏆 ${winner.name} (PIP) mencapai 7 WS! +2× PIP otomatis ditambahkan (${activeModeLabel}).`);
       }
 
-      // Challenge SB (SROBOT) WS 7: +3x VIP otomatis ke Tabungan
+      // Challenge SB (SROBOT) WS 7: +3x PIP otomatis ke Tabungan
       if (winnerTier === 'SB' && winner.ws === 7) {
         winner.bonusBase = Number(winner.matchesLeft) || 0;
         winner.bonusAmount = 0;
-        winner.bonusLabel = '+3 VIP';
+        winner.bonusLabel = '+3 PIP';
         winner.bonusAnimUntil = Date.now() + 5000;
         addVipMatchesToSaved(winner.name, winner.char, 3, state, winner.tiktokId || '');
-        showToast(`🏆 ${winner.name} (SROBOT) mencapai 7 WS! +3× VIP masuk ke Tabungan ${activeModeLabel}.`);
+        showToast(`🏆 ${winner.name} (SROBOT) mencapai 7 WS! +3× PIP masuk ke Tabungan ${activeModeLabel}.`);
       }
 
-      // Challenge WS 10: +10x VIP otomatis (hanya tepat 10 WS, tidak berlaku kelipatan)
+      // Challenge WS 10: +10x PIP otomatis (hanya tepat 10 WS, tidak berlaku kelipatan)
       if (winner.ws !== 10) return;
       const rewardMatches = 10;
 
       winner.bonusBase = Number(winner.matchesLeft) || 0;
-      winner.bonusLabel = '+10 VIP';
+      winner.bonusLabel = '+10 PIP';
       winner.bonusAnimUntil = Date.now() + 5000;
 
       if (winnerTier === 'SB') {
         winner.bonusAmount = 0;
         addVipMatchesToSaved(winner.name, winner.char, rewardMatches, state, winner.tiktokId || '');
-        showToast(`🏆 ${winner.name} mencapai ${winner.ws} WS! +${rewardMatches}× VIP masuk ke Tabungan ${activeModeLabel}.`);
+        showToast(`🏆 ${winner.name} mencapai ${winner.ws} WS! +${rewardMatches}× PIP masuk ke Tabungan ${activeModeLabel}.`);
       } else {
         winner.bonusAmount = rewardMatches;
         winner.matchesLeft = winner.bonusBase + rewardMatches;
-        showToast(`🏆 ${winner.name} mencapai ${winner.ws} WS! +${rewardMatches}× VIP ditambahkan (${activeModeLabel}).`);
+        showToast(`🏆 ${winner.name} mencapai ${winner.ws} WS! +${rewardMatches}× PIP ditambahkan (${activeModeLabel}).`);
       }
     }
 
@@ -5930,13 +5932,13 @@
       };
       if (loser.matchesLeft > 0) {
         loser.char = '-'; // Auto reset karakter ke '-'
-        const existingQueueVip = convertedFreeToVip ? findMatchingTierPlayer(state.queue, loser.name, 'VIP', loser.tiktokId) : null;
-        const existingSavedVip = convertedFreeToVip ? findMatchingTierPlayer(state.saved, loser.name, 'VIP', loser.tiktokId) : null;
+        const existingQueueVip = convertedFreeToVip ? findMatchingTierPlayer(state.queue, loser.name, 'PIP', loser.tiktokId) : null;
+        const existingSavedVip = convertedFreeToVip ? findMatchingTierPlayer(state.saved, loser.name, 'PIP', loser.tiktokId) : null;
         const vipUpgradeNotice = convertedFreeToVip
-          ? `\n🎉 Mencapai ${prevLoserWs} WS! Tier otomatis berubah dari FREE → VIP (${loser.matchesLeft}x).${existingSavedVip ? `\n💾 Ada tabungan VIP (${existingSavedVip.matchesLeft}x) — akan diakumulasikan jika disimpan ke Tabungan.` : ''}`
+          ? `\n🎉 Mencapai ${prevLoserWs} WS! Tier otomatis berubah dari FREE → PIP (${loser.matchesLeft}x).${existingSavedVip ? `\n💾 Ada tabungan PIP (${existingSavedVip.matchesLeft}x) — akan diakumulasikan jika disimpan ke Tabungan.` : ''}`
           : '';
         const backToQueue = confirm(
-          `[ ${loser.name} ] KALAH!${vipUpgradeNotice}\nWS di-reset ke 0.\nSisa Match${convertedFreeToVip ? ' VIP' : ''}: ${loser.matchesLeft}.\n\nKembalikan ke MATCH QUEUE?`
+          `[ ${loser.name} ] KALAH!${vipUpgradeNotice}\nWS di-reset ke 0.\nSisa Match${convertedFreeToVip ? ' PIP' : ''}: ${loser.matchesLeft}.\n\nKembalikan ke MATCH QUEUE?`
         );
 
         if (backToQueue) {
@@ -5969,7 +5971,7 @@
             if (existingSavedVip) {
               existingSavedVip.matchesLeft = (Number(existingSavedVip.matchesLeft) || 0) + (Number(loser.matchesLeft) || 0);
               if (convertedFreeToVip) {
-                showToast(`💎 ${loser.name} WS7 FREE → +${loser.matchesLeft}× VIP diakumulasikan ke Tabungan (Total: ${existingSavedVip.matchesLeft}× VIP).`);
+                showToast(`💎 ${loser.name} WS7 FREE → +${loser.matchesLeft}× PIP diakumulasikan ke Tabungan (Total: ${existingSavedVip.matchesLeft}× PIP).`);
               }
             } else {
               loser.savedAt = Date.now();
@@ -6044,6 +6046,7 @@
       const keepChallenges = Array.isArray(appData.challenges) ? appData.challenges.slice() : [];
       const keepTopGiftConfig = appData.topGiftConfig ? { ...appData.topGiftConfig } : { period: 'all', showCoins: true, limit: 10 };
       const keepTopGiftDonors = appData.topGiftDonors ? JSON.parse(JSON.stringify(appData.topGiftDonors)) : {};
+      const keepTopWsDisplayLimit = normalizeTopWsDisplayLimit(appData.topWsDisplayLimit);
       const keepFreeCooldownMinutes = getFreeCooldownMinutes();
       const prevEvents = Array.isArray(appData.arenaExitEvents) ? appData.arenaExitEvents.slice() : [];
       const prevSolo = appData.solo;
@@ -6056,6 +6059,7 @@
         challenges: keepChallenges,
         topGiftConfig: keepTopGiftConfig,
         topGiftDonors: keepTopGiftDonors,
+        topWsDisplayLimit: keepTopWsDisplayLimit,
         overlayListMode: keepOverlayListMode,
         customCharacters: keepCustom,
         registeredUsers: keepUsers,
@@ -6092,9 +6096,11 @@
     }
 
     function exchangeTickets(fromMode, toMode, tier, selectedPlayerId) {
-      if (!['solo', 'tim'].includes(fromMode) || !['solo', 'tim'].includes(toMode) || fromMode === toMode || !['VIP', 'SROBOT'].includes(tier)) return;
+      const normalizedTier = tier === 'PIP' ? 'VIP' : tier;
+      if (!['solo', 'tim'].includes(fromMode) || !['solo', 'tim'].includes(toMode) || fromMode === toMode || !['VIP', 'SROBOT'].includes(normalizedTier)) return;
       const src = appData[fromMode];
-      const label = (tier === 'SROBOT') ? 'SB' : tier;
+      const label = (normalizedTier === 'SROBOT') ? 'SB' : 'PIP';
+      const displayTier = normalizedTier === 'VIP' ? 'PIP' : normalizedTier;
       const selectedIndex = src.saved.findIndex(p => String(p.id) === String(selectedPlayerId) && getTierLabel(p.type) === label);
       const selectedPlayer = src.saved[selectedIndex];
       if (!selectedPlayer) {
@@ -6106,11 +6112,11 @@
       const minimumAmount = soloToTim ? 2 : 1;
       const maxExchangeable = soloToTim ? availableMatches - (availableMatches % 2) : availableMatches;
       if (!Number.isSafeInteger(availableMatches) || maxExchangeable < minimumAmount) {
-        alert(`Match ${tier} milik ${selectedPlayer.name} tidak cukup untuk ditukar.`);
+        alert(`Match ${displayTier} milik ${selectedPlayer.name} tidak cukup untuk ditukar.`);
         return;
       }
 
-      const rawAmount = prompt(`Masukkan jumlah match ${tier} milik ${selectedPlayer.name} yang ingin ditukar dari ${fromMode.toUpperCase()} ke ${toMode.toUpperCase()} (tersedia ${availableMatches}${soloToTim ? `; harus genap, maksimal ${maxExchangeable}` : ''}):`, String(minimumAmount));
+      const rawAmount = prompt(`Masukkan jumlah match ${displayTier} milik ${selectedPlayer.name} yang ingin ditukar dari ${fromMode.toUpperCase()} ke ${toMode.toUpperCase()} (tersedia ${availableMatches}${soloToTim ? `; harus genap, maksimal ${maxExchangeable}` : ''}):`, String(minimumAmount));
       if (rawAmount === null) return;
 
       const amount = Number(rawAmount.trim());
@@ -6123,7 +6129,7 @@
         return;
       }
       if (amount > availableMatches) {
-        alert(`Jumlah melebihi match ${tier} milik ${selectedPlayer.name} (tersedia ${availableMatches}).`);
+        alert(`Jumlah melebihi match ${displayTier} milik ${selectedPlayer.name} (tersedia ${availableMatches}).`);
         return;
       }
 
@@ -6133,7 +6139,7 @@
         return;
       }
 
-      if (applySavedMatchExchange(src, appData[toMode], selectedIndex, selectedPlayer, amount, convertedMatches, tier)) {
+      if (applySavedMatchExchange(src, appData[toMode], selectedIndex, selectedPlayer, amount, convertedMatches, normalizedTier)) {
         showToast(`🔁 ${selectedPlayer.name}: ${amount} match ${fromMode.toUpperCase()} → ${convertedMatches} match ${toMode.toUpperCase()}`);
       }
     }
@@ -6149,20 +6155,21 @@
       }
 
       const sourceTierLabel = getTierLabel(selectedPlayer.type);
-      if (sourceTierLabel !== 'VIP' && sourceTierLabel !== 'SB') return;
-      const sourceTier = sourceTierLabel === 'SB' ? 'SROBOT' : 'VIP';
-      const targetTier = sourceTierLabel === 'SB' ? 'VIP' : 'SROBOT';
-      const vipToSrobot = sourceTier === 'VIP';
+      if (sourceTierLabel !== 'PIP' && sourceTierLabel !== 'SB') return;
+      const sourceTierDisplay = sourceTierLabel === 'SB' ? 'SROBOT' : 'PIP';
+      const targetTierDisplay = sourceTierLabel === 'SB' ? 'PIP' : 'SROBOT';
+      const targetCanonicalTier = sourceTierLabel === 'SB' ? 'VIP' : 'SROBOT';
+      const vipToSrobot = sourceTierLabel === 'PIP';
       const availableMatches = Number(selectedPlayer.matchesLeft);
       const minimumAmount = vipToSrobot ? 6 : 1;
       const maxExchangeable = vipToSrobot ? availableMatches - (availableMatches % 6) : availableMatches;
       if (!Number.isSafeInteger(availableMatches) || maxExchangeable < minimumAmount) {
-        alert(`Match ${sourceTier} milik ${selectedPlayer.name} tidak cukup untuk ditukar.`);
+        alert(`Match ${sourceTierDisplay} milik ${selectedPlayer.name} tidak cukup untuk ditukar.`);
         return;
       }
 
-      const rule = vipToSrobot ? 'harus kelipatan 6' : '1 match SROBOT menjadi 6 match VIP';
-      const rawAmount = prompt(`Masukkan jumlah match ${sourceTier} milik ${selectedPlayer.name} untuk ditukar ke ${targetTier} di mode ${mode.toUpperCase()} (tersedia ${availableMatches}; ${rule}${vipToSrobot ? `, maksimal ${maxExchangeable}` : ''}):`, String(minimumAmount));
+      const rule = vipToSrobot ? 'harus kelipatan 6' : '1 match SROBOT menjadi 6 match PIP';
+      const rawAmount = prompt(`Masukkan jumlah match ${sourceTierDisplay} milik ${selectedPlayer.name} untuk ditukar ke ${targetTierDisplay} di mode ${mode.toUpperCase()} (tersedia ${availableMatches}; ${rule}${vipToSrobot ? `, maksimal ${maxExchangeable}` : ''}):`, String(minimumAmount));
       if (rawAmount === null) return;
 
       const amount = Number(rawAmount.trim());
@@ -6171,11 +6178,11 @@
         return;
       }
       if (vipToSrobot && amount % 6 !== 0) {
-        alert('Jumlah match VIP yang ditukar harus kelipatan 6. Setiap 6 match VIP menjadi 1 match SROBOT.');
+        alert('Jumlah match PIP yang ditukar harus kelipatan 6. Setiap 6 match PIP menjadi 1 match SROBOT.');
         return;
       }
       if (amount > availableMatches) {
-        alert(`Jumlah melebihi match ${sourceTier} milik ${selectedPlayer.name} (tersedia ${availableMatches}).`);
+        alert(`Jumlah melebihi match ${sourceTierDisplay} milik ${selectedPlayer.name} (tersedia ${availableMatches}).`);
         return;
       }
 
@@ -6185,13 +6192,14 @@
         return;
       }
 
-      if (applySavedMatchExchange(source, source, selectedIndex, selectedPlayer, amount, convertedMatches, targetTier)) {
-        showToast(`🔁 ${selectedPlayer.name}: ${amount} match ${sourceTier} → ${convertedMatches} match ${targetTier} (${mode.toUpperCase()})`);
+      if (applySavedMatchExchange(source, source, selectedIndex, selectedPlayer, amount, convertedMatches, targetCanonicalTier)) {
+        showToast(`🔁 ${selectedPlayer.name}: ${amount} match ${sourceTierDisplay} → ${convertedMatches} match ${targetTierDisplay} (${mode.toUpperCase()})`);
       }
     }
 
     function applySavedMatchExchange(source, destination, selectedIndex, selectedPlayer, amount, convertedMatches, targetTier) {
-      const targetLabel = targetTier === 'SROBOT' ? 'SB' : targetTier;
+      const canonicalTargetTier = targetTier === 'PIP' ? 'VIP' : targetTier;
+      const targetLabel = canonicalTargetTier === 'SROBOT' ? 'SB' : (canonicalTargetTier === 'VIP' ? 'PIP' : canonicalTargetTier);
       const normalizedName = name => String(name || '').toLocaleLowerCase();
       const existingTarget = destination.saved.find(p =>
         normalizedName(p.name) === normalizedName(selectedPlayer.name) &&
@@ -6218,7 +6226,7 @@
           ...selectedPlayer,
           id: `${exchangedAt}-${selectedPlayer.id}`,
           matchesLeft: convertedMatches,
-          type: targetTier,
+          type: canonicalTargetTier,
           savedAt: exchangedAt
         });
       }
@@ -6440,39 +6448,102 @@
       applyEmojiToElement(document.getElementById('ov-queue-list'));
     }
 
+    function setTopWsDisplayLimit(limit) {
+      const nextLimit = normalizeTopWsDisplayLimit(limit);
+      appData.topWsDisplayLimit = nextLimit;
+      saveState();
+      showToast(`Tampilan TOP WS di overlay diatur ke Top ${nextLimit}.`);
+    }
+
+    function ensureTopWsAdminRows() {
+      const container = document.getElementById('top-ws-admin-rows');
+      if (!container || container.children.length === MAX_TOP_WS_RECORDS) return container;
+      const styles = [
+        { bg: 'rgba(255,215,0,0.08)', border: 'rgba(255,215,0,0.35)', color: '#ffd700', label: '🥇 TOP 1 (JUARA 1)' },
+        { bg: 'rgba(192,192,192,0.08)', border: 'rgba(192,192,192,0.35)', color: '#c0c0c0', label: '🥈 TOP 2 (JUARA 2)' },
+        { bg: 'rgba(205,127,50,0.08)', border: 'rgba(205,127,50,0.35)', color: '#cd7f32', label: '🥉 TOP 3 (JUARA 3)' }
+      ];
+      container.innerHTML = Array.from({ length: MAX_TOP_WS_RECORDS }, (_, idx) => {
+        const rank = idx + 1;
+        const st = styles[idx] || {
+          bg: 'var(--panel-subtle)',
+          border: 'var(--border-color)',
+          color: 'var(--text-light)',
+          label: `#${rank} TOP ${rank}`
+        };
+        return `
+          <div class="top-record-row" data-rank="${rank}"
+            style="background: ${st.bg}; border: 1px solid ${st.border}; border-radius: 6px; padding: 6px 8px; margin-bottom: ${rank === MAX_TOP_WS_RECORDS ? '0' : '6px'};">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 4px;">
+              <span style="font-weight: 800; font-size: 0.8rem; color: ${st.color};">${st.label}</span>
+              <span class="top-ws-row-vis" style="font-size: 0.68rem; font-weight: 700; color: var(--text-muted);"></span>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr 80px; gap: 6px;">
+              <input type="text" id="input-record-name-${rank}" class="form-control" placeholder="Nama juara ${rank}...">
+              <input type="text" id="input-record-char-${rank}" class="form-control" placeholder="Karakter..."
+                list="storm-characters" autocomplete="off">
+              <input type="number" id="input-record-ws-${rank}" class="form-control" placeholder="0" min="0">
+            </div>
+          </div>
+        `;
+      }).join('');
+      return container;
+    }
+
     function renderTopRecordAdmin() {
-      if (!Array.isArray(state.topRecords) || state.topRecords.length < 3) {
-        state.topRecords = [
-          state.topRecord || { rank: 1, name: '-', char: '-', ws: 0 },
-          { rank: 2, name: '-', char: '-', ws: 0 },
-          { rank: 3, name: '-', char: '-', ws: 0 }
-        ];
+      if (!Array.isArray(state.topRecords) || state.topRecords.length < MAX_TOP_WS_RECORDS) {
+        const existing = Array.isArray(state.topRecords) ? state.topRecords.slice() : [];
+        if (existing.length === 0 && state.topRecord && state.topRecord.name && state.topRecord.name !== '-') {
+          existing.push({ rank: 1, name: state.topRecord.name, char: formatChar(state.topRecord.char), ws: Number(state.topRecord.ws) || 0 });
+        }
+        while (existing.length < MAX_TOP_WS_RECORDS) {
+          existing.push({ rank: existing.length + 1, name: '-', char: '-', ws: 0 });
+        }
+        state.topRecords = existing.slice(0, MAX_TOP_WS_RECORDS);
       }
       state.topRecord = state.topRecords[0];
+
+      const displayLimit = normalizeTopWsDisplayLimit(appData.topWsDisplayLimit);
+      [3, 5, 10].forEach(opt => {
+        const btn = document.getElementById(`top-ws-limit-btn-${opt}`);
+        if (!btn) return;
+        btn.classList.toggle('btn-primary', displayLimit === opt);
+        btn.classList.toggle('btn-blue', displayLimit !== opt);
+      });
 
       const topWsBadge = document.getElementById('admin-top-ws-badge');
       if (topWsBadge) {
         const r1 = state.topRecords[0] ? state.topRecords[0].ws || 0 : 0;
         const r2 = state.topRecords[1] ? state.topRecords[1].ws || 0 : 0;
         const r3 = state.topRecords[2] ? state.topRecords[2].ws || 0 : 0;
-        topWsBadge.innerText = `🥇 ${r1} WS | 🥈 ${r2} WS | 🥉 ${r3} WS`;
+        topWsBadge.innerText = `🥇 ${r1} WS | 🥈 ${r2} WS | 🥉 ${r3} WS · Tampil: Top ${displayLimit}`;
+      }
+
+      const rowsContainer = ensureTopWsAdminRows();
+      if (rowsContainer) {
+        Array.from(rowsContainer.querySelectorAll('.top-record-row')).forEach(rowEl => {
+          const rank = Number(rowEl.dataset.rank) || 0;
+          const visibleOnOverlay = rank <= displayLimit;
+          rowEl.style.opacity = visibleOnOverlay ? '1' : '0.6';
+          const visEl = rowEl.querySelector('.top-ws-row-vis');
+          if (visEl) {
+            visEl.textContent = visibleOnOverlay ? 'Tampil di overlay' : 'Cadangan (tidak tampil)';
+          }
+        });
       }
 
       // Jangan timpa input jika admin sedang fokus / mengetik di salah satu field rekor
-      const inputs = [
-        document.getElementById('input-record-name-1'),
-        document.getElementById('input-record-char-1'),
-        document.getElementById('input-record-ws-1'),
-        document.getElementById('input-record-name-2'),
-        document.getElementById('input-record-char-2'),
-        document.getElementById('input-record-ws-2'),
-        document.getElementById('input-record-name-3'),
-        document.getElementById('input-record-char-3'),
-        document.getElementById('input-record-ws-3')
-      ];
+      const inputs = [];
+      for (let i = 1; i <= MAX_TOP_WS_RECORDS; i++) {
+        inputs.push(
+          document.getElementById(`input-record-name-${i}`),
+          document.getElementById(`input-record-char-${i}`),
+          document.getElementById(`input-record-ws-${i}`)
+        );
+      }
       if (inputs.some(el => el && document.activeElement === el)) return;
 
-      for (let i = 1; i <= 3; i++) {
+      for (let i = 1; i <= MAX_TOP_WS_RECORDS; i++) {
         const rec = state.topRecords[i - 1] || { name: '-', char: '-', ws: 0 };
         const nInput = document.getElementById(`input-record-name-${i}`);
         const cInput = document.getElementById(`input-record-char-${i}`);
@@ -6485,7 +6556,7 @@
 
     function saveTopRecord() {
       const records = [];
-      for (let i = 1; i <= 3; i++) {
+      for (let i = 1; i <= MAX_TOP_WS_RECORDS; i++) {
         const nInput = document.getElementById(`input-record-name-${i}`);
         const cInput = document.getElementById(`input-record-char-${i}`);
         const wInput = document.getElementById(`input-record-ws-${i}`);
@@ -6496,22 +6567,18 @@
       }
 
       records.sort((a, b) => (b.ws || 0) - (a.ws || 0));
-      state.topRecords = records.slice(0, 3).map((r, i) => ({ ...r, rank: i + 1 }));
+      state.topRecords = records.slice(0, MAX_TOP_WS_RECORDS).map((r, i) => ({ ...r, rank: i + 1 }));
       state.topRecord = state.topRecords[0];
 
       saveState();
-      showToast('TOP 3 WS berhasil diperbarui!');
+      showToast('TOP 10 WS berhasil diperbarui!');
     }
 
     function resetTopRecord() {
-      state.topRecords = [
-        { rank: 1, name: '-', char: '-', ws: 0 },
-        { rank: 2, name: '-', char: '-', ws: 0 },
-        { rank: 3, name: '-', char: '-', ws: 0 }
-      ];
+      state.topRecords = makeEmptyTopRecords();
       state.topRecord = state.topRecords[0];
 
-      for (let i = 1; i <= 3; i++) {
+      for (let i = 1; i <= MAX_TOP_WS_RECORDS; i++) {
         const nInput = document.getElementById(`input-record-name-${i}`);
         const cInput = document.getElementById(`input-record-char-${i}`);
         const wInput = document.getElementById(`input-record-ws-${i}`);
@@ -6521,7 +6588,7 @@
       }
 
       saveState();
-      showToast('Semua rekor TOP 3 WS di-reset menjadi 0.');
+      showToast('Semua rekor TOP 10 WS di-reset menjadi 0.');
     }
 
     let challengeDrafts = [];
@@ -7078,14 +7145,14 @@
       const allBtnCls = allClosed ? 'open' : 'closed';
       const allBtnText = allClosed ? '🟢 Buka Semua Tier' : '🔒 Tutup Semua Tier';
       const allBtnTitle = allClosed
-        ? 'Buka antrean SROBOT, VIP, dan FREE sekaligus'
-        : 'Tutup antrean SROBOT, VIP, dan FREE sekaligus';
+        ? 'Buka antrean SROBOT, PIP, dan FREE sekaligus'
+        : 'Tutup antrean SROBOT, PIP, dan FREE sekaligus';
 
       bar.innerHTML = `
         <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
           <span style="font-size:0.75rem; font-weight:700; color:var(--text-muted);">Status Antrean:</span>
           <button class="tier-status-btn ${fastCls}" onclick="toggleTierStatus('SROBOT')" title="Klik untuk buka/tutup SROBOT">SROBOT: ${fastLabel}</button>
-          <button class="tier-status-btn ${vipCls}" onclick="toggleTierStatus('VIP')" title="Klik untuk buka/tutup VIP">VIP: ${vipLabel}</button>
+          <button class="tier-status-btn ${vipCls}" onclick="toggleTierStatus('VIP')" title="Klik untuk buka/tutup PIP">PIP: ${vipLabel}</button>
           <button class="tier-status-btn ${freeCls}" onclick="openFreeStatusModal()" title="Klik untuk atur status FREE (AKTIF / TUTUP SEMENTARA / TUTUP)">FREE: ${freeLabel}</button>
         </div>
         <button class="tier-status-btn ${allBtnCls}" onclick="toggleAllTierStatuses()" title="${allBtnTitle}">${allBtnText}</button>
@@ -7115,7 +7182,7 @@
         const pTier = getTierLabel(p.type);
         const row = { player: p, globalIdx: queuePositions.get(String(p.id)), originalIdx: idx };
         if (pTier === 'SB') fastPlayers.push(row);
-        else if (pTier === 'VIP') vipPlayers.push(row);
+        else if (pTier === 'PIP') vipPlayers.push(row);
         else freePlayers.push(row);
       });
 
@@ -7128,8 +7195,8 @@
           tier: 'SROBOT'
         },
         {
-          key: 'VIP',
-          label: 'VIP',
+          key: 'PIP',
+          label: 'PIP',
           cls: 'vip',
           players: vipPlayers,
           tier: 'VIP'
@@ -7166,16 +7233,16 @@
           const statusClassVip = getStatusCls(rawStatusVip);
           const nextFree = state.queue.find(p => getTierLabel(p.type) === 'FREE');
           const olderVipWaiting = nextFree && state.queue.some(p =>
-            getTierLabel(p.type) === 'VIP' && p.queueOrder < nextFree.queueOrder
+            getTierLabel(p.type) === 'PIP' && p.queueOrder < nextFree.queueOrder
           );
           const streakText = (state.vipConsecutiveCount >= 3)
-            ? (olderVipWaiting ? '⏳ VIP lama dulu' : '🔴 Giliran: 1x FREE')
-            : `🟢 VIP: ${state.vipConsecutiveCount || 0}/3`;
+            ? (olderVipWaiting ? '⏳ PIP lama dulu' : '🔴 Giliran: 1x FREE')
+            : `🟢 PIP: ${state.vipConsecutiveCount || 0}/3`;
           headerControls = `
             <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
               <span>${sec.label}</span>
-              <button class="tier-status-btn open" onclick="promptSetVipStreak()" title="Rotasi 3 VIP : 1 FREE; FIFO dalam tier dan SROBOT selalu diprioritaskan">${streakText}</button>
-              <button class="tier-status-btn ${statusClassVip}" onclick="toggleTierStatus('VIP')" title="Klik status VIP">${statusVipLabel}</button>
+              <button class="tier-status-btn open" onclick="promptSetVipStreak()" title="Rotasi 3 PIP : 1 FREE; FIFO dalam tier dan SROBOT selalu diprioritaskan">${streakText}</button>
+              <button class="tier-status-btn ${statusClassVip}" onclick="toggleTierStatus('VIP')" title="Klik status PIP">${statusVipLabel}</button>
             </div>
             <span>${sec.players.length}</span>
           `;
@@ -7220,7 +7287,7 @@
             const tierOptions = `
               <option value="" disabled selected style="display:none;">Pilih Role</option>
               <option value="SROBOT">SROBOT (SB)${pTierLabel === 'SB' ? ' (Saat ini)' : ''}</option>
-              <option value="VIP">VIP${pTierLabel === 'VIP' ? ' (Saat ini)' : ''}</option>
+              <option value="VIP">PIP${pTierLabel === 'PIP' ? ' (Saat ini)' : ''}</option>
               <option value="FREE">FREE${pTierLabel === 'FREE' ? ' (Saat ini)' : ''}</option>
             `;
 
@@ -7313,7 +7380,7 @@
       }
       savedSections.push({
         key: 'VIPFREE',
-        label: 'VIP & FREE',
+        label: 'PIP & FREE',
         cls: 'vipfree',
         players: vipFreeSaved,
         isFast: false
@@ -7363,21 +7430,21 @@
             const posInSec = rankInSec + 1;
             const pTierLabel = getTierLabel(p.type);
             const itemCls = getTierCls(p.type);
-            const exchangeTier = pTierLabel === 'SB' ? 'SROBOT' : pTierLabel;
+            const exchangeTier = pTierLabel === 'SB' ? 'SROBOT' : (pTierLabel === 'PIP' ? 'VIP' : pTierLabel);
             const canExchangePlayer = exchangeTier === 'VIP' || exchangeTier === 'SROBOT';
             const availableMatches = Number(p.matchesLeft);
             const minimumExchangeAmount = listMode === 'solo' ? 2 : 1;
             const exchangeDisabled = !canExchangePlayer || !Number.isSafeInteger(availableMatches) || availableMatches < minimumExchangeAmount;
-            const exchangeTitle = canExchangePlayer ? `Tukar pemain ini ke ${listMode === 'solo' ? 'TIM' : 'SOLO'}` : 'Hanya pemain VIP/SROBOT yang dapat ditukar';
-            const canExchangeTier = pTierLabel === 'VIP' || pTierLabel === 'SB';
-            const minimumTierExchangeAmount = pTierLabel === 'VIP' ? 6 : 1;
+            const exchangeTitle = canExchangePlayer ? `Tukar pemain ini ke ${listMode === 'solo' ? 'TIM' : 'SOLO'}` : 'Hanya pemain PIP/SROBOT yang dapat ditukar';
+            const canExchangeTier = pTierLabel === 'PIP' || pTierLabel === 'SB';
+            const minimumTierExchangeAmount = pTierLabel === 'PIP' ? 6 : 1;
             const tierExchangeDisabled = !canExchangeTier || !Number.isSafeInteger(availableMatches) || availableMatches < minimumTierExchangeAmount;
             const tierExchangeTitle = !canExchangeTier
-              ? 'Hanya pemain VIP/SROBOT yang dapat ditukar'
-              : pTierLabel === 'VIP'
-                ? 'Tukar match VIP ke SROBOT dengan rasio 6:1'
-                : 'Tukar match SROBOT ke VIP dengan rasio 1:6';
-            const tierExchangeButtonText = pTierLabel === 'VIP' ? '6 VIP → 1 SB' : pTierLabel === 'SB' ? '1 SB → 6 VIP' : 'VIP ↔ SB';
+              ? 'Hanya pemain PIP/SROBOT yang dapat ditukar'
+              : pTierLabel === 'PIP'
+                ? 'Tukar match PIP ke SROBOT dengan rasio 6:1'
+                : 'Tukar match SROBOT ke PIP dengan rasio 1:6';
+            const tierExchangeButtonText = pTierLabel === 'PIP' ? '6 PIP → 1 SB' : pTierLabel === 'SB' ? '1 SB → 6 PIP' : 'PIP ↔ SB';
 
             let posOptions = '<option value="" disabled selected style="display:none;">Pilih Posisi</option>';
             for (let i = 1; i <= totalInSec; i++) {
@@ -7387,7 +7454,7 @@
             const tierOptions = `
               <option value="" disabled selected style="display:none;">Pilih Role</option>
               <option value="SROBOT">SROBOT (SB)${pTierLabel === 'SB' ? ' (Saat ini)' : ''}</option>
-              <option value="VIP">VIP${pTierLabel === 'VIP' ? ' (Saat ini)' : ''}</option>
+              <option value="VIP">PIP${pTierLabel === 'PIP' ? ' (Saat ini)' : ''}</option>
               <option value="FREE">FREE${pTierLabel === 'FREE' ? ' (Saat ini)' : ''}</option>
             `;
 
@@ -7440,18 +7507,16 @@
     }
 
     function renderOverlay() {
-      // Top Record Bar in Preview (Top 3 WS)
+      // Top Record Bar in Preview
       const ovTopRecEl = document.getElementById('ov-top-rec-text');
       if (ovTopRecEl) {
-        const recs = (Array.isArray(state.topRecords) && state.topRecords.length >= 3)
+        const displayLimit = normalizeTopWsDisplayLimit(appData.topWsDisplayLimit);
+        const recs = (Array.isArray(state.topRecords) && state.topRecords.length > 0)
           ? state.topRecords
-          : [
-            state.topRecord || { rank: 1, name: '-', char: '-', ws: 0 },
-            { rank: 2, name: '-', char: '-', ws: 0 },
-            { rank: 3, name: '-', char: '-', ws: 0 }
-          ];
+          : [state.topRecord || { rank: 1, name: '-', char: '-', ws: 0 }];
         const medals = ['🥇', '🥈', '🥉'];
-        ovTopRecEl.innerText = recs.slice(0, 3).map((r, i) => `${medals[i]} ${r.name || '-'} (${r.ws || 0} WS)`).join(' • ');
+        const visibleRecs = recs.slice(0, displayLimit).filter((r, i) => i < 3 || (r && ((r.name && r.name !== '-') || Number(r.ws) > 0)));
+        ovTopRecEl.innerText = visibleRecs.map((r, i) => `${medals[i] || `#${i + 1}`} ${r.name || '-'} (${r.ws || 0} WS)`).join(' • ');
       }
 
       // P1
@@ -7523,7 +7588,7 @@
           if (fastSaved.length > 0) {
             sections.push({ key: 'SROBOT', label: 'SROBOT', cls: 'fast', players: fastSaved });
           }
-          sections.push({ key: 'VIPFREE', label: 'VIP & FREE', cls: 'vipfree', players: vipFreeSaved });
+          sections.push({ key: 'VIPFREE', label: 'PIP & FREE', cls: 'vipfree', players: vipFreeSaved });
 
           let globalSavedIdx = 0;
           sections.forEach(sec => {
@@ -7571,7 +7636,7 @@
         (state.queue || []).forEach(p => {
           const pTier = getTierLabel(p.type);
           if (pTier === 'SB') fastPlayers.push(p);
-          else if (pTier === 'VIP') vipPlayers.push(p);
+          else if (pTier === 'PIP') vipPlayers.push(p);
           else freePlayers.push(p);
         });
 
@@ -7661,7 +7726,7 @@
             qContainer.appendChild(tierSection);
           };
 
-          appendTierSection(vipPlayers, 'VIP', 'vip');
+          appendTierSection(vipPlayers, 'PIP', 'vip');
           appendTierSection(freePlayers, 'FREE', 'free');
         }
       }

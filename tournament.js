@@ -18,11 +18,7 @@
       p2: null,
       queue: [],
       saved: [],
-      topRecords: [
-        { rank: 1, name: '-', char: '-', ws: 0 },
-        { rank: 2, name: '-', char: '-', ws: 0 },
-        { rank: 3, name: '-', char: '-', ws: 0 }
-      ],
+      topRecords: Array.from({ length: 10 }, (_, i) => ({ rank: i + 1, name: '-', char: '-', ws: 0 })),
       topRecord: { name: '-', char: '-', ws: 0 },
       vipConsecutiveCount: 0,
       tierStatus: { SROBOT: 'AKTIF', VIP: 'AKTIF', FREE: 'AKTIF' }
@@ -81,8 +77,9 @@
       .filter(player => player && typeof player.name === 'string' && player.name.trim())
       .slice(0, MAX_PARTICIPANTS)
       .map((player, index) => {
-        let tier = player.tier === 'VIP' || player.tier === 'FREE'
-          ? player.tier
+        const rawTier = player.tier === 'PIP' ? 'VIP' : player.tier;
+        let tier = rawTier === 'VIP' || rawTier === 'FREE'
+          ? rawTier
           : index < VIP_SLOTS ? 'VIP' : 'FREE';
         if (tier === 'VIP' && tierCounts.VIP >= VIP_SLOTS) tier = 'FREE';
         if (tier === 'FREE' && tierCounts.FREE >= FREE_SLOTS) tier = 'VIP';
@@ -128,8 +125,13 @@
   }
 
   function hasSavedVip(player) {
-    return Boolean(player && player.type === 'VIP' &&
+    return Boolean(player && (player.type === 'VIP' || player.type === 'PIP') &&
       Number.isSafeInteger(Number(player.matchesLeft)) && Number(player.matchesLeft) > 0);
+  }
+
+  function formatTournamentTier(tier) {
+    const upper = String(tier || 'FREE').toUpperCase();
+    return upper === 'VIP' || upper === 'PIP' ? 'PIP' : upper;
   }
 
   function renderSavedPlayerOptions() {
@@ -147,8 +149,9 @@
       players.map(player => {
         const available = hasSavedVip(player);
         const tier = String(player.type || 'FREE').toUpperCase();
+        const tierDisplay = formatTournamentTier(tier);
         const matches = Math.max(0, Math.floor(Number(player.matchesLeft) || 0));
-        const detail = tier === 'VIP' ? `${matches} VIP` : `${tier} · ${matches} match`;
+        const detail = tierDisplay === 'PIP' ? `${matches} PIP` : `${tierDisplay} · ${matches} match`;
         return `<option value="${escapeHtml(String(player.id))}" ${available ? '' : 'disabled'}>${escapeHtml(player.name)} · ${detail}${available ? '' : ' (tidak tersedia)'}</option>`;
       }).join('');
   }
@@ -304,7 +307,7 @@
     }, { VIP: 0, FREE: 0 });
     const participantCount = document.getElementById('participant-count');
     if (participantCount) {
-      participantCount.textContent = `${tournament.participants.length}/${MAX_PARTICIPANTS} · VIP ${tierCounts.VIP}/${VIP_SLOTS} · FREE ${tierCounts.FREE}/${FREE_SLOTS}`;
+      participantCount.textContent = `${tournament.participants.length}/${MAX_PARTICIPANTS} · PIP ${tierCounts.VIP}/${VIP_SLOTS} · FREE ${tierCounts.FREE}/${FREE_SLOTS}`;
     }
     renderSavedPlayerOptions();
     const tierInput = document.getElementById('participant-tier');
@@ -343,7 +346,7 @@
         ? tournament.participants.map((player, index) => `<li class="entrant">
             <span class="entrant-no">${index + 1}</span>
             <span><strong>${escapeHtml(player.name)}</strong><span class="entrant-char">${escapeHtml(player.char || 'Karakter belum diisi')}</span></span>
-            <span class="entrant-tier ${player.tier.toLowerCase()}">${player.tier}</span>
+            <span class="entrant-tier ${player.tier.toLowerCase()}">${formatTournamentTier(player.tier)}</span>
             ${tournament.status === 'setup' ? `<button class="danger" type="button" onclick="removeTournamentParticipant(${index})">Hapus</button>` : ''}
           </li>`).join('')
         : '<li class="muted">Belum ada peserta.</li>';
@@ -378,7 +381,7 @@
       const rewardTickets = Number(champion && champion.rewardTickets);
       const rewardMode = champion && champion.rewardMode === 'tim' ? 'TIM' : 'SOLO';
       const rewardText = Number.isSafeInteger(rewardTickets) && rewardTickets > 0
-        ? ` Hadiah ${rewardTickets}× VIP sudah masuk Tabungan ${rewardMode}.`
+        ? ` Hadiah ${rewardTickets}× PIP sudah masuk Tabungan ${rewardMode}.`
         : '';
       container.innerHTML = champion
         ? `<p class="muted">Turnamen selesai. Juara: <strong>${escapeHtml(champion.championName)}</strong>.${rewardText}</p>`
@@ -438,7 +441,7 @@
       const label = winner.name || `Turnamen ${winners.length - displayIndex}`;
       const date = winner.completedAt ? new Date(winner.completedAt).toLocaleDateString('id-ID') : '';
       const reward = Number.isSafeInteger(Number(winner.rewardTickets)) && Number(winner.rewardTickets) > 0
-        ? ` · Hadiah ${Number(winner.rewardTickets)}× VIP → Tabungan ${(winner.rewardMode || winner.mode || 'solo').toUpperCase()}`
+        ? ` · Hadiah ${Number(winner.rewardTickets)}× PIP → Tabungan ${(winner.rewardMode || winner.mode || 'solo').toUpperCase()}`
         : '';
       return overlay
         ? `<div class="champion"><strong>🏆 ${escapeHtml(winner.championName || '-')}</strong><span>${escapeHtml(label)} · ${(winner.mode || 'solo').toUpperCase()} ${date ? `· ${escapeHtml(date)}` : ''}${escapeHtml(reward)}</span></div>`
@@ -484,12 +487,12 @@
       ...Array.from({ length: FREE_SLOTS }, (_, index) => ({ tier: 'FREE', index: index, player: freeParticipants[index] }))
     ];
     if (rosterHeading) {
-      rosterHeading.textContent = `PESERTA TERDAFTAR · VIP ${vipParticipants.length}/${VIP_SLOTS} · FREE ${freeParticipants.length}/${FREE_SLOTS}`;
+      rosterHeading.textContent = `PESERTA TERDAFTAR · PIP ${vipParticipants.length}/${VIP_SLOTS} · FREE ${freeParticipants.length}/${FREE_SLOTS}`;
     }
     if (rosterList) {
       rosterList.innerHTML = rosterSlots.map(slot => {
         const player = slot.player;
-        const slotLabel = `${slot.tier} ${slot.index + 1}`;
+        const slotLabel = `${formatTournamentTier(slot.tier)} ${slot.index + 1}`;
         return player
           ? `<div class="roster-player"><span>${slotLabel}</span><strong>${escapeHtml(player.name)}</strong><span>${escapeHtml(player.char || 'Karakter belum diisi')}</span></div>`
           : `<div class="roster-player roster-slot"><span>${slotLabel}</span><strong>Menunggu peserta</strong><span>-</span></div>`;
@@ -588,7 +591,7 @@
     }
     const player = getSavedPlayer(getTournament().mode, id);
     if (!hasSavedVip(player)) {
-      showToast('Peserta ini tidak memiliki VIP yang bisa dipakai pada mode turnamen ini.');
+      showToast('Peserta ini tidak memiliki PIP yang bisa dipakai pada mode turnamen ini.');
       renderSavedPlayerOptions();
       return;
     }
@@ -641,14 +644,14 @@
       : null;
     if (savedPlayerSelect.value &&
       (!hasSavedVip(savedPlayer) || savedPlayer.name.toLocaleLowerCase() !== name.toLocaleLowerCase())) {
-      showToast('Tabungan VIP peserta berubah atau tidak cocok. Pilih ulang dari dropdown.');
+      showToast('Tabungan PIP peserta berubah atau tidak cocok. Pilih ulang dari dropdown.');
       renderSavedPlayerOptions();
       return;
     }
     const tierCount = tournament.participants.filter(player => player.tier === tier).length;
     const tierLimit = tier === 'VIP' ? VIP_SLOTS : FREE_SLOTS;
     if (tierCount >= tierLimit) {
-      showToast(`Slot ${tier} sudah penuh (${tierLimit} peserta).`);
+      showToast(`Slot ${formatTournamentTier(tier)} sudah penuh (${tierLimit} peserta).`);
       renderAdmin();
       tierInput.focus();
       return;
@@ -751,7 +754,7 @@
     const modeData = appData[mode];
     if (!Array.isArray(modeData.saved)) modeData.saved = [];
     let savedPlayer = modeData.saved.find(player =>
-      player && player.type === 'VIP' && typeof player.name === 'string' &&
+      player && (player.type === 'VIP' || player.type === 'PIP') && typeof player.name === 'string' &&
       player.name.toLocaleLowerCase() === winner.name.toLocaleLowerCase()
     );
     if (savedPlayer) {
@@ -811,7 +814,7 @@
         rewardMode: reward.mode
       });
       saveState();
-      showToast(`🏆 ${winner.name} juara ${tournament.name}! ${reward.tickets}× VIP masuk Tabungan ${reward.mode.toUpperCase()}.`);
+      showToast(`🏆 ${winner.name} juara ${tournament.name}! ${reward.tickets}× PIP masuk Tabungan ${reward.mode.toUpperCase()}.`);
       return;
     }
     const nextMatch = findNextReadyMatch();

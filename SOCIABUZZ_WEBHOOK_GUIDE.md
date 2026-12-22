@@ -1,18 +1,18 @@
-# Panduan Integrasi SociaBuzz Webhook → Auto VIP Antrean
+# Panduan Integrasi SociaBuzz Webhook → Auto PIP Antrean
 
-Panduan ini menghubungkan donasi **SociaBuzz TRIBE** secara otomatis ke antrean **VIP** di Panel Admin (`index.html`) melalui serverless endpoint di Vercel (`api/sociabuzz-webhook.js`) + MQTT.
+Panduan ini menghubungkan donasi **SociaBuzz TRIBE** secara otomatis ke antrean **PIP** di Panel Admin (`index.html`) melalui serverless endpoint di Vercel (`api/sociabuzz-webhook.js`) + MQTT.
 
 ---
 
 ## 1. Aturan Konversi Otomatis
 
-- **Mode SOLO:** `Rp1.000 = 1x VIP` *(donasi `Rp5.000` otomatis masuk **5x VIP**)*
-- **Mode TIM:** `Rp2.000 = 1x VIP` *(donasi `Rp10.000` otomatis masuk **5x VIP**)*
-- **Sisa Nominal:** Jika ada sisa (misal donasi `Rp3.000` di mode TIM → `1x VIP`, sisa `Rp1.000`), sisa saldo otomatis ditabung per donatur dan digabung di donasi berikutnya.
-- **Upgrade SROBOT:** Pemain VIP yang sudah punya minimal **6x VIP** bisa upgrade lewat command `!sb` di chat TikTok Live (jika pesan donasi menyertakan `@username` TikTok-nya) atau manual oleh admin.
+- **Mode SOLO:** `Rp1.000 = 1x PIP` *(donasi `Rp5.000` otomatis masuk **5x PIP**)*
+- **Mode TIM:** `Rp2.000 = 1x PIP` *(donasi `Rp10.000` otomatis masuk **5x PIP**)*
+- **Sisa Nominal:** Jika ada sisa (misal donasi `Rp3.000` di mode TIM → `1x PIP`, sisa `Rp1.000`), sisa saldo otomatis ditabung per donatur dan digabung di donasi berikutnya.
+- **Upgrade SROBOT:** Pemain PIP yang sudah punya minimal **6x PIP** bisa upgrade lewat command `!sb` di chat TikTok Live (jika pesan donasi menyertakan `@username` TikTok-nya) atau manual oleh admin.
 - **Pesan Donasi (Opsional):**
   - Jika donatur menulis nama karakter valid (misal `NARUTO` atau `KIBA (KECIL)`), karakter langsung terpasang. Jika hanya ucapan biasa, karakter diset `TBA`.
-  - Jika donatur menyertakan `@username` TikTok-nya di pesan (misal `@herzg1209 Naruto`), akunnya otomatis tertaut agar bisa lanjut pakai `!vip [char]` / `!char [char]` / `!sb` di chat TikTok Live.
+  - Jika donatur menyertakan `@username` TikTok-nya di pesan (misal `@herzg1209 Naruto`), akunnya otomatis tertaut agar bisa lanjut pakai `!pip [char]` / `!char [char]` / `!sb` di chat TikTok Live.
 
 ---
 

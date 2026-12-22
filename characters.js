@@ -351,8 +351,8 @@ window.NARUTO_CHARACTER_RULES = (() => {
     )) {
       return {
         allowed: false,
-        reason: 'KHUSUS VIP/SROBOT',
-        message: 'Karakter ini hanya tersedia untuk tier VIP/SROBOT.'
+        reason: 'KHUSUS PIP/SROBOT',
+        message: 'Karakter ini hanya tersedia untuk tier PIP/SROBOT.'
       };
     }
 

@@ -171,7 +171,16 @@
     }
 
     .np-record-inner {
-      display: inline;
+      display: inline-flex;
+      align-items: center;
+      white-space: nowrap;
+    }
+
+    .np-topws-item,
+    .np-topws-sep {
+      display: inline-flex;
+      align-items: center;
+      flex: 0 0 auto;
       white-space: nowrap;
     }
 
@@ -587,9 +596,9 @@
 
     <div class="np-editor">
       <div class="np-line">
-        <span class="np-prefix">TOP WS:</span>
+        <span id="np-top-ws-prefix" class="np-prefix">TOP WS 1:</span>
         <div class="np-marquee-wrap">
-          <span id="np-record-text" class="np-marquee-content">#1 0 WS - -</span>
+          <span id="np-record-text" class="np-marquee-content">0 WS - - (-)</span>
         </div>
       </div>
 
@@ -645,17 +654,24 @@
   </main>
 
   <script>
+    const MAX_TOP_WS_RECORDS = 10;
+
+    function makeEmptyTopRecords(count = MAX_TOP_WS_RECORDS) {
+      return Array.from({ length: count }, (_, i) => ({ rank: i + 1, name: '-', char: '-', ws: 0 }));
+    }
+
+    function normalizeTopWsDisplayLimit(val) {
+      const n = Number(val);
+      return (n === 3 || n === 5 || n === 10) ? n : 10;
+    }
+
     function makeEmptyModeData() {
       return {
         p1: null,
         p2: null,
         queue: [],
         saved: [],
-        topRecords: [
-          { rank: 1, name: '-', char: '-', ws: 0 },
-          { rank: 2, name: '-', char: '-', ws: 0 },
-          { rank: 3, name: '-', char: '-', ws: 0 }
-        ],
+        topRecords: makeEmptyTopRecords(),
         topRecord: { name: '-', char: '-', ws: 0 },
         vipConsecutiveCount: 0,
         tierStatus: { SROBOT: 'AKTIF', VIP: 'AKTIF', FREE: 'AKTIF' }
@@ -669,6 +685,7 @@
       announcement: '',
       challenges: [],
       overlayListMode: 'queue',
+      topWsDisplayLimit: 10,
       customCharacters: [],
       registeredUsers: []
     };
@@ -889,7 +906,7 @@
 
     function getTierLabel(type) {
       if (type === 'SROBOT' || type === 'SB' || type === 'SROBOT++' || type === 'FAST' || type === 'VVIP') return 'SB';
-      if (type === 'VIP') return 'VIP';
+      if (type === 'VIP' || type === 'PIP') return 'PIP';
       return 'FREE';
     }
 
@@ -1055,6 +1072,7 @@
       if (typeof st.announcement !== 'string') st.announcement = st.announcement || '';
       if (!Array.isArray(st.challenges)) st.challenges = [];
       if (!st.overlayListMode) st.overlayListMode = 'queue';
+      st.topWsDisplayLimit = normalizeTopWsDisplayLimit(st.topWsDisplayLimit);
       if (!Array.isArray(st.customCharacters)) st.customCharacters = [];
       if (!Array.isArray(st.registeredUsers)) st.registeredUsers = [];
 
@@ -1062,6 +1080,7 @@
         const fixP = p => {
           if (!p) return;
           if (p.type === 'VVIP' || p.type === 'FAST' || p.type === 'SROBOT++' || p.type === 'SB') p.type = 'SROBOT';
+          if (p.type === 'PIP') p.type = 'VIP';
           if (!p.type || p.type === 'SAVE' || (p.type !== 'SROBOT' && p.type !== 'VIP' && p.type !== 'FREE')) {
             p.type = 'FREE';
           }
@@ -1093,6 +1112,10 @@
             delete m.tierStatus.FAST;
             delete m.tierStatus.VVIP;
           }
+          if (m.tierStatus.PIP) {
+            if (!m.tierStatus.VIP) m.tierStatus.VIP = m.tierStatus.PIP;
+            delete m.tierStatus.PIP;
+          }
           ['SROBOT', 'VIP', 'FREE'].forEach(k => {
             if (m.tierStatus[k] === 'OPEN') m.tierStatus[k] = 'AKTIF';
             if (m.tierStatus[k] === 'CLOSED') m.tierStatus[k] = 'PENUH';
@@ -1101,15 +1124,15 @@
         }
 
         if (!m.topRecord || typeof m.topRecord !== 'object') m.topRecord = { name: '-', char: '-', ws: 0 };
-        if (!Array.isArray(m.topRecords) || m.topRecords.length < 3) {
+        if (!Array.isArray(m.topRecords) || m.topRecords.length !== MAX_TOP_WS_RECORDS) {
           const existing = Array.isArray(m.topRecords) ? m.topRecords.slice() : [];
           if (existing.length === 0 && m.topRecord && m.topRecord.name && m.topRecord.name !== '-') {
             existing.push({ rank: 1, name: m.topRecord.name, char: formatChar(m.topRecord.char), ws: Number(m.topRecord.ws) || 0 });
           }
-          while (existing.length < 3) {
+          while (existing.length < MAX_TOP_WS_RECORDS) {
             existing.push({ rank: existing.length + 1, name: '-', char: '-', ws: 0 });
           }
-          m.topRecords = existing.slice(0, 3).map((r, i) => ({
+          m.topRecords = existing.slice(0, MAX_TOP_WS_RECORDS).map((r, i) => ({
             rank: i + 1,
             name: r.name || '-',
             char: formatChar(r.char),
@@ -1184,7 +1207,7 @@
       }
 
       const tierLabel = getTierLabel(player.type);
-      const tierClass = tierLabel === 'VIP' ? 'tier-vip' : (tierLabel === 'SB' ? 'tier-sb' : '');
+      const tierClass = tierLabel === 'PIP' ? 'tier-vip' : (tierLabel === 'SB' ? 'tier-sb' : '');
       if (tierClass && nameEl) {
         nameEl.classList.add(tierClass);
       }
@@ -1371,6 +1394,107 @@
       return row;
     }
 
+    let topWsSignature = '';
+    let topWsWatchRaf = null;
+    let lastTopWsPrefixRank = 0;
+
+    function updateTopWsPrefix(rank) {
+      const nextRank = Number(rank) || 1;
+      if (nextRank === lastTopWsPrefixRank) return;
+      const prefixEl = document.getElementById('np-top-ws-prefix');
+      if (!prefixEl) return;
+      lastTopWsPrefixRank = nextRank;
+      prefixEl.textContent = `TOP WS ${nextRank}:`;
+    }
+
+    function stopTopWsPrefixWatcher() {
+      if (topWsWatchRaf !== null) {
+        cancelAnimationFrame(topWsWatchRaf);
+        topWsWatchRaf = null;
+      }
+    }
+
+    function startTopWsPrefixWatcher() {
+      stopTopWsPrefixWatcher();
+      const tick = () => {
+        const recTextEl = document.getElementById('np-record-text');
+        const recWrap = recTextEl ? recTextEl.parentElement : null;
+        if (!recTextEl || !recWrap) {
+          topWsWatchRaf = null;
+          return;
+        }
+        const items = recTextEl.querySelectorAll('.np-topws-item');
+        if (items.length <= 1) {
+          updateTopWsPrefix(1);
+          topWsWatchRaf = null;
+          return;
+        }
+        const wrapRect = recWrap.getBoundingClientRect();
+        const leadingThreshold = wrapRect.left + 8;
+        let activeRank = null;
+        for (const item of items) {
+          const rect = item.getBoundingClientRect();
+          if (rect.right > leadingThreshold && rect.left < wrapRect.right) {
+            activeRank = Number(item.dataset.rank) || 1;
+            break;
+          }
+        }
+        if (activeRank !== null) {
+          updateTopWsPrefix(activeRank);
+        }
+        topWsWatchRaf = requestAnimationFrame(tick);
+      };
+      topWsWatchRaf = requestAnimationFrame(tick);
+    }
+
+    function updateTopWsMarquee(forceRestart = false) {
+      const recTextEl = document.getElementById('np-record-text');
+      const recWrap = recTextEl ? recTextEl.parentElement : null;
+      if (!recTextEl || !recWrap) return;
+
+      const displayLimit = normalizeTopWsDisplayLimit(appData.topWsDisplayLimit);
+      const recs = (Array.isArray(state.topRecords) && state.topRecords.length > 0)
+        ? state.topRecords.slice(0, displayLimit)
+        : [state.topRecord || { rank: 1, name: '-', char: '-', ws: 0 }];
+      const validRecs = recs.filter(r => r && ((r.name && r.name !== '-') || (Number(r.ws) > 0)));
+      const recSource = validRecs.length > 0 ? validRecs : [{ rank: 1, name: '-', char: '-', ws: 0 }];
+      const nextItems = recSource.map((r, idx) => ({
+        rank: idx + 1,
+        text: `${Number(r.ws) || 0} WS - ${r.name || '-'} (${formatChar(r.char)})`
+      }));
+
+      const nextSig = JSON.stringify(nextItems);
+      if (!forceRestart && nextSig === topWsSignature) return;
+      topWsSignature = nextSig;
+
+      lastTopWsPrefixRank = 0;
+      updateTopWsPrefix(1);
+
+      recTextEl.innerHTML = '';
+      nextItems.forEach((item, idx) => {
+        if (idx > 0) {
+          const sep = document.createElement('span');
+          sep.className = 'np-topws-sep';
+          sep.setAttribute('aria-hidden', 'true');
+          sep.textContent = '||';
+          recTextEl.appendChild(sep);
+        }
+        const itemSpan = document.createElement('span');
+        itemSpan.className = 'np-topws-item';
+        itemSpan.dataset.rank = String(item.rank);
+        itemSpan.textContent = item.text;
+        applyEmojiToElement(itemSpan);
+        recTextEl.appendChild(itemSpan);
+      });
+
+      applyMarquee(recTextEl, recWrap);
+      if (nextItems.length > 1) {
+        startTopWsPrefixWatcher();
+      } else {
+        stopTopWsPrefixWatcher();
+      }
+    }
+
     function renderOverlay() {
       if (!state) return;
 
@@ -1380,23 +1504,8 @@
       if (modeTextEl) modeTextEl.textContent = isTim ? 'MODE: TIM' : 'MODE: SOLO';
       if (tabTitleEl) tabTitleEl.textContent = isTim ? 'TIM.txt' : 'SOLO.txt';
 
-      // Top WS
-      const recTextEl = document.getElementById('np-record-text');
-      const recWrap = recTextEl ? recTextEl.parentElement : null;
-      const recs = (Array.isArray(state.topRecords) && state.topRecords.length > 0)
-        ? state.topRecords
-        : [state.topRecord || { rank: 1, name: '-', char: '-', ws: 0 }];
-      const validRecs = recs.filter(r => r && ((r.name && r.name !== '-') || (Number(r.ws) > 0)));
-      const recSource = validRecs.length > 0 ? validRecs : [{ rank: 1, name: '-', char: '-', ws: 0 }];
-      const recSpan = document.createElement('span');
-      recSpan.className = 'np-record-inner';
-      recSpan.textContent = recSource
-        .map((r, idx) => `#${idx + 1} ${Number(r.ws) || 0} WS - ${r.name || '-'} (${formatChar(r.char)})`)
-        .join('  ||  ');
-      applyEmojiToElement(recSpan);
-      recTextEl.innerHTML = '';
-      recTextEl.appendChild(recSpan);
-      applyMarquee(recTextEl, recWrap);
+      // Top WS: tetap scroll horizontal dengan nomor menempel di "TOP WS 1:", "TOP WS 2:", dst
+      updateTopWsMarquee();
 
       // Challenge / CL (bergantian setiap 5 detik, transisi geser ke kiri)
       updateChallengeRotator();
@@ -1446,7 +1555,7 @@
 
           const sec2 = document.createElement('div');
           sec2.className = 'np-sec';
-          sec2.innerHTML = `<div class="np-sec-head"><span>[VIP & FREE] (${vipFreePlayers.length})</span><span>MATCH</span></div>`;
+          sec2.innerHTML = `<div class="np-sec-head"><span>[PIP & FREE] (${vipFreePlayers.length})</span><span>MATCH</span></div>`;
           if (vipFreePlayers.length === 0) {
             sec2.innerHTML += '<div class="np-empty-line">(Kosong)</div>';
           } else {
@@ -1464,7 +1573,7 @@
           listEl.innerHTML = '<div class="np-empty-line">(Match Queue Kosong)<span class="np-caret" aria-hidden="true"></span></div>';
         } else {
           const fastPlayers = qList.filter(p => getTierLabel(p.type) === 'SB');
-          const vipPlayers = qList.filter(p => getTierLabel(p.type) === 'VIP');
+          const vipPlayers = qList.filter(p => getTierLabel(p.type) === 'PIP');
           const freePlayers = qList.filter(p => getTierLabel(p.type) === 'FREE');
 
           const interleaved = interleaveVipFree(vipPlayers, freePlayers, state.vipConsecutiveCount || 0);
@@ -1493,7 +1602,7 @@
           if (fastPlayers.length > 0) {
             appendSection(fastPlayers, 'SROBOT', getStatusLabel(rawStatusFast));
           }
-          appendSection(vipPlayers, 'VIP', getStatusLabel(rawStatusVip));
+          appendSection(vipPlayers, 'PIP', getStatusLabel(rawStatusVip));
           appendSection(freePlayers, 'FREE', getStatusLabel(rawStatusFree));
           lineCount += qList.length + 3;
         }
@@ -1532,9 +1641,14 @@
 
     if (document.fonts && document.fonts.ready) {
       document.fonts.ready.then(() => {
+        updateTopWsMarquee(true);
         renderOverlay();
       });
     }
+
+    window.addEventListener('resize', () => {
+      updateTopWsMarquee(true);
+    });
 
     window.addEventListener('storage', e => {
       if (e.key === 'koth_naruto_state' && e.newValue) {

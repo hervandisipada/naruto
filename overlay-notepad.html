@@ -567,17 +567,24 @@
   </main>
 
   <script>
+    const MAX_TOP_WS_RECORDS = 10;
+
+    function makeEmptyTopRecords(count = MAX_TOP_WS_RECORDS) {
+      return Array.from({ length: count }, (_, i) => ({ rank: i + 1, name: '-', char: '-', ws: 0 }));
+    }
+
+    function normalizeTopWsDisplayLimit(val) {
+      const n = Number(val);
+      return (n === 3 || n === 5 || n === 10) ? n : 10;
+    }
+
     function makeEmptyModeData() {
       return {
         p1: null,
         p2: null,
         queue: [],
         saved: [],
-        topRecords: [
-          { rank: 1, name: '-', char: '-', ws: 0 },
-          { rank: 2, name: '-', char: '-', ws: 0 },
-          { rank: 3, name: '-', char: '-', ws: 0 }
-        ],
+        topRecords: makeEmptyTopRecords(),
         topRecord: { name: '-', char: '-', ws: 0 },
         vipConsecutiveCount: 0,
         tierStatus: { SROBOT: 'AKTIF', VIP: 'AKTIF', FREE: 'AKTIF' }
@@ -591,6 +598,7 @@
       announcement: '',
       challenges: [],
       overlayListMode: 'queue',
+      topWsDisplayLimit: 10,
       customCharacters: [],
       registeredUsers: []
     };
@@ -814,7 +822,7 @@
 
     function getTierLabel(type) {
       if (type === 'SROBOT' || type === 'SB' || type === 'SROBOT++' || type === 'FAST' || type === 'VVIP') return 'SB';
-      if (type === 'VIP') return 'VIP';
+      if (type === 'VIP' || type === 'PIP') return 'PIP';
       return 'FREE';
     }
 
@@ -859,6 +867,7 @@
       if (typeof st.announcement !== 'string') st.announcement = st.announcement || '';
       if (!Array.isArray(st.challenges)) st.challenges = [];
       if (!st.overlayListMode) st.overlayListMode = 'queue';
+      st.topWsDisplayLimit = normalizeTopWsDisplayLimit(st.topWsDisplayLimit);
       if (!Array.isArray(st.customCharacters)) st.customCharacters = [];
       if (!Array.isArray(st.registeredUsers)) st.registeredUsers = [];
 
@@ -866,6 +875,7 @@
         const fixP = p => {
           if (!p) return;
           if (p.type === 'VVIP' || p.type === 'FAST' || p.type === 'SROBOT++' || p.type === 'SB') p.type = 'SROBOT';
+          if (p.type === 'PIP') p.type = 'VIP';
           if (!p.type || p.type === 'SAVE' || (p.type !== 'SROBOT' && p.type !== 'VIP' && p.type !== 'FREE')) {
             p.type = 'FREE';
           }
@@ -897,6 +907,10 @@
             delete m.tierStatus.FAST;
             delete m.tierStatus.VVIP;
           }
+          if (m.tierStatus.PIP) {
+            if (!m.tierStatus.VIP) m.tierStatus.VIP = m.tierStatus.PIP;
+            delete m.tierStatus.PIP;
+          }
           ['SROBOT', 'VIP', 'FREE'].forEach(k => {
             if (m.tierStatus[k] === 'OPEN') m.tierStatus[k] = 'AKTIF';
             if (m.tierStatus[k] === 'CLOSED') m.tierStatus[k] = 'PENUH';
@@ -905,15 +919,15 @@
         }
 
         if (!m.topRecord || typeof m.topRecord !== 'object') m.topRecord = { name: '-', char: '-', ws: 0 };
-        if (!Array.isArray(m.topRecords) || m.topRecords.length < 3) {
+        if (!Array.isArray(m.topRecords) || m.topRecords.length !== MAX_TOP_WS_RECORDS) {
           const existing = Array.isArray(m.topRecords) ? m.topRecords.slice() : [];
           if (existing.length === 0 && m.topRecord && m.topRecord.name && m.topRecord.name !== '-') {
             existing.push({ rank: 1, name: m.topRecord.name, char: formatChar(m.topRecord.char), ws: Number(m.topRecord.ws) || 0 });
           }
-          while (existing.length < 3) {
+          while (existing.length < MAX_TOP_WS_RECORDS) {
             existing.push({ rank: existing.length + 1, name: '-', char: '-', ws: 0 });
           }
-          m.topRecords = existing.slice(0, 3).map((r, i) => ({
+          m.topRecords = existing.slice(0, MAX_TOP_WS_RECORDS).map((r, i) => ({
             rank: i + 1,
             name: r.name || '-',
             char: formatChar(r.char),
@@ -1044,8 +1058,9 @@
       // Top WS
       const recWrap = document.querySelector('#np-record-text')?.parentElement;
       const recTextEl = document.getElementById('np-record-text');
+      const displayLimit = normalizeTopWsDisplayLimit(appData.topWsDisplayLimit);
       const recs = (Array.isArray(state.topRecords) && state.topRecords.length > 0)
-        ? state.topRecords
+        ? state.topRecords.slice(0, displayLimit)
         : [state.topRecord || { rank: 1, name: '-', char: '-', ws: 0 }];
       const validRecs = recs.filter(r => r && ((r.name && r.name !== '-') || (Number(r.ws) > 0)));
       const recSource = validRecs.length > 0 ? validRecs : [{ rank: 1, name: '-', char: '-', ws: 0 }];
@@ -1131,7 +1146,7 @@
 
           const rightSec = document.createElement('div');
           rightSec.className = 'np-sec';
-          rightSec.innerHTML = `<div class="np-sec-head"><span>[VIP & FREE] (${vipFreePlayers.length})</span><span>MATCH</span></div>`;
+          rightSec.innerHTML = `<div class="np-sec-head"><span>[PIP & FREE] (${vipFreePlayers.length})</span><span>MATCH</span></div>`;
           if (vipFreePlayers.length === 0) {
             rightSec.innerHTML += '<div class="np-empty-line">(Kosong)</div>';
           } else {
@@ -1149,7 +1164,7 @@
           grid.innerHTML = '<div class="np-empty-line" style="grid-column:1/-1;">(Match Queue Kosong)<span class="np-caret" aria-hidden="true"></span></div>';
         } else {
           const fastPlayers = qList.filter(p => getTierLabel(p.type) === 'SB');
-          const vipPlayers = qList.filter(p => getTierLabel(p.type) === 'VIP');
+          const vipPlayers = qList.filter(p => getTierLabel(p.type) === 'PIP');
           const freePlayers = qList.filter(p => getTierLabel(p.type) === 'FREE');
 
           const interleaved = interleaveVipFree(vipPlayers, freePlayers, state.vipConsecutiveCount || 0);
@@ -1180,7 +1195,7 @@
           if (fastPlayers.length > 0) {
             appendSection(cols.left, fastPlayers, 'SROBOT', getStatusLabel(rawStatusFast));
           }
-          appendSection(cols.left, vipPlayers, 'VIP', getStatusLabel(rawStatusVip));
+          appendSection(cols.left, vipPlayers, 'PIP', getStatusLabel(rawStatusVip));
           appendSection(cols.right, freePlayers, 'FREE', getStatusLabel(rawStatusFree));
           lineCount += qList.length + 3;
         }

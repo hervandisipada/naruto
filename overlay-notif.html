@@ -280,7 +280,7 @@
       const getTierLabel = type => {
         const t = String(type || 'FREE').toUpperCase();
         if (t === 'SROBOT' || t === 'SB' || t === 'FAST' || t === 'VVIP') return 'SROBOT';
-        if (t === 'VIP') return 'VIP';
+        if (t === 'VIP' || t === 'PIP') return 'PIP';
         return 'FREE';
       };
 
@@ -312,14 +312,14 @@
 
       const getTierCmdPrompt = tier => {
         if (tier === 'SROBOT') return 'SB nama karakter';
-        if (tier === 'VIP') return 'VIP nama karakter';
+        if (tier === 'PIP' || tier === 'VIP') return 'PIP nama karakter';
         return 'FREE nama karakter';
       };
 
       const levelForTier = tier => {
         const t = getTierLabel(tier);
         if (t === 'SROBOT') return 'srobot';
-        if (t === 'VIP') return 'vip';
+        if (t === 'PIP') return 'vip';
         return 'ok';
       };
 
@@ -556,7 +556,7 @@
           saved: Array.isArray(m.saved) ? m.saved.map(p => ({ ...p })) : [],
           tierStatus: {
             FREE: (m.tierStatus && m.tierStatus.FREE) || 'AKTIF',
-            VIP: (m.tierStatus && m.tierStatus.VIP) || 'AKTIF',
+            VIP: (m.tierStatus && (m.tierStatus.VIP || m.tierStatus.PIP)) || 'AKTIF',
             SROBOT: (m.tierStatus && m.tierStatus.SROBOT) || 'AKTIF'
           },
           topRecords: Array.isArray(m.topRecords)
@@ -591,6 +591,7 @@
               .filter(Boolean)
             : [],
           overlayListMode: raw.overlayListMode === 'saved' ? 'saved' : 'queue',
+          topWsDisplayLimit: ([3, 5, 10].includes(Number(raw.topWsDisplayLimit)) ? Number(raw.topWsDisplayLimit) : 10),
           arenaExitEvents: Array.isArray(raw.arenaExitEvents) ? raw.arenaExitEvents.map(ev => ({ ...ev })) : [],
           solo: normalizeModeSnapshot(raw.solo || raw),
           tim: normalizeModeSnapshot(raw.tim)
@@ -614,18 +615,19 @@
         return map;
       };
 
-      const diffModeSnapshot = (prevModeSnap, nextModeSnap, modeKey, isActiveMode, suppressedExitIds = new Set()) => {
+      const diffModeSnapshot = (prevModeSnap, nextModeSnap, modeKey, isActiveMode, suppressedExitIds = new Set(), topWsDisplayLimit = 10) => {
         const events = [];
         const modeTag = isActiveMode ? '' : ` (Mode ${modeKey.toUpperCase()})`;
 
         // 1. Status tier
         ['FREE', 'VIP', 'SROBOT'].forEach(tier => {
+          const displayTier = tier === 'VIP' ? 'PIP' : tier;
           const oldStatus = getStatusLabel(prevModeSnap.tierStatus[tier]);
           const newStatus = getStatusLabel(nextModeSnap.tierStatus[tier]);
           if (oldStatus !== newStatus) {
-            let msg = `${tier} ${newStatus}${modeTag}`;
-            if (newStatus === 'AKTIF') msg = `${tier} BUKA${modeTag}`;
-            else if (newStatus === 'TUTUP SEMENTARA') msg = `${tier} tutup sementara (yg sudah daftar tetap main)${modeTag}`;
+            let msg = `${displayTier} ${newStatus}${modeTag}`;
+            if (newStatus === 'AKTIF') msg = `${displayTier} BUKA${modeTag}`;
+            else if (newStatus === 'TUTUP SEMENTARA') msg = `${displayTier} tutup sementara (yg sudah daftar tetap main)${modeTag}`;
             events.push({
               category: newStatus === 'AKTIF' ? 'BUKA' : 'TUTUP',
               message: msg,
@@ -930,7 +932,7 @@
           events.push(...playerEvents);
         }
 
-        for (let i = 0; i < 3; i++) {
+        for (let i = 0; i < topWsDisplayLimit; i++) {
           const oldRec = prevModeSnap.topRecords[i] || { name: '-', char: '-', ws: 0 };
           const newRec = nextModeSnap.topRecords[i] || { name: '-', char: '-', ws: 0 };
           if (
@@ -1077,8 +1079,8 @@
           });
         });
 
-        events.push(...diffModeSnapshot(prev.solo, next.solo, 'solo', next.mode === 'solo', suppressedExitIds.solo));
-        events.push(...diffModeSnapshot(prev.tim, next.tim, 'tim', next.mode === 'tim', suppressedExitIds.tim));
+        events.push(...diffModeSnapshot(prev.solo, next.solo, 'solo', next.mode === 'solo', suppressedExitIds.solo, next.topWsDisplayLimit));
+        events.push(...diffModeSnapshot(prev.tim, next.tim, 'tim', next.mode === 'tim', suppressedExitIds.tim, next.topWsDisplayLimit));
 
         return events;
       };
@@ -1189,8 +1191,8 @@
 
       if (urlParams.get('test') === '1') {
         const samples = [
-          { category: 'FAN', message: 'Sinta klaim +1x VIP Fan Club → Antrean • ketik: VIP nama char', level: 'fan' },
-          { category: 'ANTREAN', message: 'Budi → Antrean #1 (VIP 1x, ketik: VIP nama char)', level: 'vip' },
+          { category: 'FAN', message: 'Sinta klaim +1x PIP Fan Club → Antrean • ketik: PIP nama char', level: 'fan' },
+          { category: 'ANTREAN', message: 'Budi → Antrean #1 (PIP 1x, ketik: PIP nama char)', level: 'vip' },
           { category: 'ANTREAN', message: 'Andi → Antrean #2 (FREE 1x, Naruto)', level: 'ok' },
           { category: 'CHAR', message: 'Budi pilih char: Tsunade', level: 'info' },
           { category: 'FAN CLUB', message: 'Dodi keluar Fan Club', level: 'warn' },

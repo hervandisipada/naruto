@@ -129,7 +129,7 @@
     }
   ],
   "_clientId": "tt_bot_1795851863",
-  "_ts": 1797766656012,
+  "_ts": 1797946624070,
   "solo": {
     "p1": {
       "id": "tt-1797605973420-rbrg",
@@ -352,6 +352,48 @@
         "name": "itu dia dit",
         "char": "Lee",
         "ws": 14
+      },
+      {
+        "rank": 4,
+        "name": "-",
+        "char": "-",
+        "ws": 0
+      },
+      {
+        "rank": 5,
+        "name": "-",
+        "char": "-",
+        "ws": 0
+      },
+      {
+        "rank": 6,
+        "name": "-",
+        "char": "-",
+        "ws": 0
+      },
+      {
+        "rank": 7,
+        "name": "-",
+        "char": "-",
+        "ws": 0
+      },
+      {
+        "rank": 8,
+        "name": "-",
+        "char": "-",
+        "ws": 0
+      },
+      {
+        "rank": 9,
+        "name": "-",
+        "char": "-",
+        "ws": 0
+      },
+      {
+        "rank": 10,
+        "name": "-",
+        "char": "-",
+        "ws": 0
       }
     ],
     "topRecord": {
@@ -369,35 +411,65 @@
   },
   "tim": {
     "p1": {
-      "id": "tt-1797669971152-bkd0",
-      "name": "{Naro x KingsNICEE}",
-      "char": "Kirin, sai pds, kibacil",
-      "matchesLeft": 5,
-      "ws": 6,
+      "id": "fan-1797945621735-dwl8",
+      "name": "𝘼𝘿𝘿々𝘾𝙇𝙄𝙋𝙕𝙕",
+      "char": "GUY PDS MINATO EDO SHISUI",
+      "matchesLeft": 0,
+      "ws": 2,
       "type": "VIP",
-      "tiktokId": "user550272842",
-      "queueOrder": 1797761113197
+      "tiktokId": "fansbyoncombat18",
+      "queueOrder": 1797945621735
     },
-    "p2": null,
+    "p2": {
+      "id": "tt-1797943637555-hhv9",
+      "name": "{Naro x KingsNICEE}",
+      "char": "mumi Naruto brt pain",
+      "matchesLeft": 0,
+      "ws": 0,
+      "type": "FREE",
+      "tiktokId": "user550272842",
+      "queueOrder": 1797943637555
+    },
     "queue": [
       {
-        "id": "tt-1797762230238-pnnp",
-        "name": "𝜮𝜾𝒊𝜶𝒔 🇪🇸࿐",
-        "char": "TBA",
-        "matchesLeft": 2,
-        "ws": 0,
-        "type": "VIP",
-        "tiktokId": "eliass6117",
-        "queueOrder": 1797762230238
-      },
-      {
-        "id": "1797766439560",
-        "name": "Mail?",
-        "char": "TBA",
+        "id": "tt-1797943877718-g6zy",
+        "name": "TRYOUTTT",
+        "char": "sasuke kecil Naruto kecil kakashi",
         "matchesLeft": 1,
         "ws": 0,
         "type": "FREE",
-        "queueOrder": 1797766439560
+        "tiktokId": "tryouttt8",
+        "queueOrder": 1797943877718
+      },
+      {
+        "id": "tt-1797944227096-obwj",
+        "name": "Farel",
+        "char": "suigetsu zabuza karin",
+        "matchesLeft": 1,
+        "ws": 0,
+        "type": "FREE",
+        "tiktokId": "avcfarel",
+        "queueOrder": 1797944227096
+      },
+      {
+        "id": "tt-1797945293969-q0s6",
+        "name": "rafaelll",
+        "char": "mifune gaara lima kge naruto stengah cakra kyubi",
+        "matchesLeft": 1,
+        "ws": 0,
+        "type": "FREE",
+        "tiktokId": "faelzr0",
+        "queueOrder": 1797945293969
+      },
+      {
+        "id": "tt-1797945507364-8gu0",
+        "name": "_024_♻️",
+        "char": "momoshiki dan boroto karma kawakikarma",
+        "matchesLeft": 1,
+        "ws": 0,
+        "type": "FREE",
+        "tiktokId": "danxi66",
+        "queueOrder": 1797945507364
       }
     ],
     "saved": [
@@ -412,6 +484,17 @@
         "bonusBase": 0,
         "bonusAnimUntil": 1796449117252,
         "savedAt": 1796449606994
+      },
+      {
+        "id": "tt-1797854109727-z0vg",
+        "name": "BAKULESTEHMANIS_",
+        "char": "-",
+        "matchesLeft": 4,
+        "ws": 0,
+        "type": "VIP",
+        "tiktokId": "bakulestehmanis_",
+        "queueOrder": 1797861059558,
+        "savedAt": 1797861115454
       },
       {
         "id": "fan-1797750963402-7vkp",
@@ -429,7 +512,7 @@
       {
         "rank": 1,
         "name": "{Naro x KingsNICEE}",
-        "char": "Lee (Kecil), guy MLM, Hanzou",
+        "char": "Lee pds, guymalam, hanzou",
         "ws": 16
       },
       {
@@ -440,18 +523,60 @@
       },
       {
         "rank": 3,
-        "name": "Mail?",
-        "char": "Hashirama (Edo Tensei), Minato (Edo Tens",
-        "ws": 8
+        "name": "BAKULESTEHMANIS_",
+        "char": "shisui,suigetsu,kisame",
+        "ws": 10
+      },
+      {
+        "rank": 4,
+        "name": "-",
+        "char": "-",
+        "ws": 0
+      },
+      {
+        "rank": 5,
+        "name": "-",
+        "char": "-",
+        "ws": 0
+      },
+      {
+        "rank": 6,
+        "name": "-",
+        "char": "-",
+        "ws": 0
+      },
+      {
+        "rank": 7,
+        "name": "-",
+        "char": "-",
+        "ws": 0
+      },
+      {
+        "rank": 8,
+        "name": "-",
+        "char": "-",
+        "ws": 0
+      },
+      {
+        "rank": 9,
+        "name": "-",
+        "char": "-",
+        "ws": 0
+      },
+      {
+        "rank": 10,
+        "name": "-",
+        "char": "-",
+        "ws": 0
       }
     ],
     "topRecord": {
       "rank": 1,
       "name": "{Naro x KingsNICEE}",
-      "char": "Lee (Kecil), guy MLM, Hanzou",
+      "char": "Lee pds, guymalam, hanzou",
       "ws": 16
     },
-    "vipConsecutiveCount": 3,
+    "vipConsecutiveCount": 0,
     "tierStatus": {
       "SROBOT": "AKTIF",
       "VIP": "AKTIF",
@@ -536,6 +661,7 @@
     "Naruto Uzumaki"
   ],
   "registeredUsers": [
+    "_024_♻️",
     "_lalhann_",
     "-Shanz-",
     ".",
@@ -571,6 +697,7 @@
     "artu",
     "auldan rayy07",
     "ayy",
+    "BAKULESTEHMANIS_",
     "Bandit_🐏",
     "Bangsat",
     "bimaeiieii",
@@ -584,6 +711,7 @@
     "d",
     "Daeng Baco",
     "DAMNM",
+    "Dann🐊🐊🐊",
     "Dattebanne",
     "Desyang",
     "Dexv",
@@ -599,6 +727,7 @@
     "Herz",
     "Herz G",
     "Ibzzy nak mie ayam😹",
+    "𝙞𝙇𝙃𝘼𝙈__O8",
     "indra rizky",
     "Ini yg ori",
     "IR_Hamszz✨",
@@ -625,6 +754,7 @@
     "mas bakul",
     "Mata Hari",
     "mayhendra32",
+    "mhmdalfarizi___",
     "Michael Kaiser.",
     "mii",
     "Muhito sanjaya",
@@ -668,6 +798,7 @@
     "Tes",
     "Tryoutt",
     "TRYOUTTT",
+    "Uchiha Jokowi",
     "ULAR®TANAH",
     "Ultraman cosmos",
     "Vandi",
@@ -823,18 +954,13 @@
   "sociabuzzBalances": {},
   "freeCooldownMinutes": 0,
   "fanClubClaims": {
-    "id:hervandisipada": "2026-12-20",
-    "id:mettzz67": "2026-12-20",
-    "id:aditya.saputra0063": "2026-12-20",
-    "id:fansbyoncombat18": "2026-12-20",
-    "id:rah.mat512": "2026-12-20",
-    "id:qpabae": "2026-12-20",
-    "id:user550272842": "2026-12-20",
-    "id:mata.hari2976": "2026-12-20",
-    "id:faelzr0": "2026-12-20",
-    "id:pajrii.1": "2026-12-20",
-    "id:herz1209": "2026-12-20",
-    "id:smiledaud_20": "2026-12-20"
+    "id:user550272842": "2026-12-22",
+    "id:hervandisipada": "2026-12-22",
+    "id:mettzz67": "2026-12-22",
+    "id:faelzr0": "2026-12-22",
+    "id:qpabae": "2026-12-22",
+    "id:menliung9999": "2026-12-22",
+    "id:fansbyoncombat18": "2026-12-22"
   },
   "challenges": [
     {
@@ -856,176 +982,180 @@
     {
       "text": "WS 5 pake jiroubo dapat 10x VIP",
       "mode": "solo"
+    },
+    {
+      "text": "WS 7 trio boneka dapat 10x VIP",
+      "mode": "tim"
     }
   ],
   "arenaExitEvents": [
     {
-      "id": "ax-1797760280740-x5t9z",
+      "id": "ax-1797944351143-11zjf",
       "mode": "tim",
-      "playerId": "tt-1797760039551-1y40",
+      "playerId": "tt-1797942115189-v4j0",
+      "targetPlayerId": "",
+      "name": "Uchiha Jokowi",
+      "tier": "FREE",
+      "slot": "P2",
+      "dest": "out",
+      "reason": "kalah_habis",
+      "detail": "Kalah vs Al Firosi, match habis",
+      "level": "danger",
+      "ts": 1797944351143
+    },
+    {
+      "id": "ax-1797944497173-qe426",
+      "mode": "tim",
+      "playerId": "tt-1797942590340-gda7",
+      "targetPlayerId": "",
+      "name": "Al Firosi",
+      "tier": "FREE",
+      "slot": "P1",
+      "dest": "out",
+      "reason": "kalah_habis",
+      "detail": "Kalah vs Uchiha Jokowi, match habis",
+      "level": "danger",
+      "ts": 1797944497173
+    },
+    {
+      "id": "ax-1797944664361-s22xg",
+      "mode": "tim",
+      "playerId": "1797944314901",
       "targetPlayerId": "",
       "name": "𝜮𝜾𝒊𝜶𝒔 🇪🇸࿐",
       "tier": "VIP",
       "slot": "P2",
       "dest": "out",
       "reason": "kalah_habis",
-      "detail": "Kalah vs {Naro x KingsNICEE}, match habis",
+      "detail": "Kalah vs Uchiha Jokowi, match habis",
       "level": "danger",
-      "ts": 1797760280740
+      "ts": 1797944664361
     },
     {
-      "id": "ax-1797760390741-cku7w",
+      "id": "ax-1797944811589-55h6e",
       "mode": "tim",
-      "playerId": "tt-1797669971152-bkd0",
+      "playerId": "fan-1797942129182-h0qk",
       "targetPlayerId": "",
-      "name": "{Naro x KingsNICEE}",
+      "name": "Uchiha Jokowi",
       "tier": "VIP",
       "slot": "P1",
       "dest": "queue",
       "reason": "kalah",
-      "detail": "Kalah vs Bukan siapaá²~",
+      "detail": "Kalah vs BoBell CC",
       "level": "danger",
-      "ts": 1797760390741
+      "ts": 1797944811589
     },
     {
-      "id": "ax-1797760547554-wcdis",
+      "id": "ax-1797944969140-d76oz",
       "mode": "tim",
-      "playerId": "tt-1797758028793-08l7",
+      "playerId": "tt-1797944173728-n864",
+      "targetPlayerId": "",
+      "name": "BoBell CC",
+      "tier": "VIP",
+      "slot": "P1",
+      "dest": "out",
+      "reason": "kalah_habis",
+      "detail": "Kalah vs rafaelll, match habis",
+      "level": "danger",
+      "ts": 1797944969140
+    },
+    {
+      "id": "ax-1797945173742-uxwhq",
+      "mode": "tim",
+      "playerId": "tt-1797942670637-h5jt",
+      "targetPlayerId": "",
+      "name": "rafaelll",
+      "tier": "FREE",
+      "slot": "P1",
+      "dest": "out",
+      "reason": "kalah_habis",
+      "detail": "Kalah vs Bukan siapaá²~, match habis",
+      "level": "danger",
+      "ts": 1797945173742
+    },
+    {
+      "id": "ax-1797945328356-ewz6w",
+      "mode": "tim",
+      "playerId": "fan-1797944508104-15s6",
+      "targetPlayerId": "",
+      "name": "iSeeu",
+      "tier": "VIP",
+      "slot": "P2",
+      "dest": "out",
+      "reason": "kalah_habis",
+      "detail": "Kalah vs Bukan siapaá²~, match habis",
+      "level": "danger",
+      "ts": 1797945328356
+    },
+    {
+      "id": "ax-1797945497568-insjz",
+      "mode": "tim",
+      "playerId": "fan-1797942129182-h0qk",
+      "targetPlayerId": "",
+      "name": "Uchiha Jokowi",
+      "tier": "VIP",
+      "slot": "P2",
+      "dest": "out",
+      "reason": "kalah_habis",
+      "detail": "Kalah vs Bukan siapaá²~, match habis",
+      "level": "danger",
+      "ts": 1797945497568
+    },
+    {
+      "id": "ax-1797945605368-pw8pn",
+      "mode": "tim",
+      "playerId": "tt-1797944333391-ydeq",
       "targetPlayerId": "",
       "name": "Bukan siapaá²~",
       "tier": "VIP",
       "slot": "P1",
       "dest": "out",
       "reason": "kalah_habis",
-      "detail": "Kalah vs 𝜮𝜾𝒊𝜶𝒔 🇪🇸࿐, match habis",
+      "detail": "Kalah vs arip, match habis",
       "level": "danger",
-      "ts": 1797760547554
+      "ts": 1797945605368
     },
     {
-      "id": "ax-1797760773759-701xf",
+      "id": "ax-1797945711745-zhnnn",
       "mode": "tim",
-      "playerId": "tt-1797760292003-or53",
+      "playerId": "fan-1797945063424-txx5",
       "targetPlayerId": "",
-      "name": "𝜮𝜾𝒊𝜶𝒔 🇪🇸࿐",
+      "name": "Kelvino Joestar*",
       "tier": "VIP",
+      "slot": "P2",
+      "dest": "out",
+      "reason": "kalah_habis",
+      "detail": "Kalah vs arip, match habis",
+      "level": "danger",
+      "ts": 1797945711745
+    },
+    {
+      "id": "ax-1797945831007-6r6mo",
+      "mode": "tim",
+      "playerId": "tt-1797942877077-1mht",
+      "targetPlayerId": "",
+      "name": "arip",
+      "tier": "FREE",
       "slot": "P1",
       "dest": "out",
       "reason": "kalah_habis",
-      "detail": "Kalah vs {Naro x KingsNICEE}, match habis",
+      "detail": "Kalah vs 𝘼𝘿𝘿々𝘾𝙇𝙄𝙋𝙕𝙕, match habis",
       "level": "danger",
-      "ts": 1797760773760
+      "ts": 1797945831008
     },
     {
-      "id": "ax-1797760988066-9gsij",
+      "id": "ax-1797946023134-a5ahk",
       "mode": "tim",
-      "playerId": "tt-1797760709258-4zzs",
+      "playerId": "tt-1797943460395-hece",
       "targetPlayerId": "",
-      "name": "Bukan siapaá²~",
-      "tier": "VIP",
+      "name": "Karayaa-!!",
+      "tier": "FREE",
       "slot": "P2",
       "dest": "out",
       "reason": "kalah_habis",
-      "detail": "Kalah vs {Naro x KingsNICEE}, match habis",
+      "detail": "Kalah vs 𝘼𝘿𝘿々𝘾𝙇𝙄𝙋𝙕𝙕, match habis",
       "level": "danger",
-      "ts": 1797760988066
-    },
-    {
-      "id": "ax-1797761113197-lludq",
-      "mode": "tim",
-      "playerId": "tt-1797669971152-bkd0",
-      "targetPlayerId": "",
-      "name": "{Naro x KingsNICEE}",
-      "tier": "VIP",
-      "slot": "P1",
-      "dest": "queue",
-      "reason": "kalah",
-      "detail": "Kalah vs 𝜮𝜾𝒊𝜶𝒔 🇪🇸࿐",
-      "level": "danger",
-      "ts": 1797761113197
-    },
-    {
-      "id": "ax-1797761343617-5erjb",
-      "mode": "tim",
-      "playerId": "tt-1797760951999-3ax1",
-      "targetPlayerId": "",
-      "name": "𝜮𝜾𝒊𝜶𝒔 🇪🇸࿐",
-      "tier": "VIP",
-      "slot": "P1",
-      "dest": "out",
-      "reason": "kalah_habis",
-      "detail": "Kalah vs {Naro x KingsNICEE}, match habis",
-      "level": "danger",
-      "ts": 1797761343617
-    },
-    {
-      "id": "ax-1797761512484-twj8k",
-      "mode": "tim",
-      "playerId": "tt-1797761349997-v4rj",
-      "targetPlayerId": "",
-      "name": "𝜮𝜾𝒊𝜶𝒔 🇪🇸࿐",
-      "tier": "VIP",
-      "slot": "P2",
-      "dest": "out",
-      "reason": "kalah_habis",
-      "detail": "Kalah vs {Naro x KingsNICEE}, match habis",
-      "level": "danger",
-      "ts": 1797761512484
-    },
-    {
-      "id": "ax-1797761678764-phq3k",
-      "mode": "tim",
-      "playerId": "tt-1797761523156-w6hv",
-      "targetPlayerId": "",
-      "name": "𝜮𝜾𝒊𝜶𝒔 🇪🇸࿐",
-      "tier": "VIP",
-      "slot": "P2",
-      "dest": "out",
-      "reason": "kalah_habis",
-      "detail": "Kalah vs {Naro x KingsNICEE}, match habis",
-      "level": "danger",
-      "ts": 1797761678764
-    },
-    {
-      "id": "ax-1797761849439-n5u80",
-      "mode": "tim",
-      "playerId": "tt-1797761688734-iags",
-      "targetPlayerId": "",
-      "name": "𝜮𝜾𝒊𝜶𝒔 🇪🇸࿐",
-      "tier": "VIP",
-      "slot": "P2",
-      "dest": "out",
-      "reason": "kalah_habis",
-      "detail": "Kalah vs {Naro x KingsNICEE}, match habis",
-      "level": "danger",
-      "ts": 1797761849439
-    },
-    {
-      "id": "ax-1797762055840-arua7",
-      "mode": "tim",
-      "playerId": "tt-1797761880943-yy8k",
-      "targetPlayerId": "",
-      "name": "𝜮𝜾𝒊𝜶𝒔 🇪🇸࿐",
-      "tier": "VIP",
-      "slot": "P2",
-      "dest": "out",
-      "reason": "kalah_habis",
-      "detail": "Kalah vs {Naro x KingsNICEE}, match habis",
-      "level": "danger",
-      "ts": 1797762055840
-    },
-    {
-      "id": "ax-1797762200281-nha7c",
-      "mode": "tim",
-      "playerId": "tt-1797762064574-aecq",
-      "targetPlayerId": "",
-      "name": "𝜮𝜾𝒊𝜶𝒔 🇪🇸࿐",
-      "tier": "VIP",
-      "slot": "P2",
-      "dest": "out",
-      "reason": "kalah_habis",
-      "detail": "Kalah vs {Naro x KingsNICEE}, match habis",
-      "level": "danger",
-      "ts": 1797762200281
+      "ts": 1797946023134
     }
   ],
   "topGiftConfig": {
@@ -1049,12 +1179,13 @@
       "key": "id:hervandisipada",
       "name": "Vandi",
       "tiktokId": "hervandisipada",
-      "allTime": 5,
+      "allTime": 7,
       "daily": {
         "2026-12-19": 4,
-        "2026-12-20": 1
+        "2026-12-20": 1,
+        "2026-12-22": 2
       },
-      "lastGiftAt": 1797729214925
+      "lastGiftAt": 1797945954958
     },
     "id:user550272842": {
       "key": "id:user550272842",
@@ -1091,12 +1222,14 @@
       "key": "id:qpabae",
       "name": "iSeeu",
       "tiktokId": "qpabae",
-      "allTime": 2,
+      "allTime": 4,
       "daily": {
         "2026-12-19": 1,
-        "2026-12-20": 1
+        "2026-12-20": 1,
+        "2026-12-21": 1,
+        "2026-12-22": 1
       },
-      "lastGiftAt": 1797732568644
+      "lastGiftAt": 1797944491709
     },
     "id:fansbyoncombat18": {
       "key": "id:fansbyoncombat18",
@@ -1152,31 +1285,56 @@
       "key": "id:eliass6117",
       "name": "𝜮𝜾𝒊𝜶𝒔 🇪🇸࿐",
       "tiktokId": "eliass6117",
-      "allTime": 210,
+      "allTime": 230,
       "daily": {
-        "2026-12-20": 210
+        "2026-12-20": 210,
+        "2026-12-22": 20
       },
-      "lastGiftAt": 1797762230236
+      "lastGiftAt": 1797943338609
     },
     "id:smiledaud_20": {
       "key": "id:smiledaud_20",
       "name": "Mail?",
       "tiktokId": "smiledaud_20",
-      "allTime": 1,
+      "allTime": 141,
       "daily": {
-        "2026-12-20": 1
+        "2026-12-20": 1,
+        "2026-12-21": 30
       },
-      "lastGiftAt": 1797754736198
+      "lastGiftAt": 1797860657876
     },
     "id:sbstnrj.lm": {
       "key": "id:sbstnrj.lm",
       "name": "Bukan siapaá²~",
       "tiktokId": "sbstnrj.lm",
-      "allTime": 52,
+      "allTime": 148,
       "daily": {
-        "2026-12-20": 52
+        "2026-12-20": 137,
+        "2026-12-22": 11
       },
-      "lastGiftAt": 1797760709256
+      "lastGiftAt": 1797944333389
+    },
+    "id:protokolkesehatan12": {
+      "key": "id:protokolkesehatan12",
+      "name": "BoBell CC",
+      "tiktokId": "protokolkesehatan12",
+      "allTime": 20,
+      "daily": {
+        "2026-12-20": 10,
+        "2026-12-22": 10
+      },
+      "lastGiftAt": 1797944173727
+    },
+    "id:bakulestehmanis_": {
+      "key": "id:bakulestehmanis_",
+      "name": "BAKULESTEHMANIS_",
+      "tiktokId": "bakulestehmanis_",
+      "allTime": 50,
+      "daily": {
+        "2026-12-21": 50
+      },
+      "lastGiftAt": 1797854568687
     }
-  }
+  },
+  "topWsDisplayLimit": 10
 }
