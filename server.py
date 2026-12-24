@@ -14,6 +14,7 @@ default_state = {
     "p2": None,
     "queue": [],
     "saved": [],
+    "tempStorage": [],
     "announcement": "",
     "topRecords": [
         {"rank": i, "name": "-", "char": "-", "ws": 0}
@@ -142,7 +143,7 @@ class KotHHandler(http.server.SimpleHTTPRequestHandler):
         elif self.path == '/' or self.path == '/admin':
             self.path = '/index.html'
         elif self.path == '/overlay':
-            self.path = '/overlay.html'
+            self.path = '/overlay-notepad-portrait.html'
 
         return super().do_GET()
 
@@ -182,7 +183,7 @@ def run():
     print("  👑 NARUTO STORM KOTH - LIVE OVERLAY & CONTROLLER SYSTEM")
     print("=" * 65)
     print("🎬 LINK OVERLAY UNTUK TIKTOK LIVE STUDIO (DI PC):")
-    print(f"   http://localhost:{PORT}/overlay.html")
+    print(f"   http://localhost:{PORT}/overlay-notepad-portrait.html")
     print()
     print("💻 LINK PANEL ADMIN DI PC (BROWSER PC):")
     print(f"   http://localhost:{PORT}")

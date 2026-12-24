@@ -10,7 +10,7 @@ Sistem Antrean & Overlay Interaktif untuk Live Streaming TikTok / YouTube / Twit
 2. Jendela server akan mendeteksi IP lokal komputer secara otomatis.
 3. Gunakan URL berikut:
    - **🎬 Link Overlay untuk TikTok Live Studio (Browser Source):**  
-     `http://localhost:8000/overlay.html`
+     `http://localhost:8000/overlay-notepad-portrait.html`
    - **💻 Link Panel Admin (Buka di PC):**  
      `http://localhost:8000`
    - **🏆 Admin Turnamen:** `http://localhost:8000/tournament.html`
@@ -66,29 +66,16 @@ Sistem Antrean & Overlay Interaktif untuk Live Streaming TikTok / YouTube / Twit
 
 1. Buka TikTok Live Studio.
 2. Klik **Tambah Sumber (Add Source)** $\rightarrow$ **Tautan / Web (Browser Source)**.
-3. Masukkan URL: `http://localhost:8000/overlay.html`
+3. Masukkan URL: `http://localhost:8000/overlay-notepad-portrait.html`
 4. Atur Resolusi Portrait:
    - **Lebar (Width):** `400`
-   - **Tinggi (Height):** `740` (atau `720` - `780`)
+   - **Tinggi (Height):** `720`
 5. Simpan dan letakkan overlay di pojok kanan bawah atau area kosong live stream Anda.
 
-### Overlay KotH Landscape (1280×536)
+### Overlay Info Pendaftaran Notepad (Landscape)
 
-1. Tambahkan browser source baru dengan URL `http://localhost:8000/overlay-landscape.html`.
-2. Atur ukuran source ke **1280 × 536**.
-3. `NOTE` dan `TOP WS` (beserta badge `MODE`) berada di paling atas, diikuti `ARENA` penuh di bawahnya, dan antrean terbagi 50% kiri (`SROBOT` dan `PIP`) dan 50% kanan (`FREE`).
-
-### Overlay Pengumuman Pendaftaran
-
-1. Tambahkan browser source baru dengan URL: `http://localhost:8000/announcement-overlay.html`.
-2. Atur ukuran source ke **400 × 740** seperti overlay KotH (atau sesuaikan antara 720–780 px).
-3. Pengumuman berisi cara daftar FREE/PIP/SROBOT, challenge WS10 = 10× PIP, dan daftar karakter yang scroll berulang otomatis.
-
-### Overlay Pengumuman Pendaftaran (Landscape 1280×536)
-
-1. Tambahkan browser source baru dengan URL: `http://localhost:8000/announcement-overlay-landscape.html`.
-2. Atur ukuran source ke **1280 × 536** agar sesuai ukuran optimal overlay.
-3. Versi landscape menampilkan cara daftar 3 baris 1 kolom (`FREE`, `PIP`, `SROBOT` dengan tarif otomatis mengikuti mode `SOLO` atau `TIM` yang dipilih di Panel Admin), daftar karakter PIP/SROBOT 1 kolom dengan auto-scroll vertikal (tahan 2 detik di awal, 2 detik di akhir, dan 2 detik setelah kembali ke awal), banner `CHAR DILARANG` tetap di bawah, serta ticker Sociabuzz/Donate selebar overlay di bagian bawah.
+1. Tambahkan browser source baru dengan URL: `http://localhost:8000/announcement-notepad-landscape.html`.
+2. Info pendaftaran menampilkan cara daftar FREE/PIP/SROBOT/FAN (tarif otomatis mengikuti mode `SOLO` atau `TIM`), daftar karakter PIP/SROBOT, `CHAR BANNED`, serta ticker Top Gift dan Donasi Sociabuzz.
 
 ### Overlay Turnamen (Lanskap 16:9)
 

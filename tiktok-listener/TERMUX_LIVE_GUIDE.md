@@ -80,11 +80,11 @@ Jika berhasil terhubung, akan muncul log seperti ini:
 
 | Perintah / Aksi Penonton | Cara Kerja Otomatis |
 |---|---|
-| **`free`** atau **`free [char]`** | Masuk antrean **FREE** (1 match). Jika nama sudah ada di antrean/tabungan, `free [char]` juga mengisi/mengganti karakter (tidak berlaku jika sudah di Arena). Wajib **Follow host** + **Tap-Tap/Like** saat daftar baru, boleh ikut ulang **15 menit** setelah kalah dari arena. Karakter terlarang/khusus PIP otomatis jadi `TBA`. |
-| **`fan`** | Klaim **1x PIP gratis per hari** khusus anggota **Fan Club** (love oren). Otomatis masuk antrean PIP atau menambah +1 match di antrean/tabungan PIP jika sudah terdaftar; untuk isi/ganti karakter gunakan `pip [char]`. |
-| **Kirim GiftC** | **Otomatis masuk antrean PIP** (tanpa perlu komen dulu). **SOLO:** 5C = 1 PIP. **TIM:** 10C = 1 PIP. Jika sudah ada di PIP, jumlah match otomatis bertambah (dilacak lewat `@username`, tampil pakai Nama TikTok). |
-| **`pip [char]`** | Mengisi atau mengganti karakter untuk pemain yang sudah berada di antrean/tabungan **PIP** (tidak berlaku jika sudah di Arena; alias lama `vip [char]` tetap diterima). |
-| **`sb`** atau **`sb [char]`** | Menukar **6 match PIP $\rightarrow$ 1 match SROBOT** (setara 30C SOLO / 60C TIM) secara otomatis jika match PIP mencukupi, atau mengisi/mengganti karakter jika sudah di antrean/tabungan **SROBOT** (tidak berlaku jika sudah di Arena). |
+| **`free`** atau **`free [char]`** | Masuk antrean **FREE** (1 match) jika karakter lengkap. Mode **TIM** wajib pakai pemisah **koma** (2 atau 3 char, misal: `free char1, char2, char3`). Jika belum isi char / format salah / karakter terlarang, masuk ke **Penyimpanan Sementara** sampai dilengkapi. Wajib **Follow host** + **Tap-Tap/Like** saat daftar baru, boleh ikut ulang **15 menit** setelah kalah dari arena. |
+| **`fan`** | Klaim **1x PIP gratis per hari** khusus anggota **Fan Club** (love oren). Sebelum mengisi karakter lengkap, match disimpan sinkron di **Tabungan** & **Penyimpanan Sementara**; setelah ketik `pip [char]` sesuai format, otomatis naik ke antrean PIP. |
+| **Kirim GiftC** | Match **PIP** otomatis dicatat (**SOLO:** 5C = 1 PIP, **TIM:** 10C = 1 PIP) dan disimpan sinkron di **Tabungan** & **Penyimpanan Sementara** jika belum mengisi char (jika sudah di antrean/tabungan, match bertambah). Dilacak lewat `@username`, tampil pakai Nama TikTok. |
+| **`pip [char]`** | Mengisi/melengkapi karakter pemain **PIP** (mode TIM wajib koma, misal `pip char1, char2, char3`). Jika pemain masih di **Tabungan & Penyimpanan Sementara**, setelah karakter lengkap otomatis naik ke **Match Queue** dan entri di Tabungan/Sementara dihapus. |
+| **`sb`** atau **`sb [char]`** | Menukar **6 match PIP $\rightarrow$ 1 match SROBOT** (setara 30C SOLO / 60C TIM) secara otomatis jika match PIP mencukupi. Jika char belum diisi/belum sesuai format, tersimpan sinkron di **Tabungan** & **Penyimpanan Sementara** sampai dilengkapi dengan `sb [char]` (mode TIM wajib comma). |
 
 ---
 
@@ -101,4 +101,4 @@ Di Termux, tekan tombol **`CTRL`** di keyboard bantu Termux lalu ketik **`c`** (
 - **Antrean tidak muncul di web**:
   1. Cek apakah nama room di web (`Room: ...`) sama persis dengan `--room hervandisipada` di Termux.
   2. Cek apakah badge di web sudah **`MQTT: Terhubung`** dan klik tombol **`Tes MQTT`**.
-  3. Buka **1 tab Panel Admin** saja; untuk OBS / TikTok Live Studio gunakan halaman overlay (`overlay.html` atau `overlay-landscape.html`).
+  3. Buka **1 tab Panel Admin** saja; untuk OBS / TikTok Live Studio gunakan halaman overlay (`overlay-notepad-portrait.html` dan `announcement-notepad-landscape.html`).

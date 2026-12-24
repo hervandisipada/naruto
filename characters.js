@@ -166,25 +166,19 @@ window.NARUTO_VIP_SROBOT_CHARACTERS = [
   "Guy PDS",
   "Hanzou",
   "Hashirama (Edo Tensei)",
-  "Ino (Kecil)",
-  "Kabuto Sage",
   "Kakashi DMS",
   "Kawaki",
   "Kiba (Semua)",
-  "Lee (Semua)",
-  "Madara",
+  "Lee",
+  "Lee (Boruto)",
   "Minato (Edo Tensei)",
   "Mitsuki",
-  "Raikage Ketiga",
-  "Rasa",
   "Sai (Semua)",
-  "Sarada (Kanan)",
   "Sasuke Kirin",
-  "Sasuke Mangekyo Sharingan",
   "Shisui"
 ];
 
-window.NARUTO_VIP_SROBOT_FREE_LOCKED_CHARACTERS = ["Sarada", "Kawaki", "Madara"];
+window.NARUTO_VIP_SROBOT_FREE_LOCKED_CHARACTERS = ["Kawaki"];
 window.NARUTO_BANNED_CHARACTERS = ["Konohamaru"];
 
 window.NARUTO_CHARACTER_RULES = (() => {
@@ -217,12 +211,10 @@ window.NARUTO_CHARACTER_RULES = (() => {
   const VIP_SROBOT_FAMILY_NAMES = new Set([
     'darui',
     'kiba',
-    'lee',
-    'rock lee',
     'sai'
   ]);
 
-  // Kombinasi alias karakter khusus VIP/SROBOT (disesuaikan dengan list NARUTO_CHARACTERS & NARUTO_VIP_SROBOT_CHARACTERS)
+  // Kombinasi alias karakter khusus PIP/SROBOT (disesuaikan dengan list NARUTO_CHARACTERS & NARUTO_VIP_SROBOT_CHARACTERS)
   const VIP_SROBOT_EXACT_ALIASES = new Set([
     // Darui (Semua)
     'darui', 'darui boruto', 'darui shippuden', 'darui perang', 'darui raikage', 'raikage darui', 'darui semua',
@@ -240,13 +232,6 @@ window.NARUTO_CHARACTER_RULES = (() => {
     'hashirama edo tensei', 'hashirama edo', 'hashirama et', 'hashirama edotensei',
     'senju hashirama edo', 'hashirama senju edo', 'hokage 1 edo', 'hokage pertama edo',
     'hasindo', 'hasido', 'hashido', 'hashi edo', 'hasi edo',
-    // Ino (Kecil)
-    'ino kecil', 'ino pts', 'ino kid', 'ino genin', 'ino young', 'ino child',
-    'inocil', 'ino cil', 'ino cilik', 'inokid',
-    // Kabuto Sage / Kabuto (Petapa)
-    'kabuto petapa', 'Kabuto Sage', 'kabuto 6 jalan', 'kabuto sage', 'kabuto sage mode',
-    'kabuto senin', 'kabuto sennin', 'kabuto dragon sage', 'kabuto rikudo', 'kabuto naga',
-    'kabuto sg', 'kbt sg', 'kabuto putih', 'kbt ptp', 'kabuto enam jalan',
     // Kakashi DMS / Kakashi (Dua Sharingan)
     'kakashi dua sharingan', 'kakashi 2 sharingan', 'kakashi double sharingan', 'kakashi dual sharingan',
     'kakashi dms', 'kakashi susanoo', 'kakashi susano', 'kakashi double ms', 'kakashi dual ms',
@@ -256,21 +241,9 @@ window.NARUTO_CHARACTER_RULES = (() => {
     'kawaki normal', 'kwk biasa', 'kwki biasa', 'kwaki biasa', 'kawaki bsa', 'kawakii', 'kawki',
     // Kiba (Semua)
     'kiba', 'kiba boruto', 'kiba kecil', 'kiba pts', 'kiba kid', 'kiba shippuden', 'kiba akamaru', 'kiba inuzuka', 'kiba semua',
-    // Lee (Semua)
-    'lee', 'lee boruto', 'lee kecil', 'lee pts', 'lee kid', 'lee shippuden', 'lee mabuk', 'lee drunken', 'lee semua',
-    'rock lee', 'rock lee boruto', 'rock lee kecil', 'rock lee shippuden', 'rock lee pts',
-    // Madara (Reinkarnasi / No Kipas - Edo Tensei Lepas tetap FREE)
-    'madara', 'madara uchiha', 'uchiha madara', 'mdr', 'madra', 'madara biasa', 'madara normal', 'mdr biasa',
-    'madara nopas', 'madara no kipas', 'mdr nopas', 'madra nopas', 'nopas', 'madara tanpa kipas',
-    'mdr no kipas', 'madra no kipas', 'no kipas', 'tanpa kipas', 'mdr tanpa kipas', 'madra tanpa kipas',
-    'madara gak kipas', 'madara gk kipas', 'madara ga kipas', 'madara tnp kipas',
-    'madara reinkarnasi', 'madara rein', 'mdr rein', 'madra reinkarnasi', 'madra rein', 'mdr reinkarnasi',
-    'madara reinkanasi', 'madra reinkanasi', 'madara reinkarnation', 'reinkarnasi',
-    'madara edo', 'madara edo tensei', 'mdr edo', 'madra edo', 'mdr edo tensei', 'madra edo tensei',
-    'madara et', 'mdr et', 'madra et', 'madara edotensei', 'madra edotensei', 'mdr edotensei',
-    'edo madara', 'madara edo biasa', 'madara edo nopas',
-    'madara uchiha nopas', 'madara uchiha no kipas', 'madara uchiha reinkarnasi',
-    'madara uchiha edo', 'madara uchiha edo tensei',
+    // Lee (Shippuden & Boruto - Lee Kecil tetap FREE)
+    'lee', 'lee boruto', 'lee shippuden', 'lee mabuk', 'lee drunken',
+    'rock lee', 'rock lee boruto', 'rock lee shippuden',
     // Minato (Edo Tensei)
     'minato edo tensei', 'minato edo', 'minato et', 'minato edotensei',
     'minato kcm', 'minato kurama', 'minato kyubi', 'minato jinchuriki', 'minato chakra kurama',
@@ -279,21 +252,10 @@ window.NARUTO_CHARACTER_RULES = (() => {
     // Mitsuki
     'mitsuki', 'mitsuki sage', 'mitsuki sage mode', 'mitsuki boruto', 'mitsuki ular',
     'mtski',
-    // Raikage Ketiga
-    'raikage ketiga', 'raikage 3', 'raikage ke 3', 'raikage ke3', 'raikage tiga',
-    '3rd raikage', 'third raikage', 'raikage iii', 'ay ketiga',
-    // Rasa
-    'rasa', 'rasa kazekage', 'rasa edo', 'kazekage 4', 'kazekage keempat', 'kazekage ke 4', '4th kazekage', 'fourth kazekage',
     // Sai (Semua)
     'sai', 'sai boruto', 'sai shippuden', 'sai yamanaka', 'sai semua',
-    // Sarada & Sarada (Kanan)
-    'sarada', 'sarada kanan', 'sarada right', 'sarada uchiha', 'uchiha sarada',
-    'saranan',
-    // Sasuke Kirin & Sasuke Mangekyo Sharingan
+    // Sasuke Kirin
     'kirin', 'sasuke kirin', 'saske kirin', 'ssk kirin', 'sasuke hebi kirin',
-    'sasuke mangekyo sharingan', 'sasuke mangekyou sharingan', 'sasuke mangekyo', 'sasuke mangekyou',
-    'sasuke ms', 'ssk ms', 'ssk dms', 'sasuke dms', 'sasuke mangekyou abadi', 'sasuke mangekyo abadi', 'sasuke ems',
-    'sasuke pertemuan lima kage', 'sasuke 5 kage', 'sasuke kage summit',
     // Shisui
     'shisui', 'shisui uchiha', 'uchiha shisui', 'sisui', 'shisui susanoo', 'shisui kotoamatsukami',
     'susi', 'sisu', 'susiu'

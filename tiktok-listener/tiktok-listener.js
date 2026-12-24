@@ -161,6 +161,7 @@ function isPlayerInFreeQueueOrSavedFromState(trackingId, displayName) {
 
   if (Array.isArray(modeState.queue) && modeState.queue.some(matchesFreePlayer)) return true;
   if (Array.isArray(modeState.saved) && modeState.saved.some(matchesFreePlayer)) return true;
+  if (Array.isArray(modeState.tempStorage) && modeState.tempStorage.some(matchesFreePlayer)) return true;
   return false;
 }
 

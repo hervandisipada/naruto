@@ -389,6 +389,19 @@
       background: rgba(255, 255, 255, .035);
     }
 
+    .np-char-guide {
+      flex: 0 0 auto;
+      padding: 3px 6px;
+      border: 1px solid rgba(255, 255, 255, .6);
+      border-radius: 4px;
+      background: rgba(255, 255, 255, .04);
+      font-size: calc(var(--uniform-body-size, 26px) * 0.92);
+      line-height: 1.15;
+      font-weight: 800;
+      text-align: center;
+      white-space: nowrap;
+    }
+
     .np-banned {
       flex: 0 0 auto;
       padding: 3px 6px;
@@ -514,7 +527,7 @@
         </div>
         <div class="np-sec-head np-top-char-head">
           <span>[CHAR PIP / SROBOT]</span>
-          <span id="char-count-badge">1/3</span>
+          <span id="char-count-badge">1/2</span>
         </div>
       </div>
 
@@ -588,23 +601,20 @@
               <li>Guy PDS / Malam</li>
               <li>Hanzou</li>
               <li>Hashirama Edo</li>
-              <li>Ino (Kecil)</li>
-              <li>Kabuto Sage</li>
               <li>Kakashi DMS</li>
               <li>Kawaki (Biasa)</li>
               <li>Kiba (Semua)</li>
-              <li>Lee (Semua)</li>
-              <li>Madara Nopas / Rein</li>
+              <li>Lee (PDS / Boruto)</li>
               <li>Minato (Edo Tensei)</li>
               <li>Mitsuki</li>
-              <li>Raikage Ketiga</li>
-              <li>Rasa (Kazekage 4)</li>
               <li>Sai (Semua)</li>
-              <li>Sarada (Kanan)</li>
               <li>Sasuke Kirin</li>
-              <li>Sasuke MSA</li>
               <li>Shisui</li>
             </ul>
+          </div>
+          <div class="np-char-guide">
+            <div>S=Skin ; C=Color ; U=Ulti</div>
+            <div>contoh: Itachi S2 U2</div>
           </div>
           <div class="np-banned">CHAR BANNED: KONOHAMARU</div>
         </section>
@@ -900,14 +910,14 @@
         tim: {
           label: 'MODE: TIM',
           tab: 'CARA_DAFTAR_TIM.txt',
-          freeCmd: 'FREE 3 nama karakter',
+          freeCmd: 'FREE 2/3 nama char',
           freeExample: 'Contoh: FREE Naruto, Sasuke, Sakura',
           fanCmd: 'FAN',
           vip: '1x = 10C / 2k',
-          vipCmd: 'PIP 3 nama karakter',
+          vipCmd: 'PIP 2/3 nama char',
           vipExample: 'Contoh: PIP Naruto, Sasuke, Sakura',
           srobot: '1x = 60C / 12k / 6x PIP',
-          srobotCmd: 'SB 3 nama karakter',
+          srobotCmd: 'SB 2/3 nama char',
           srobotExample: 'Contoh: SB Gaara, Shisui, Mitsuki'
         }
       };
@@ -930,6 +940,7 @@
       const leftCol = document.querySelector('.np-left-col');
       const rightCol = document.querySelector('.np-right-col');
       const secHeadEl = document.querySelector('.np-sec-head');
+      const guideEl = document.querySelector('.np-char-guide');
       const bannedEl = document.querySelector('.np-banned');
 
       const DEFAULT_FREE_COOLDOWN_MINUTES = 15;
@@ -953,6 +964,9 @@
             return false;
           }
           if (secHeadEl && secHeadEl.scrollWidth > secHeadEl.clientWidth + 1) {
+            return false;
+          }
+          if (guideEl && guideEl.scrollWidth > guideEl.clientWidth + 1) {
             return false;
           }
           if (bannedEl && bannedEl.scrollWidth > bannedEl.clientWidth + 1) {

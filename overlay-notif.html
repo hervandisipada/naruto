@@ -58,8 +58,8 @@
       display: grid;
       grid-template-rows: minmax(0, 1fr) auto;
       border: 0;
-      border-radius: 0;
-      background: transparent;
+      border-radius: 6px;
+      background: rgba(0, 0, 0, 0.4);
       box-shadow: none;
       overflow: hidden;
       opacity: 0;
@@ -310,10 +310,11 @@
         .replace(/\b0x\s+main\b/gi, 'match habis')
         .replace(/\b0x\b/gi, 'habis');
 
-      const getTierCmdPrompt = tier => {
-        if (tier === 'SROBOT') return 'SB nama karakter';
-        if (tier === 'PIP' || tier === 'VIP') return 'PIP nama karakter';
-        return 'FREE nama karakter';
+      const getTierCmdPrompt = (tier, mode = 'solo') => {
+        const isTim = mode === 'tim';
+        if (tier === 'SROBOT') return isTim ? 'sb char1, char2, char3' : 'SB nama karakter';
+        if (tier === 'PIP' || tier === 'VIP') return isTim ? 'pip char1, char2, char3' : 'PIP nama karakter';
+        return isTim ? 'free char1, char2, char3' : 'FREE nama karakter';
       };
 
       const levelForTier = tier => {
@@ -658,7 +659,7 @@
         const describeChar = (c, tier, loc) => {
           if (c !== 'TBA') return c;
           if (loc === 'queue' || loc === 'saved') {
-            return `ketik: ${getTierCmdPrompt(tier)}`;
+            return `ketik: ${getTierCmdPrompt(tier, modeKey)}`;
           }
           return 'belum pilih char';
         };
@@ -683,7 +684,7 @@
           const charText = formatCharText(np.char);
           const canFillCharInPlace = nextInfo.loc === 'queue' || nextInfo.loc === 'saved';
           const fillCharHint = (charText === 'TBA' && canFillCharInPlace)
-            ? ` • ketik: ${getTierCmdPrompt(tier)}`
+            ? ` • ketik: ${getTierCmdPrompt(tier, modeKey)}`
             : '';
 
           if (!oldInfo) {
@@ -728,7 +729,7 @@
                 if (!suppressedExitIds.has(id)) {
                   const dest = nextInfo.loc === 'saved' ? 'Tabungan' : `Antrean #${nextInfo.idx + 1}`;
                   const slotLabel = oldInfo.loc.toUpperCase();
-                  const charPrompt = charText === 'TBA' ? ` • ketik: ${getTierCmdPrompt(tier)}` : '';
+                  const charPrompt = charText === 'TBA' ? ` • ketik: ${getTierCmdPrompt(tier, modeKey)}` : '';
                   if (winnerInArena && (Number(np.ws) || 0) === 0 && formatCharText(np.char) === 'TBA') {
                     playerEvents.push({
                       category: 'KALAH',
@@ -786,7 +787,7 @@
                 playerEvents.push({
                   category: 'CHAR',
                   message: canFillCharInPlace
-                    ? `Char ${np.name} kosong • ketik: ${getTierCmdPrompt(tier)}${modeTag}`
+                    ? `Char ${np.name} kosong • ketik: ${getTierCmdPrompt(tier, modeKey)}${modeTag}`
                     : `Char ${np.name} belum dipilih${modeTag}`,
                   level: canFillCharInPlace ? levelForTier(tier) : 'info'
                 });
