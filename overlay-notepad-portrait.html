@@ -588,7 +588,13 @@
     }
 
     .np-qname {
+      flex: 0 0 auto;
       font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .np-qsep {
+      flex: 0 0 auto;
     }
 
     .np-qticket {
@@ -1441,23 +1447,33 @@
       }
     }
 
+    const MAX_QUEUE_NAME_CHARS = 12;
+
+    function truncateQueuePlayerName(name, maxChars = MAX_QUEUE_NAME_CHARS) {
+      const raw = String(name || '-').trim() || '-';
+      const segments = segmentEmojiText(raw);
+      if (segments.length <= maxChars) return raw;
+      return `${segments.slice(0, maxChars).join('').trimEnd()}..`;
+    }
+
     function createQueueRow(player, indexNumber) {
       const row = document.createElement('div');
       row.className = 'np-qrow';
+      const displayName = truncateQueuePlayerName(player.name, MAX_QUEUE_NAME_CHARS);
       row.innerHTML = `
         <div class="np-qleft">
           <span class="np-qidx">#${indexNumber}</span>
+          <span class="np-qname" title="${escapeHtml(player.name)}">${escapeHtml(displayName)}</span>
+          <span class="np-qsep">|</span>
           <div class="np-qmarquee">
             <div class="np-qtext">
-              <span class="np-qname">${escapeHtml(player.name)}</span>
-              <span>|</span>
               <span>${escapeHtml(formatChar(player.char))}</span>
             </div>
           </div>
         </div>
         <span class="np-qticket">${player.matchesLeft}</span>
       `;
-      applyEmojiToElement(row.querySelector('.np-qtext'));
+      applyEmojiToElement(row.querySelector('.np-qleft'));
       return row;
     }
 

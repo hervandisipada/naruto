@@ -129,7 +129,7 @@
     }
   ],
   "_clientId": "tt_bot_1795851863",
-  "_ts": 1798342574302,
+  "_ts": 1798345400506,
   "solo": {
     "p1": {
       "id": "tt-1797605973420-rbrg",
@@ -408,153 +408,21 @@
       "FREE": "TUTUP",
       "SROBOT": "AKTIF"
     },
-    "tempStorage": [
-      {
-        "id": "tmp-1798080657291-9lyn",
-        "name": "16",
-        "char": "-",
-        "matchesLeft": 1,
-        "ws": 0,
-        "type": "VIP",
-        "tempAt": 1797608523290,
-        "tempReason": "Belum isi char",
-        "tiktokId": "pajrii.1"
-      },
-      {
-        "id": "tmp-1798080657291-1305",
-        "name": "Anti gores",
-        "char": "-",
-        "matchesLeft": 5,
-        "ws": 0,
-        "type": "VIP",
-        "tempAt": 1795847131383,
-        "tempReason": "Belum isi char"
-      },
-      {
-        "id": "tmp-1798080657291-0xra",
-        "name": "Byy.",
-        "char": "-",
-        "matchesLeft": 7,
-        "ws": 0,
-        "type": "VIP",
-        "tempAt": 1796476658527,
-        "tempReason": "Belum isi char"
-      },
-      {
-        "id": "tmp-1798080657291-a58n",
-        "name": "Desyang",
-        "char": "-",
-        "matchesLeft": 10,
-        "ws": 0,
-        "type": "VIP",
-        "tempAt": 1794316804874,
-        "tempReason": "Belum isi char"
-      },
-      {
-        "id": "tmp-1798080657291-cmbi",
-        "name": "Dexv",
-        "char": "-",
-        "matchesLeft": 1,
-        "ws": 0,
-        "type": "VIP",
-        "tempAt": 1794315787831,
-        "tempReason": "Belum isi char"
-      },
-      {
-        "id": "tmp-1798080657291-esu5",
-        "name": "Freqqy",
-        "char": "-",
-        "matchesLeft": 2,
-        "ws": 0,
-        "type": "VIP",
-        "tempAt": 1794474281688,
-        "tempReason": "Belum isi char"
-      },
-      {
-        "id": "tmp-1798080657291-2evk",
-        "name": "Ini yg ori",
-        "char": "-",
-        "matchesLeft": 1,
-        "ws": 0,
-        "type": "VIP",
-        "tempAt": 1794832738965,
-        "tempReason": "Belum isi char"
-      },
-      {
-        "id": "tmp-1798080657291-fgxw",
-        "name": "Kaaaa",
-        "char": "-",
-        "matchesLeft": 1,
-        "ws": 0,
-        "type": "VIP",
-        "tempAt": 1796047550911,
-        "tempReason": "Belum isi char"
-      },
-      {
-        "id": "tmp-1798080657291-qxtr",
-        "name": "Ndy",
-        "char": "-",
-        "matchesLeft": 4,
-        "ws": 0,
-        "type": "VIP",
-        "tempAt": 1794310961321,
-        "tempReason": "Belum isi char"
-      },
-      {
-        "id": "tmp-1798080657291-v19i",
-        "name": "shanz",
-        "char": "-",
-        "matchesLeft": 2,
-        "ws": 0,
-        "type": "VIP",
-        "tempAt": 1795848531520,
-        "tempReason": "Belum isi char"
-      },
-      {
-        "id": "tmp-1798080657291-ienv",
-        "name": "Shougo",
-        "char": "-",
-        "matchesLeft": 1,
-        "ws": 0,
-        "type": "VIP",
-        "tempAt": 1796048727800,
-        "tempReason": "Belum isi char"
-      },
-      {
-        "id": "tmp-1798080657291-51wc",
-        "name": "Yayaa",
-        "char": "-",
-        "matchesLeft": 2,
-        "ws": 0,
-        "type": "VIP",
-        "tempAt": 1794729531721,
-        "tempReason": "Belum isi char"
-      },
-      {
-        "id": "tmp-1798080657291-ye7g",
-        "name": "ମେଟଜୁ",
-        "char": "-",
-        "matchesLeft": 4,
-        "ws": 0,
-        "type": "VIP",
-        "tempAt": 1797511340726,
-        "tempReason": "Belum isi char",
-        "tiktokId": "mettzz67"
-      }
-    ]
+    "tempStorage": []
   },
   "tim": {
-    "p1": {
-      "id": "1798342491570",
-      "name": "{Naro x Kings}",
-      "char": "1, 1, 1",
-      "matchesLeft": 0,
-      "ws": 1,
-      "type": "FREE",
-      "queueOrder": 1798342491570
-    },
+    "p1": null,
     "p2": null,
     "queue": [
+      {
+        "id": "1798342528050",
+        "name": "'SLW`~NASYWAD™",
+        "char": "a, a, a",
+        "matchesLeft": 1,
+        "ws": 0,
+        "type": "FREE",
+        "queueOrder": 1798342528050
+      },
       {
         "id": "1798342539032",
         "name": "7",
@@ -574,13 +442,13 @@
         "queueOrder": 1798342574302
       },
       {
-        "id": "1798342528050",
-        "name": "'SLW`~NASYWAD™",
-        "char": "a, a, a",
+        "id": "1798342491570",
+        "name": "{Naro x Kings}",
+        "char": "naruto, sasuke, sakura",
         "matchesLeft": 1,
-        "ws": 0,
+        "ws": 1,
         "type": "FREE",
-        "queueOrder": 1798342528050
+        "queueOrder": 1798345400506
       }
     ],
     "saved": [
@@ -687,47 +555,14 @@
       "char": "Lee pds, guymalam, hanzou",
       "ws": 16
     },
-    "vipConsecutiveCount": 0,
+    "vipConsecutiveCount": 3,
     "tierStatus": {
       "SROBOT": "AKTIF",
       "VIP": "AKTIF",
       "FREE": "AKTIF"
     },
     "freeAutoClosed": false,
-    "tempStorage": [
-      {
-        "id": "tmp-1798080657291-0kij",
-        "name": "abczed",
-        "char": "-",
-        "matchesLeft": 1,
-        "ws": 0,
-        "type": "VIP",
-        "tempAt": 1796449606994,
-        "tempReason": "Belum isi char"
-      },
-      {
-        "id": "tmp-1798080657291-89yu",
-        "name": "Herz",
-        "char": "TBA",
-        "matchesLeft": 1,
-        "ws": 0,
-        "type": "VIP",
-        "tempAt": 1797750995048,
-        "tempReason": "Belum isi char",
-        "tiktokId": "herz1209"
-      },
-      {
-        "id": "tmp-1798080657291-2ur5",
-        "name": "Vandi",
-        "char": "TBA",
-        "matchesLeft": 1,
-        "ws": 0,
-        "type": "VIP",
-        "tempAt": 1798031659710,
-        "tempReason": "Belum isi char",
-        "tiktokId": "hervandisipada"
-      }
-    ]
+    "tempStorage": []
   },
   "mode": "tim",
   "announcement": "",
@@ -1139,20 +974,6 @@
   ],
   "arenaExitEvents": [
     {
-      "id": "ax-1798041742100-wpdvl",
-      "mode": "tim",
-      "playerId": "tt-1798039978702-tn3w",
-      "targetPlayerId": "",
-      "name": "𝜮𝜾𝒊𝜶𝒔 🇪🇸࿐",
-      "tier": "PIP",
-      "slot": "P2",
-      "dest": "out",
-      "reason": "kalah_habis",
-      "detail": "Kalah vs BAKULESTEHMANIS_, match habis",
-      "level": "danger",
-      "ts": 1798041742100
-    },
-    {
       "id": "ax-1798041896500-k0k2u",
       "mode": "tim",
       "playerId": "tt-1798038804304-e9vq",
@@ -1305,6 +1126,20 @@
       "detail": "Kalah vs {Naro x Kings}",
       "level": "danger",
       "ts": 1798342574302
+    },
+    {
+      "id": "ax-1798345400506-ldpfx",
+      "mode": "tim",
+      "playerId": "1798342491570",
+      "targetPlayerId": "",
+      "name": "{Naro x Kings}",
+      "tier": "FREE",
+      "slot": "P1",
+      "dest": "queue",
+      "reason": "turun_admin",
+      "detail": "Diturunkan admin",
+      "level": "warn",
+      "ts": 1798345400506
     }
   ],
   "topGiftConfig": {
@@ -1544,5 +1379,6 @@
       "lastGiftAt": 1798041356844
     }
   },
-  "topWsDisplayLimit": 5
+  "topWsDisplayLimit": 5,
+  "giftThankEvents": []
 }
