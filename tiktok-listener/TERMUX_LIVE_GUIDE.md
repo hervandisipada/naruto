@@ -52,7 +52,7 @@ Jika berhasil terhubung, akan muncul log seperti ini:
 ```text
 [MQTT] Terhubung!
 [TikTok] Terhubung ke @herzg1209 (Room ID: ...)
-[INFO] Mode: SOLO (Gift 5C = 1 PIP, 6 PIP = 1 SROBOT/30C) | Cmd: free, fan, pip (alias: vip), sb | Follow=YA, MinLike=1, Cooldown=30s
+[INFO] Mode: SOLO (Gift 5C = 1 PIP, 6 PIP = 1 SROBOT/30C) | Cmd: mbg/free, fan, pip (alias: vip), sb | Follow=YA, MinLike=0, Cooldown=0s
 ```
 
 > **Catatan:** Jika dijalankan sesaat sebelum Live dimulai, script akan otomatis mencoba menyambung ulang setiap 12 detik sampai Live terdeteksi aktif.
@@ -61,17 +61,13 @@ Jika berhasil terhubung, akan muncul log seperti ini:
 
 ## 3. Opsi Tambahan Saat Menjalankan Script
 
-- **Ubah minimal tap-tap/like untuk `free`** (misal wajib minimal 10 like):
+- **Ubah cooldown anti-spam `mbg`/`free`** (default `0` detik, misal 30 detik per user):
   ```bash
-  node tiktok-listener.js --user herzg1209 --room hervandisipada --min-likes 10
-  ```
-- **Ubah cooldown anti-spam `free`** (misal 45 detik per user):
-  ```bash
-  node tiktok-listener.js --user herzg1209 --room hervandisipada --cooldown 45
+  node tiktok-listener.js --user herzg1209 --room hervandisipada --cooldown 30
   ```
 - **Mode tes di live akun lain tanpa wajib follow host:**
   ```bash
-  node tiktok-listener.js --user username_lain --room hervandisipada --require-follow false --min-likes 1
+  node tiktok-listener.js --user username_lain --room hervandisipada --require-follow false
   ```
 
 ---
@@ -80,11 +76,11 @@ Jika berhasil terhubung, akan muncul log seperti ini:
 
 | Perintah / Aksi Penonton | Cara Kerja Otomatis |
 |---|---|
-| **`free`** atau **`free [char]`** | Masuk antrean **FREE** (1 match) jika karakter lengkap. Mode **TIM** wajib pakai pemisah **koma** (2 atau 3 char, misal: `free char1, char2, char3`). Jika belum isi char / format salah / karakter terlarang, masuk ke **Penyimpanan Sementara** sampai dilengkapi. Wajib **Follow host** + **Tap-Tap/Like** saat daftar baru, boleh ikut ulang **15 menit** setelah kalah dari arena. |
-| **`fan`** | Klaim **1x PIP gratis per hari** khusus anggota **Fan Club** (love oren). Sebelum mengisi karakter lengkap, match disimpan sinkron di **Tabungan** & **Penyimpanan Sementara**; setelah ketik `pip [char]` sesuai format, otomatis naik ke antrean PIP. |
-| **Kirim GiftC** | Match **PIP** otomatis dicatat (**SOLO:** 5C = 1 PIP, **TIM:** 10C = 1 PIP) dan disimpan sinkron di **Tabungan** & **Penyimpanan Sementara** jika belum mengisi char (jika sudah di antrean/tabungan, match bertambah). Dilacak lewat `@username`, tampil pakai Nama TikTok. |
-| **`pip [char]`** | Mengisi/melengkapi karakter pemain **PIP** (mode TIM wajib koma, misal `pip char1, char2, char3`). Jika pemain masih di **Tabungan & Penyimpanan Sementara**, setelah karakter lengkap otomatis naik ke **Match Queue** dan entri di Tabungan/Sementara dihapus. |
-| **`sb`** atau **`sb [char]`** | Menukar **6 match PIP $\rightarrow$ 1 match SROBOT** (setara 30C SOLO / 60C TIM) secara otomatis jika match PIP mencukupi. Jika char belum diisi/belum sesuai format, tersimpan sinkron di **Tabungan** & **Penyimpanan Sementara** sampai dilengkapi dengan `sb [char]` (mode TIM wajib comma). |
+| **`mbg` / `free`** atau **`mbg [char]` / `free [char]`** | Masuk antrean **MBG / FREE** (1 match) jika karakter lengkap. Mode **TIM** wajib pakai pemisah **koma** (2 atau 3 char, misal: `mbg char1, char2, char3`). Jika belum isi char / format salah / karakter terlarang, masuk ke **Waitlist** sampai dilengkapi. Wajib **Follow host** saat daftar baru (MinLike permanen `0`), boleh ikut ulang **15 menit** setelah kalah dari arena. |
+| **`fan`** | Klaim **1x PIP gratis per hari** khusus anggota **Fan Club** (love oren). Sebelum mengisi karakter lengkap, match disimpan di **Tabungan**; setelah ketik `pip [char]` sesuai format, otomatis naik ke antrean PIP. |
+| **Kirim GiftC** | Match **PIP** otomatis dicatat (**SOLO:** 5C = 1 PIP, **TIM:** 10C = 1 PIP) dan disimpan di **Tabungan** jika belum mengisi char (jika sudah di antrean/tabungan, match bertambah). Dilacak lewat `@username`, tampil pakai Nama TikTok. |
+| **`pip [char]`** | Mengisi/melengkapi karakter pemain **PIP** (mode TIM wajib koma, misal `pip char1, char2, char3`). Jika pemain masih di **Tabungan**, setelah karakter lengkap otomatis naik ke **Match Queue** dan entri di Tabungan dihapus. |
+| **`sb`** atau **`sb [char]`** | Menukar **6 match PIP $\rightarrow$ 1 match SROBOT** (setara 30C SOLO / 60C TIM) secara otomatis jika match PIP mencukupi. Jika char belum diisi/belum sesuai format, tersimpan di **Tabungan** sampai dilengkapi dengan `sb [char]` (mode TIM wajib comma). |
 
 ---
 

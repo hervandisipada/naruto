@@ -3,15 +3,15 @@ import * as tiktokConnector from 'tiktok-live-connector';
 
 /**
  * Konfigurasi Utama (ubah sesuai kebutuhan atau gunakan ENV / CLI flag):
- *   node tiktok-listener.js --user herzg1209 --room hervandisipada --cooldown 30 --require-follow true --min-likes 1
+ *   node tiktok-listener.js --user herzg1209 --room hervandisipada --cooldown 0 --require-follow true
  */
 const DEFAULT_TIKTOK_USERNAME = 'herzg1209'; // Ganti dengan username TikTok yang sedang LIVE (tanpa @)
 const DEFAULT_STREAM_KEY = 'hervandisipada'; // Harus sama dengan ?room= / ?key= di web
 const DEFAULT_MQTT_BROKER = 'wss://broker.emqx.io:8084/mqtt';
-const DEFAULT_COOLDOWN_SEC = 30;             // Cooldown anti-spam untuk perintah FREE (free)
+const DEFAULT_COOLDOWN_SEC = 0;              // Cooldown default 0 detik untuk perintah MBG/FREE
 const PREFER_UNIQUE_ID = false;              // false: tampilkan Nama TikTok (nickname) di antrean; tracking tetap pakai @username (uniqueId)
-const DEFAULT_REQUIRE_FOLLOW = true;         // true: wajib follow host untuk FREE
-const DEFAULT_MIN_LIKES = 1;                 // Minimal tap-tap/like untuk FREE (0 = tidak wajib like)
+const DEFAULT_REQUIRE_FOLLOW = true;         // true: wajib follow host untuk MBG/FREE
+const DEFAULT_MIN_LIKES = 0;                 // Permanen 0 (tidak wajib tap-tap/like untuk MBG/FREE)
 
 // HargaC per 1x PIP sesuai announcement-overlay-landscape.html
 // (SROBOT = 6x match PIP: SOLO 30C, TIM 60C; konversi ditangani oleh web saat viewer ketik SROBOT)
@@ -57,10 +57,11 @@ const STREAM_KEY = String(cli.room || process.env.KOTH_ROOM || DEFAULT_STREAM_KE
 const MQTT_BROKER = String(cli.broker || process.env.MQTT_BROKER || DEFAULT_MQTT_BROKER).trim();
 const MQTT_STATE_TOPIC = `koth/naruto/${STREAM_KEY}`;
 const MQTT_JOIN_TOPIC = `${MQTT_STATE_TOPIC}/tiktok-join`;
-const COOLDOWN_SECONDS = Math.max(1, Number(cli.cooldown || process.env.JOIN_COOLDOWN_SEC || DEFAULT_COOLDOWN_SEC) || 30);
+const rawCooldownSec = Number(cli.cooldown ?? process.env.JOIN_COOLDOWN_SEC ?? DEFAULT_COOLDOWN_SEC);
+const COOLDOWN_SECONDS = Number.isFinite(rawCooldownSec) ? Math.max(0, rawCooldownSec) : DEFAULT_COOLDOWN_SEC;
 const COOLDOWN_MS = COOLDOWN_SECONDS * 1000;
 const REQUIRE_FOLLOW = parseBoolFlag(cli['require-follow'] ?? process.env.REQUIRE_FOLLOW, DEFAULT_REQUIRE_FOLLOW);
-const MIN_LIKES_REQUIRED = Math.max(0, Number(cli['min-likes'] ?? process.env.MIN_LIKES ?? DEFAULT_MIN_LIKES) || 0);
+const MIN_LIKES_REQUIRED = 0; // Permanen 0: tidak wajib like/tap-tap
 const RECONNECT_DELAY_MS = 12000;
 
 if (!TIKTOK_USERNAME) {
@@ -603,7 +604,7 @@ function parseChatCommand(comment) {
     return { action: 'fan_claim', char: '' };
   }
 
-  const freeMatch = comment.match(/^free(?:\s+([\s\S]+))?$/i);
+  const freeMatch = comment.match(/^(?:free|mbg)(?:\s+([\s\S]+))?$/i);
   if (freeMatch) {
     return { action: 'free_join', char: cleanText(freeMatch[1] || '', 120) };
   }
@@ -780,7 +781,7 @@ function handleChatMessage(data) {
     userLastFreeHadNoChar.get(trackingId) === true ||
     (lastChar !== undefined ? lastChar !== normalizedChar : isInFreeQueueOrSaved)
   );
-  if (remainingMs > 0 && !isFollowUpCharFillOrChange) {
+  if (COOLDOWN_MS > 0 && remainingMs > 0 && !isFollowUpCharFillOrChange) {
     const secLeft = Math.ceil(remainingMs / 1000);
     console.log(`[COOLDOWN] ${displayName} (@${uniqueId || trackingId}) diabaikan (sisa ${secLeft}d)`);
     return;
@@ -863,7 +864,7 @@ async function connectTikTok() {
     const vipPrice = MODE_VIP_COIN_PRICES[currentGameMode] || MODE_VIP_COIN_PRICES.solo;
     console.log(`[TikTok] Terhubung ke @${TIKTOK_USERNAME} (Room ID: ${state?.roomId || '-'})`);
     console.log(
-      `[INFO] Mode: ${currentGameMode.toUpperCase()} (Gift ${vipPrice}C = 1 PIP, 6 PIP = 1 SROBOT/${vipPrice * 6}C) | Cmd: free, fan, pip (alias: vip), sb | Follow=${REQUIRE_FOLLOW ? 'YA' : 'TIDAK'}, MinLike=${MIN_LIKES_REQUIRED}, Cooldown=${COOLDOWN_SECONDS}s | TopGift=${IS_TOP_GIFT_ALLOWED_HOST ? 'AKTIF' : 'OFF (bukan herzg1209/herz1209)'}`
+      `[INFO] Mode: ${currentGameMode.toUpperCase()} (Gift ${vipPrice}C = 1 PIP, 6 PIP = 1 SROBOT/${vipPrice * 6}C) | Cmd: mbg/free, fan, pip (alias: vip), sb | Follow=${REQUIRE_FOLLOW ? 'YA' : 'TIDAK'}, MinLike=${MIN_LIKES_REQUIRED}, Cooldown=${COOLDOWN_SECONDS}s | TopGift=${IS_TOP_GIFT_ALLOWED_HOST ? 'AKTIF' : 'OFF (bukan herzg1209/herz1209)'}`
     );
   } catch (err) {
     const retryMs = extractRetryAfterMs(err) || pendingRateLimitMs;

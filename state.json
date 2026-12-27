@@ -129,7 +129,7 @@
     }
   ],
   "_clientId": "tt_bot_1795851863",
-  "_ts": 1798080657380,
+  "_ts": 1798342574302,
   "solo": {
     "p1": {
       "id": "tt-1797605973420-rbrg",
@@ -545,17 +545,44 @@
   },
   "tim": {
     "p1": {
-      "id": "fan-1798041713541-eine",
-      "name": "pp peot",
-      "char": "Mindo kilat shisui",
+      "id": "1798342491570",
+      "name": "{Naro x Kings}",
+      "char": "1, 1, 1",
       "matchesLeft": 0,
-      "ws": 3,
-      "type": "VIP",
-      "tiktokId": "rah.mat512",
-      "queueOrder": 1798041713541
+      "ws": 1,
+      "type": "FREE",
+      "queueOrder": 1798342491570
     },
     "p2": null,
-    "queue": [],
+    "queue": [
+      {
+        "id": "1798342539032",
+        "name": "7",
+        "char": "a, a, a",
+        "matchesLeft": 7,
+        "ws": 0,
+        "type": "VIP",
+        "queueOrder": 1798342539032
+      },
+      {
+        "id": "1798342394008",
+        "name": "-Shanz-",
+        "char": "-",
+        "matchesLeft": 1,
+        "ws": 0,
+        "type": "VIP",
+        "queueOrder": 1798342574302
+      },
+      {
+        "id": "1798342528050",
+        "name": "'SLW`~NASYWAD™",
+        "char": "a, a, a",
+        "matchesLeft": 1,
+        "ws": 0,
+        "type": "FREE",
+        "queueOrder": 1798342528050
+      }
+    ],
     "saved": [
       {
         "id": "1796447148364",
@@ -660,11 +687,11 @@
       "char": "Lee pds, guymalam, hanzou",
       "ws": 16
     },
-    "vipConsecutiveCount": 3,
+    "vipConsecutiveCount": 0,
     "tierStatus": {
       "SROBOT": "AKTIF",
       "VIP": "AKTIF",
-      "FREE": "TUTUP"
+      "FREE": "AKTIF"
     },
     "freeAutoClosed": false,
     "tempStorage": [
@@ -795,6 +822,7 @@
     "💤💤",
     "🥉",
     "₳ʀɎ₳ Ӿ 𝙂𝘼𝙈𝙀",
+    "7",
     "16",
     "A$0H0\"25",
     "abczed",
@@ -1111,104 +1139,6 @@
   ],
   "arenaExitEvents": [
     {
-      "id": "ax-1798040587565-k2id9",
-      "mode": "tim",
-      "playerId": "tt-1798039978702-tn3w",
-      "targetPlayerId": "",
-      "name": "𝜮𝜾𝒊𝜶𝒔 🇪🇸࿐",
-      "tier": "PIP",
-      "slot": "P2",
-      "dest": "queue",
-      "reason": "kalah",
-      "detail": "Kalah vs Mail?",
-      "level": "danger",
-      "ts": 1798040587565
-    },
-    {
-      "id": "ax-1798040771646-2l2n4",
-      "mode": "tim",
-      "playerId": "tt-1798037578228-xeuz",
-      "targetPlayerId": "",
-      "name": "Mail?",
-      "tier": "PIP",
-      "slot": "P1",
-      "dest": "queue",
-      "reason": "kalah",
-      "detail": "Kalah vs TRYOUTTT",
-      "level": "danger",
-      "ts": 1798040771646
-    },
-    {
-      "id": "ax-1798040925515-rgxfg",
-      "mode": "tim",
-      "playerId": "tt-1798038244122-5v1d",
-      "targetPlayerId": "",
-      "name": "AMAT GEREJA✝️",
-      "tier": "FREE",
-      "slot": "P2",
-      "dest": "out",
-      "reason": "kalah_habis",
-      "detail": "Kalah vs TRYOUTTT, match habis",
-      "level": "danger",
-      "ts": 1798040925515
-    },
-    {
-      "id": "ax-1798041226270-dxgg8",
-      "mode": "tim",
-      "playerId": "fan-1798039979473-bt8w",
-      "targetPlayerId": "",
-      "name": "TRYOUTTT",
-      "tier": "PIP",
-      "slot": "P1",
-      "dest": "out",
-      "reason": "kalah_habis",
-      "detail": "Kalah vs BAKULESTEHMANIS_, match habis",
-      "level": "danger",
-      "ts": 1798041226270
-    },
-    {
-      "id": "ax-1798041348904-hwl2q",
-      "mode": "tim",
-      "playerId": "tt-1798039978702-tn3w",
-      "targetPlayerId": "",
-      "name": "𝜮𝜾𝒊𝜶𝒔 🇪🇸࿐",
-      "tier": "PIP",
-      "slot": "P2",
-      "dest": "queue",
-      "reason": "kalah",
-      "detail": "Kalah vs BAKULESTEHMANIS_",
-      "level": "danger",
-      "ts": 1798041348904
-    },
-    {
-      "id": "ax-1798041457446-sul49",
-      "mode": "tim",
-      "playerId": "tt-1798037578228-xeuz",
-      "targetPlayerId": "",
-      "name": "Mail?",
-      "tier": "PIP",
-      "slot": "P2",
-      "dest": "out",
-      "reason": "kalah_habis",
-      "detail": "Kalah vs BAKULESTEHMANIS_, match habis",
-      "level": "danger",
-      "ts": 1798041457446
-    },
-    {
-      "id": "ax-1798041605265-fxga3",
-      "mode": "tim",
-      "playerId": "tt-1798038598642-sgn6",
-      "targetPlayerId": "",
-      "name": "Uchiha Jokowi",
-      "tier": "FREE",
-      "slot": "P2",
-      "dest": "out",
-      "reason": "kalah_habis",
-      "detail": "Kalah vs BAKULESTEHMANIS_, match habis",
-      "level": "danger",
-      "ts": 1798041605265
-    },
-    {
       "id": "ax-1798041742100-wpdvl",
       "mode": "tim",
       "playerId": "tt-1798039978702-tn3w",
@@ -1277,6 +1207,104 @@
       "detail": "Kalah vs pp peot, match habis",
       "level": "danger",
       "ts": 1798042420831
+    },
+    {
+      "id": "ax-1798342421509-5accg",
+      "mode": "tim",
+      "playerId": "fan-1798041713541-eine",
+      "targetPlayerId": "",
+      "name": "pp peot",
+      "tier": "PIP",
+      "slot": "P1",
+      "dest": "out",
+      "reason": "kalah_habis",
+      "detail": "Kalah vs _lalhann_, match habis",
+      "level": "danger",
+      "ts": 1798342421509
+    },
+    {
+      "id": "ax-1798342431842-yd6sx",
+      "mode": "tim",
+      "playerId": "1798342040591",
+      "targetPlayerId": "",
+      "name": "_lalhann_",
+      "tier": "FREE",
+      "slot": "P1",
+      "dest": "out",
+      "reason": "kalah_habis",
+      "detail": "Kalah vs -Shanz-, match habis",
+      "level": "danger",
+      "ts": 1798342431842
+    },
+    {
+      "id": "ax-1798342446193-u7e1o",
+      "mode": "tim",
+      "playerId": "1798342394008",
+      "targetPlayerId": "",
+      "name": "-Shanz-",
+      "tier": "PIP",
+      "slot": "P1",
+      "dest": "queue",
+      "reason": "kalah",
+      "detail": "Kalah vs .",
+      "level": "danger",
+      "ts": 1798342446193
+    },
+    {
+      "id": "ax-1798342455011-14u62",
+      "mode": "tim",
+      "playerId": "1798342394008",
+      "targetPlayerId": "",
+      "name": "-Shanz-",
+      "tier": "PIP",
+      "slot": "P2",
+      "dest": "queue",
+      "reason": "kalah",
+      "detail": "Kalah vs .",
+      "level": "danger",
+      "ts": 1798342455011
+    },
+    {
+      "id": "ax-1798342460340-91860",
+      "mode": "tim",
+      "playerId": "1798342394008",
+      "targetPlayerId": "",
+      "name": "-Shanz-",
+      "tier": "PIP",
+      "slot": "P2",
+      "dest": "queue",
+      "reason": "kalah",
+      "detail": "Kalah vs .",
+      "level": "danger",
+      "ts": 1798342460340
+    },
+    {
+      "id": "ax-1798342472479-bydf6",
+      "mode": "tim",
+      "playerId": "1798342408296",
+      "targetPlayerId": "",
+      "name": ".",
+      "tier": "FREE",
+      "slot": "P1",
+      "dest": "out",
+      "reason": "kalah_habis",
+      "detail": "Kalah vs -Shanz-, match habis",
+      "level": "danger",
+      "ts": 1798342472479
+    },
+    {
+      "id": "ax-1798342574302-7c2r0",
+      "mode": "tim",
+      "playerId": "1798342394008",
+      "targetPlayerId": "",
+      "name": "-Shanz-",
+      "tier": "PIP",
+      "slot": "P1",
+      "dest": "queue",
+      "reason": "kalah",
+      "detail": "Kalah vs {Naro x Kings}",
+      "level": "danger",
+      "ts": 1798342574302
     }
   ],
   "topGiftConfig": {

@@ -421,6 +421,73 @@
       line-height: 1.1;
     }
 
+    /* QUEUE TURN PROGRESS DOTS (3:1 PIP & MBG) */
+    .np-sec-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex: 0 0 auto;
+    }
+
+    .np-turn-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .np-turn-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+      flex: 0 0 auto;
+      border: 1.5px solid rgba(255, 255, 255, 0.45);
+      background: transparent;
+      transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .np-turn-dot.pip {
+      border-color: rgba(253, 224, 71, 0.5);
+    }
+
+    .np-turn-dot.pip.is-next {
+      border-color: #fde047;
+      box-shadow: 0 0 4px rgba(253, 224, 71, 0.55);
+    }
+
+    .np-turn-dot.pip.is-filled {
+      border-color: #fde047;
+      background: #fde047;
+      box-shadow: 0 0 6px rgba(251, 191, 36, 0.75);
+    }
+
+    .np-turn-dot.free {
+      border-color: rgba(74, 222, 128, 0.5);
+    }
+
+    .np-turn-dot.free.is-next {
+      border-color: #4ade80;
+      box-shadow: 0 0 5px rgba(74, 222, 128, 0.65);
+    }
+
+    .np-turn-dot.free.is-filled {
+      border-color: #4ade80;
+      background: #4ade80;
+      box-shadow: 0 0 7px rgba(74, 222, 128, 0.9);
+      animation: npFreeTurnPulse 1.3s ease-in-out infinite;
+    }
+
+    @keyframes npFreeTurnPulse {
+      0%, 100% {
+        transform: scale(1);
+        box-shadow: 0 0 6px rgba(74, 222, 128, 0.85);
+      }
+      50% {
+        transform: scale(1.14);
+        box-shadow: 0 0 10px rgba(74, 222, 128, 1);
+      }
+    }
+
     /* QUEUE LIST (SINGLE COLUMN SCROLL) */
     .np-queue-scroll {
       min-width: 0;
@@ -636,7 +703,7 @@
       <hr class="np-divider">
 
       <section id="np-queue-scroll" class="np-queue-scroll" aria-label="Antrean Pemain"></section>
-      <div id="np-closed-note" class="np-closed-note" style="display:none;">*** FREE TUTUP ***</div>
+      <div id="np-closed-note" class="np-closed-note" style="display:none;">*** MBG TUTUP ***</div>
     </div>
 
     <footer class="np-statusbar">
@@ -646,7 +713,7 @@
         <span id="np-status-queue">Antrean: 0</span>
       </div>
       <div class="np-status-group">
-        <span id="np-status-free">FREE: AKTIF</span>
+        <span id="np-status-free">MBG: AKTIF</span>
         <span>|</span>
         <span>UTF-8</span>
       </div>
@@ -907,7 +974,7 @@
     function getTierLabel(type) {
       if (type === 'SROBOT' || type === 'SB' || type === 'SROBOT++' || type === 'FAST' || type === 'VVIP') return 'SB';
       if (type === 'VIP' || type === 'PIP') return 'PIP';
-      return 'FREE';
+      return 'MBG';
     }
 
     function getStatusLabel(status) {
@@ -1495,6 +1562,33 @@
       }
     }
 
+    function buildTurnDotsHtml(tierKey, vipPlayers, freePlayers) {
+      const vipCount = Math.min(3, Math.max(0, Number(state.vipConsecutiveCount) || 0));
+      const nextFree = Array.isArray(freePlayers) ? freePlayers[0] : null;
+      const olderVipWaiting = Boolean(
+        nextFree && Array.isArray(vipPlayers) && vipPlayers.some(p => Number(p.queueOrder) < Number(nextFree.queueOrder))
+      );
+      const isFreeCycleTurn = vipCount >= 3 && !olderVipWaiting;
+      const noPipOnlyFree = (!vipPlayers || vipPlayers.length === 0) && Array.isArray(freePlayers) && freePlayers.length > 0;
+      const isFreeUpNext = isFreeCycleTurn || noPipOnlyFree;
+
+      if (tierKey === 'PIP') {
+        const pipDots = Array.from({ length: 3 }, (_, idx) => {
+          const isFilled = idx < vipCount;
+          const isNext = !isFilled && !isFreeUpNext && idx === vipCount;
+          return `<span class="np-turn-dot pip${isFilled ? ' is-filled' : ''}${isNext ? ' is-next' : ''}" aria-hidden="true"></span>`;
+        }).join('');
+        return `<span class="np-turn-dots" title="Progres giliran PIP (${vipCount}/3)">${pipDots}</span>`;
+      }
+
+      if (tierKey === 'MBG') {
+        const freeDotClass = isFreeCycleTurn ? ' is-filled' : (noPipOnlyFree ? ' is-next' : '');
+        return `<span class="np-turn-dots" title="Giliran MBG (1x setelah 3x PIP)"><span class="np-turn-dot free${freeDotClass}" aria-hidden="true"></span></span>`;
+      }
+
+      return '';
+    }
+
     function renderOverlay() {
       if (!state) return;
 
@@ -1522,8 +1616,8 @@
       if (closedNoteEl) {
         closedNoteEl.style.display = isFreeClosed ? 'block' : 'none';
         closedNoteEl.textContent = rawStatusFree === 'TUTUP_SEMENTARA'
-          ? '*** FREE TUTUP SEMENTARA ***'
-          : '*** FREE TUTUP ***';
+          ? '*** MBG TUTUP SEMENTARA ***'
+          : '*** MBG TUTUP ***';
       }
 
       const listEl = document.getElementById('np-queue-scroll');
@@ -1536,7 +1630,7 @@
       if (isSavedMode) {
         const savedList = Array.isArray(state.saved) ? state.saved.slice() : [];
         if (statusQueueEl) statusQueueEl.textContent = `Tabungan: ${savedList.length}`;
-        if (statusFreeEl) statusFreeEl.textContent = `FREE: ${getStatusLabel(rawStatusFree)}`;
+        if (statusFreeEl) statusFreeEl.textContent = `MBG: ${getStatusLabel(rawStatusFree)}`;
 
         if (savedList.length === 0) {
           listEl.innerHTML = '<div class="np-empty-line">(List Tabungan Kosong)<span class="np-caret" aria-hidden="true"></span></div>';
@@ -1555,7 +1649,7 @@
 
           const sec2 = document.createElement('div');
           sec2.className = 'np-sec';
-          sec2.innerHTML = `<div class="np-sec-head"><span>[PIP & FREE] (${vipFreePlayers.length})</span><span>MATCH</span></div>`;
+          sec2.innerHTML = `<div class="np-sec-head"><span>[PIP & MBG] (${vipFreePlayers.length})</span><span>MATCH</span></div>`;
           if (vipFreePlayers.length === 0) {
             sec2.innerHTML += '<div class="np-empty-line">(Kosong)</div>';
           } else {
@@ -1566,16 +1660,16 @@
         }
       } else {
         const qList = Array.isArray(state.queue) ? state.queue.slice() : [];
+        const fastPlayers = qList.filter(p => getTierLabel(p.type) === 'SB');
+        const vipPlayers = qList.filter(p => getTierLabel(p.type) === 'PIP');
+        const freePlayers = qList.filter(p => getTierLabel(p.type) === 'MBG');
+
         if (statusQueueEl) statusQueueEl.textContent = `Antrean: ${qList.length}`;
-        if (statusFreeEl) statusFreeEl.textContent = `FREE: ${getStatusLabel(rawStatusFree)}`;
+        if (statusFreeEl) statusFreeEl.textContent = `MBG: ${getStatusLabel(rawStatusFree)}`;
 
         if (qList.length === 0) {
           listEl.innerHTML = '<div class="np-empty-line">(Match Queue Kosong)<span class="np-caret" aria-hidden="true"></span></div>';
         } else {
-          const fastPlayers = qList.filter(p => getTierLabel(p.type) === 'SB');
-          const vipPlayers = qList.filter(p => getTierLabel(p.type) === 'PIP');
-          const freePlayers = qList.filter(p => getTierLabel(p.type) === 'FREE');
-
           const interleaved = interleaveVipFree(vipPlayers, freePlayers, state.vipConsecutiveCount || 0);
           const orderedQueue = [...fastPlayers, ...interleaved];
           const queuePositions = new Map();
@@ -1584,10 +1678,10 @@
           const rawStatusFast = (state.tierStatus && (state.tierStatus['SROBOT'] || state.tierStatus['SROBOT++'] || state.tierStatus['FAST'] || state.tierStatus['VVIP'])) || 'AKTIF';
           const rawStatusVip = (state.tierStatus && state.tierStatus['VIP']) || 'AKTIF';
 
-          const appendSection = (players, title, statusText) => {
+          const appendSection = (players, title, statusText, rightDotsHtml = '') => {
             const sec = document.createElement('div');
             sec.className = 'np-sec';
-            sec.innerHTML = `<div class="np-sec-head"><span>[${title}] ${statusText} (${players.length})</span><span>MATCH</span></div>`;
+            sec.innerHTML = `<div class="np-sec-head"><span>[${title}] ${statusText} (${players.length})</span><span class="np-sec-right">${rightDotsHtml}<span>MATCH</span></span></div>`;
             if (players.length === 0) {
               sec.innerHTML += '<div class="np-empty-line">(Kosong)</div>';
             } else {
@@ -1602,8 +1696,8 @@
           if (fastPlayers.length > 0) {
             appendSection(fastPlayers, 'SROBOT', getStatusLabel(rawStatusFast));
           }
-          appendSection(vipPlayers, 'PIP', getStatusLabel(rawStatusVip));
-          appendSection(freePlayers, 'FREE', getStatusLabel(rawStatusFree));
+          appendSection(vipPlayers, 'PIP', getStatusLabel(rawStatusVip), buildTurnDotsHtml('PIP', vipPlayers, freePlayers));
+          appendSection(freePlayers, 'MBG', getStatusLabel(rawStatusFree), buildTurnDotsHtml('MBG', vipPlayers, freePlayers));
           lineCount += qList.length + 3;
         }
       }

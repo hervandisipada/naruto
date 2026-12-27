@@ -1764,7 +1764,7 @@
             List Tabungan (<span id="save-count">0</span>)
           </button>
           <button id="subtab-temp-btn" class="btn btn-sm btn-danger" onclick="switchListTab('tempStorage')">
-            Penyimpanan Sementara (<span id="temp-count">0</span>)
+            Waitlist (<span id="temp-count">0</span>)
           </button>
         </div>
 
@@ -1799,12 +1799,12 @@
           <div id="saved-list-container"></div>
         </div>
 
-        <!-- TAB 3: PENYIMPANAN SEMENTARA -->
+        <!-- TAB 3: WAITLIST (FREE) -->
         <div id="subtab-temp-content" style="display: none;">
           <div
             style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 6px;">
-            <span id="temp-mode-desc" style="font-size: 0.82rem; color: var(--text-muted);">Pemain yang belum melengkapi char / format koma (PIP &amp; SROBOT sinkron dengan Tabungan):</span>
-            <button class="btn btn-sm btn-danger" onclick="clearTempStorage()">Reset Sementara</button>
+            <span id="temp-mode-desc" style="font-size: 0.82rem; color: var(--text-muted);">Pemain FREE yang belum melengkapi char / format koma dengan benar:</span>
+            <button class="btn btn-sm btn-danger" onclick="clearTempStorage()">Reset Waitlist</button>
           </div>
           <div id="temp-list-container"></div>
         </div>
@@ -2744,15 +2744,15 @@
         }
       }
 
-      // 4. Cek Penyimpanan Sementara dengan tier yang sama
+      // 4. Cek Waitlist dengan tier yang sama
       if (Array.isArray(state.tempStorage)) {
         const tIdx = state.tempStorage.findIndex(isSamePlayerInTier);
         if (tIdx !== -1) {
           const p = state.tempStorage[tIdx];
           return {
-            location: 'Penyimpanan Sementara',
+            location: 'Waitlist',
             player: p,
-            message: `Pemain "${p.name}" (${targetTierLabel}) sudah ada di Penyimpanan Sementara (Sisa: ${p.matchesLeft} Match)`
+            message: `Pemain "${p.name}" (${targetTierLabel}) sudah ada di Waitlist (Sisa: ${p.matchesLeft} Match)`
           };
         }
       }
@@ -2810,7 +2810,7 @@
       }
       if (Array.isArray(modeData.tempStorage)) {
         for (const p of modeData.tempStorage) {
-          const hit = checkEntry(p, 'tempStorage', 'Penyimpanan Sementara', true);
+          const hit = checkEntry(p, 'tempStorage', 'Waitlist', true);
           if (hit) return hit;
         }
       }
@@ -3181,45 +3181,29 @@
             }
           });
         }
-        // Pastikan PIP/SROBOT di tempStorage & saved tetap sinkron
-        m.tempStorage.forEach(tp => {
-          if (!tp || !isPaidTier(tp.type)) return;
-          const matchInSaved = findMatchingTierPlayer(m.saved, tp.name, getTierLabel(tp.type), tp.tiktokId);
-          if (!matchInSaved) {
-            m.saved.push({
-              id: `sav-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-              name: tp.name,
-              char: tp.char || 'TBA',
-              matchesLeft: Number(tp.matchesLeft) || 0,
-              ws: 0,
-              type: getTierLabel(tp.type) === 'SB' ? 'SROBOT' : 'VIP',
-              savedAt: tp.tempAt || Date.now(),
-              ...(tp.tiktokId ? { tiktokId: tp.tiktokId } : {})
-            });
-            ch = true;
-          }
-        });
-        m.saved.forEach(sp => {
-          if (!sp || !isPaidTier(sp.type)) return;
-          const matchInTemp = findMatchingTierPlayer(m.tempStorage, sp.name, getTierLabel(sp.type), sp.tiktokId);
-          if (!matchInTemp && isPlayerCharEmpty(sp.char)) {
-            m.tempStorage.push({
-              id: `tmp-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-              name: sp.name,
-              char: sp.char || 'TBA',
-              matchesLeft: Number(sp.matchesLeft) || 0,
-              ws: 0,
-              type: getTierLabel(sp.type) === 'SB' ? 'SROBOT' : 'VIP',
-              tempAt: sp.savedAt || Date.now(),
-              tempReason: 'Belum isi char',
-              ...(sp.tiktokId ? { tiktokId: sp.tiktokId } : {})
-            });
-            ch = true;
-          } else if (matchInTemp && Number(matchInTemp.matchesLeft) !== Number(sp.matchesLeft)) {
-            matchInTemp.matchesLeft = Number(sp.matchesLeft) || 0;
-            ch = true;
-          }
-        });
+        // Migrasi: PIP/SROBOT disimpan di Tabungan (saved), Waitlist (tempStorage) khusus FREE
+        const paidInTemp = m.tempStorage.filter(tp => tp && isPaidTier(tp.type));
+        if (paidInTemp.length > 0) {
+          paidInTemp.forEach(tp => {
+            const matchInSaved = findMatchingTierPlayer(m.saved, tp.name, getTierLabel(tp.type), tp.tiktokId);
+            if (!matchInSaved) {
+              m.saved.push({
+                id: `sav-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+                name: tp.name,
+                char: tp.char || 'TBA',
+                matchesLeft: Number(tp.matchesLeft) || 0,
+                ws: 0,
+                type: getTierLabel(tp.type) === 'SB' ? 'SROBOT' : 'VIP',
+                savedAt: tp.tempAt || Date.now(),
+                ...(tp.tiktokId ? { tiktokId: tp.tiktokId } : {})
+              });
+            } else if (Number(tp.matchesLeft) > Number(matchInSaved.matchesLeft || 0)) {
+              matchInSaved.matchesLeft = Number(tp.matchesLeft) || 0;
+            }
+          });
+          m.tempStorage = m.tempStorage.filter(tp => tp && !isPaidTier(tp.type));
+          ch = true;
+        }
 
         if (!m.tierStatus || typeof m.tierStatus !== 'object') {
           m.tierStatus = { 'SROBOT': 'AKTIF', 'VIP': 'AKTIF', 'FREE': 'AKTIF' };
@@ -3760,7 +3744,7 @@
 
     function normalizeIncomingTier(rawTier) {
       const upper = sanitizeIncomingText(rawTier || 'FREE', 20).toUpperCase();
-      if (!upper || upper === 'FREE') return 'FREE';
+      if (!upper || upper === 'FREE' || upper === 'MBG') return 'FREE';
       if (upper === 'VIP' || upper === 'PIP') return 'VIP';
       if (upper === 'SROBOT' || upper === 'SB' || upper === 'FAST' || upper === 'VVIP' || upper === 'SROBOT++') {
         return 'SROBOT';
@@ -3924,6 +3908,16 @@
     }
 
     function upsertTempStoragePlayer(modeData, { name, tiktokId = '', char = 'TBA', matchesLeft = 1, type = 'FREE', reason = '' }) {
+      if (isPaidTier(type)) {
+        return addOrSyncPaidPlayerToTempAndSaved(modeData, {
+          name,
+          tiktokId,
+          char,
+          exactMatches: matchesLeft,
+          type,
+          reason
+        }).savedPlayer;
+      }
       if (!Array.isArray(modeData.tempStorage)) modeData.tempStorage = [];
       const tierLabel = getTierLabel(type);
       const existing = findMatchingTierPlayer(modeData.tempStorage, name, tierLabel, tiktokId);
@@ -3933,7 +3927,7 @@
         if (tiktokId) existing.tiktokId = tiktokId;
         existing.matchesLeft = matchesLeft;
         existing.char = char || existing.char || 'TBA';
-        existing.type = type;
+        existing.type = 'FREE';
         if (reason) existing.tempReason = reason;
         if (!existing.tempAt) existing.tempAt = now;
         sortTempStorage(modeData);
@@ -3945,7 +3939,7 @@
         char: char || 'TBA',
         matchesLeft,
         ws: 0,
-        type,
+        type: 'FREE',
         tempAt: now,
         tempReason: reason || 'Belum isi char'
       };
@@ -3991,10 +3985,10 @@
       const tierLabel = getTierLabel(type);
       const canonicalType = tierLabel === 'SB' ? 'SROBOT' : 'VIP';
       const existingSaved = findMatchingTierPlayer(modeData.saved, name, tierLabel, tiktokId);
-      const existingTemp = findMatchingTierPlayer(modeData.tempStorage, name, tierLabel, tiktokId);
+      const removedTempMatches = removeFromTempStorage(modeData, name, tiktokId, canonicalType);
       const baseMatches = Math.max(
         existingSaved ? (Number(existingSaved.matchesLeft) || 0) : 0,
-        existingTemp ? (Number(existingTemp.matchesLeft) || 0) : 0
+        removedTempMatches
       );
       const totalMatches = exactMatches !== null
         ? Math.max(0, Number(exactMatches) || 0)
@@ -4003,10 +3997,9 @@
       const now = Date.now();
       const resolvedChar = char && !isPlayerCharEmpty(char)
         ? char
-        : (existingSaved && !isPlayerCharEmpty(existingSaved.char)
-          ? existingSaved.char
-          : (existingTemp && !isPlayerCharEmpty(existingTemp.char) ? existingTemp.char : 'TBA'));
+        : (existingSaved && !isPlayerCharEmpty(existingSaved.char) ? existingSaved.char : 'TBA');
 
+      let savedPlayer = existingSaved;
       if (existingSaved) {
         existingSaved.name = name;
         if (tiktokId) existingSaved.tiktokId = tiktokId;
@@ -4015,7 +4008,7 @@
         existingSaved.type = canonicalType;
         if (!existingSaved.savedAt) existingSaved.savedAt = now;
       } else {
-        const newSaved = {
+        savedPlayer = {
           id: `sav-${now}-${Math.random().toString(36).slice(2, 6)}`,
           name,
           char: resolvedChar,
@@ -4024,22 +4017,12 @@
           type: canonicalType,
           savedAt: now
         };
-        if (tiktokId) newSaved.tiktokId = tiktokId;
-        modeData.saved.push(newSaved);
+        if (tiktokId) savedPlayer.tiktokId = tiktokId;
+        modeData.saved.push(savedPlayer);
       }
       sortSaved(modeData);
 
-      const fallbackReason = reason || `Belum isi char • Contoh: ${getCharFormatExample(canonicalType)}`;
-      const syncedTemp = upsertTempStoragePlayer(modeData, {
-        name,
-        tiktokId,
-        char: resolvedChar,
-        matchesLeft: totalMatches,
-        type: canonicalType,
-        reason: fallbackReason
-      });
-
-      return { totalMatches, char: resolvedChar, tempPlayer: syncedTemp };
+      return { totalMatches, char: resolvedChar, savedPlayer };
     }
 
     function findActiveLocationInTier(cleanName, cleanTiktokId, canonicalTier, modeData = state) {
@@ -4080,7 +4063,7 @@
       if (Array.isArray(state.tempStorage)) {
         const idx = state.tempStorage.findIndex(matchesIdentity);
         if (idx !== -1) {
-          return { container: 'tempStorage', index: idx, player: state.tempStorage[idx], locationLabel: 'Penyimpanan Sementara' };
+          return { container: 'tempStorage', index: idx, player: state.tempStorage[idx], locationLabel: 'Waitlist' };
         }
       }
       return null;
@@ -4389,7 +4372,7 @@
       const countEl = document.getElementById('tiktok-autojoin-count');
       if (countEl) countEl.textContent = `Masuk: ${tiktokAutoJoinCount} (${cleanName})`;
 
-      const msg = `🧡 Fan Club Claim → Tabungan & Sementara: ${cleanName} (Total ${totalMatches}x PIP) • ketik: ${pipExample}`;
+      const msg = `🧡 Fan Club Claim → Tabungan: ${cleanName} (Total ${totalMatches}x PIP) • ketik: ${pipExample}`;
       setTikTokStatusLog(msg);
       showToast(msg);
       emitOverlayNotif('FAN', 'Klaim PIP Fan Club', `${cleanName} +1x PIP Fan Club (Total ${totalMatches}x) • ketik: ${pipExample}`, 'fan');
@@ -4407,7 +4390,7 @@
         tempMatch ? (Number(tempMatch.matchesLeft) || 0) : 0
       );
       if (totalMatches <= 0) {
-        setTikTokStatusLog(`${tierDisplay} Tabungan/Sementara ${cleanName} habis (0 match).`, true);
+        setTikTokStatusLog(`${tierDisplay} Tabungan ${cleanName} habis (0 match).`, true);
         return false;
       }
 
@@ -4501,7 +4484,7 @@
       const tempVip = findMatchingTierPlayer(state.tempStorage, cleanName, 'PIP', cleanTiktokId);
       if (!savedVip && !tempVip) {
         if (sanitizeIncomingText(rawChar, 120)) {
-          setTikTokStatusLog(`Komen pip/vip char diabaikan: ${cleanName} belum punya PIP di Tabungan/Sementara maupun antrean.`);
+          setTikTokStatusLog(`Komen pip/vip char diabaikan: ${cleanName} belum punya PIP di Tabungan maupun antrean.`);
         }
         return;
       }
@@ -4629,7 +4612,7 @@
         });
         registerUserHistory(cleanName);
         const sbExample = getCharFormatExample('SROBOT');
-        extraLog = ` (disimpan di Tabungan & Sementara: ${totalMatches}x • ketik: ${sbExample})`;
+        extraLog = ` (disimpan di Tabungan: ${totalMatches}x • ketik: ${sbExample})`;
         emitOverlayNotif(
           'SROBOT',
           cleanedCharInput ? 'Format Char SROBOT Salah' : 'Upgrade SROBOT Disimpan',
@@ -4992,7 +4975,7 @@
       const countEl = document.getElementById('tiktok-autojoin-count');
       if (countEl) countEl.textContent = `Masuk: ${tiktokAutoJoinCount} (${cleanName})`;
 
-      const msg = `💰 SociaBuzz → Tabungan & Sementara: ${cleanName} Rp${amount.toLocaleString('id-ID')} → +${vipMatches}x (Total: ${totalMatches}x PIP) • ketik: ${pipExample}${sisaText}${charNotice}`;
+      const msg = `💰 SociaBuzz → Tabungan: ${cleanName} Rp${amount.toLocaleString('id-ID')} → +${vipMatches}x (Total: ${totalMatches}x PIP) • ketik: ${pipExample}${sisaText}${charNotice}`;
       setTikTokStatusLog(msg);
       showToast(msg);
       if (charReason) {
@@ -5087,7 +5070,7 @@
         }
       }
 
-      // Izinkan free / pip / vip / sb ubah char untuk pemain yg sudah di antrean/sementara meski Auto-Join dijeda
+      // Izinkan free / pip / vip / sb ubah char untuk pemain yg sudah di antrean/tabungan/waitlist meski Auto-Join dijeda
       if (!tiktokAutoJoinEnabled && action !== 'set_char' && !isSrobotCharUpdateOnly && !existingFreeForChar) {
         setTikTokStatusLog('Pesan TikTok masuk, tapi Auto-Join sedang dimatikan (uncheck).');
         return;
@@ -5177,19 +5160,19 @@
             });
             saveState();
             const freeExample = getCharFormatExample('FREE');
-            const msg = `⏸️ Sementara (FREE): ${cleanName} • ${freeCheck.reasonLabel}`;
+            const msg = `⏸️ Waitlist (FREE): ${cleanName} • ${freeCheck.reasonLabel}`;
             setTikTokStatusLog(msg, true);
-            showToast(`⏸️ ${cleanName} masuk Penyimpanan Sementara (${freeCheck.reasonLabel})`);
+            showToast(`⏸️ ${cleanName} masuk Waitlist (${freeCheck.reasonLabel})`);
             emitOverlayNotif(
-              'SEMENTARA',
+              'WAITLIST',
               'Lengkapi Format Char',
-              `${cleanName} → Sementara (FREE) • Contoh: ${freeExample}`,
+              `${cleanName} → Waitlist (FREE) • Contoh: ${freeExample}`,
               'warn'
             );
             return;
           }
 
-          // Char valid & lengkap -> hapus dari Penyimpanan Sementara & Tabungan jika ada, lalu masuk Antrean
+          // Char valid & lengkap -> hapus dari Waitlist & Tabungan jika ada, lalu masuk Antrean
           removeFromTempStorage(state, cleanName, cleanTiktokId, 'FREE');
           removeFromSaved(state, cleanName, cleanTiktokId, 'FREE');
 
@@ -5287,7 +5270,7 @@
           return;
         }
 
-        // Belum isi char / format belum sesuai -> simpan sinkron di Tabungan & Penyimpanan Sementara
+        // Belum isi char / format belum sesuai -> simpan di Tabungan
         const { totalMatches } = addOrSyncPaidPlayerToTempAndSaved(state, {
           name: cleanName,
           tiktokId: cleanTiktokId,
@@ -5305,10 +5288,10 @@
         }
         const paidExample = getCharFormatExample(canonicalTier);
         const tierLabelText = getTierLabel(canonicalTier);
-        setTikTokStatusLog(`🎁 ${tierLabelText} Disimpan (Tabungan & Sementara): ${cleanName} +${matchesToAdd}x (Total: ${totalMatches}x) • ketik: ${paidExample}`);
-        showToast(`💎 ${cleanName} +${matchesToAdd}x ${tierLabelText} disimpan (Total: ${totalMatches}x)`);
+        setTikTokStatusLog(`🎁 ${tierLabelText} Disimpan (Tabungan): ${cleanName} +${matchesToAdd}x (Total: ${totalMatches}x) • ketik: ${paidExample}`);
+        showToast(`💎 ${cleanName} +${matchesToAdd}x ${tierLabelText} disimpan ke Tabungan (Total: ${totalMatches}x)`);
         if (incomingCharText) {
-          emitOverlayNotif('SEMENTARA', `Format Char ${tierLabelText} Salah`, `${cleanName} (${totalMatches}x ${tierLabelText}) • ${charCheck.reasonLabel}`, 'warn');
+          emitOverlayNotif('TABUNGAN', `Format Char ${tierLabelText} Salah`, `${cleanName} (${totalMatches}x ${tierLabelText}) • ${charCheck.reasonLabel}`, 'warn');
         }
         return;
       } catch (err) {
@@ -5924,16 +5907,6 @@
         if (!player.type || player.type === 'SAVE') player.type = 'FREE';
         player.savedAt = Date.now();
         state.saved.push(player);
-        if (isPaidTier(player.type) && !validateStrictIncomingCharacter(player.char, player.type, appData.mode).ok) {
-          upsertTempStoragePlayer(state, {
-            name: player.name,
-            tiktokId: player.tiktokId || '',
-            char: player.char || 'TBA',
-            matchesLeft: Number(player.matchesLeft) || 0,
-            type: player.type,
-            reason: `Belum isi char • Contoh: ${getCharFormatExample(player.type)}`
-          });
-        }
         sortSaved();
         saveState();
       }
@@ -5965,34 +5938,21 @@
       if (listType === 'saved') {
         if (oldPaid && !newPaid) {
           removeFromTempStorage(modeData, player.name, player.tiktokId || '', oldType);
-        } else if (newPaid && !validateStrictIncomingCharacter(player.char, newTier, mode).ok) {
-          addOrSyncPaidPlayerToTempAndSaved(modeData, {
-            name: player.name,
-            tiktokId: player.tiktokId || '',
-            char: player.char || 'TBA',
-            exactMatches: Number(player.matchesLeft) || 0,
-            type: newTier,
-            reason: `Belum isi char • Contoh: ${getCharFormatExample(newTier, mode)}`
-          });
-        } else if (oldPaid && newPaid) {
-          const tp = findMatchingTierPlayer(modeData.tempStorage, player.name, getTierLabel(oldType), player.tiktokId || '');
-          if (tp) {
-            tp.type = newTier;
-            sortTempStorage(modeData);
-          }
+        } else if (newPaid) {
+          removeFromTempStorage(modeData, player.name, player.tiktokId || '', newTier);
         }
       } else if (listType === 'tempStorage') {
-        if (oldPaid && !newPaid) {
-          removeFromSaved(modeData, player.name, player.tiktokId || '', oldType);
-        } else if (newPaid) {
+        if (newPaid) {
+          modeData.tempStorage = (modeData.tempStorage || []).filter(x => String(x.id) !== String(id));
           addOrSyncPaidPlayerToTempAndSaved(modeData, {
             name: player.name,
             tiktokId: player.tiktokId || '',
             char: player.char || 'TBA',
-            exactMatches: Number(player.matchesLeft) || 0,
+            addMatches: Number(player.matchesLeft) || 0,
             type: newTier,
             reason: player.tempReason || `Belum isi char • Contoh: ${getCharFormatExample(newTier, mode)}`
           });
+          showToast(`💎 ${player.name} (${getTierLabel(newTier)}) dipindahkan ke Tabungan.`);
         }
       }
 
@@ -6077,11 +6037,7 @@
         }
       } else if (listType === 'tempStorage') {
         const list = Array.isArray(modeData.tempStorage) ? modeData.tempStorage : [];
-        const target = list.find(x => String(x.id) === String(id));
         modeData.tempStorage = list.filter(x => String(x.id) !== String(id));
-        if (target && isPaidTier(target.type)) {
-          removeFromSaved(modeData, target.name, target.tiktokId || '', target.type);
-        }
       }
       saveState();
     }
@@ -6208,10 +6164,10 @@
         }
       });
 
-      // Cek Penyimpanan Sementara
+      // Cek Waitlist (FREE)
       (state.tempStorage || []).forEach(p => {
         if (p.name.toLowerCase().includes(q)) {
-          matches.push(`[Sementara] <b>${p.name}</b> (${getTierLabel(p.type)}) - Char: ${p.char}, Match Sisa: <b>${p.matchesLeft}</b>${p.tempReason ? ` (${p.tempReason})` : ''}`);
+          matches.push(`[Waitlist] <b>${p.name}</b> (${getTierLabel(p.type)}) - Char: ${p.char}, Match Sisa: <b>${p.matchesLeft}</b>${p.tempReason ? ` (${p.tempReason})` : ''}`);
         }
       });
 
@@ -6775,12 +6731,6 @@
     function clearTempStorage(mode = appData.mode) {
       const modeData = appData[mode];
       if (!modeData) return;
-      const tempList = Array.isArray(modeData.tempStorage) ? modeData.tempStorage : [];
-      tempList.forEach(tp => {
-        if (tp && isPaidTier(tp.type)) {
-          removeFromSaved(modeData, tp.name, tp.tiktokId || '', tp.type);
-        }
-      });
       modeData.tempStorage = [];
       saveState();
     }
@@ -7176,18 +7126,7 @@
           }
         }
       } else if (editingContainer === 'saved' && isPaidTier(updatedPlayer.type)) {
-        if (check.ok) {
-          removeFromTempStorage(targetModeData, updatedPlayer.name, updatedPlayer.tiktokId || '', updatedPlayer.type);
-        } else {
-          addOrSyncPaidPlayerToTempAndSaved(targetModeData, {
-            name: updatedPlayer.name,
-            tiktokId: updatedPlayer.tiktokId || '',
-            char: 'TBA',
-            exactMatches: Number(updatedPlayer.matchesLeft) || 0,
-            type: updatedPlayer.type,
-            reason: check.reasonLabel
-          });
-        }
+        removeFromTempStorage(targetModeData, updatedPlayer.name, updatedPlayer.tiktokId || '', updatedPlayer.type);
       }
 
       if (Array.isArray(targetModeData.topRecords)) {
@@ -8388,7 +8327,7 @@
 
       container.innerHTML = '';
       if (list.length === 0) {
-        container.innerHTML = '<div style="color:var(--text-muted); font-size:0.85rem; padding: 12px 0;">Tidak ada pemain di Penyimpanan Sementara.</div>';
+        container.innerHTML = '<div style="color:var(--text-muted); font-size:0.85rem; padding: 12px 0;">Tidak ada pemain FREE di Waitlist.</div>';
         return;
       }
 
@@ -8404,9 +8343,6 @@
       sortedIndices.forEach(({ player: p, idx }) => {
         const pTierLabel = getTierLabel(p.type);
         const itemCls = getTierCls(p.type);
-        const paidSyncBadge = isPaidTier(p.type)
-          ? '<span class="badge" style="background:var(--c-light); color:var(--c-dark); border:1px solid var(--c-slate); margin-left:4px;">💾 Sinkron Tabungan</span>'
-          : '';
         const reasonText = p.tempReason || `Belum isi char • Contoh: ${getCharFormatExample(p.type, mode)}`;
         const tierOptions = `
           <option value="" disabled selected style="display:none;">Pilih Role</option>
@@ -8419,7 +8355,7 @@
         item.className = `list-item ${itemCls}`;
         item.innerHTML = `
           <div class="item-info">
-            <div class="item-name">${escapeHtml(p.name)} <span class="badge badge-${itemCls}">${pTierLabel}</span>${paidSyncBadge}</div>
+            <div class="item-name">${escapeHtml(p.name)} <span class="badge badge-${itemCls}">${pTierLabel}</span></div>
             <div class="item-char">Char: <b>${escapeHtml(formatChar(p.char))}</b> | Match: <b style="cursor:pointer;" onclick="promptEditPlayerTickets('${p.id}', '${mode}')" title="Klik untuk edit match">${p.matchesLeft}</b></div>
             <div style="font-size:0.74rem; color:#d97706; margin-top:2px;">⚠️ ${escapeHtml(reasonText)}</div>
           </div>
