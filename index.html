@@ -2440,22 +2440,28 @@
       const character = input.value.trim();
       const type = typeSelect.value;
 
-      if (appData.mode === 'tim') {
-        if (!character) {
-          warning.textContent = '';
-          warning.style.display = 'none';
-          return true;
-        }
-        const check = validateStrictIncomingCharacter(character, type, 'tim');
-        warning.textContent = check.ok ? '' : check.reasonLabel;
-        warning.style.display = check.ok ? 'none' : 'block';
-        return check.ok;
+      if (!character) {
+        warning.textContent = '';
+        warning.style.display = 'none';
+        return true;
       }
 
-      const availability = character
-        ? getCharacterAvailability(character, type)
-        : { allowed: true, message: '' };
+      if (appData.mode === 'tim') {
+        const parts = splitTeamCharPartsProtected(character, /\s*,\s*/);
+        for (const part of parts) {
+          const { candidateChar, availability } = resolveSingleIncomingCharacter(part, type);
+          if (!availability.allowed) {
+            warning.textContent = `Char "${candidateChar}" ${availability.reason}`;
+            warning.style.display = 'block';
+            return false;
+          }
+        }
+        warning.textContent = '';
+        warning.style.display = 'none';
+        return true;
+      }
 
+      const availability = getCharacterAvailability(character, type);
       warning.textContent = availability.message;
       warning.style.display = availability.message ? 'block' : 'none';
       return availability.allowed;
@@ -3755,12 +3761,40 @@
       return Array.from(text).slice(0, maxLength).join('');
     }
 
+    function countGraphemes(text) {
+      if (!text) return 0;
+      if (typeof Intl !== 'undefined' && typeof Intl.Segmenter === 'function') {
+        const segmenter = new Intl.Segmenter('id', { granularity: 'grapheme' });
+        let count = 0;
+        for (const _ of segmenter.segment(text)) count++;
+        return count;
+      }
+      return Array.from(text).length;
+    }
+
     function sanitizeIncomingText(value, maxLength) {
       const cleaned = String(value || '')
-        .replace(/[\u0000-\u001F\u007F-\u009F\u200B\u200C\uFEFF]/g, '')
+        .replace(/[\u0000-\u001F\u007F-\u009F\u034F\u061C\u115F\u1160\u17B4\u17B5\u180E\u200B-\u200F\u202A-\u202E\u2060-\u206F\u2800\u3164\uFEFF\uFFA0]/g, '')
         .replace(/\s+/g, ' ')
         .trim();
       return sliceByGraphemes(cleaned, maxLength);
+    }
+
+    function resolveSafeIncomingPlayerName(rawName, rawUsername, rawTiktokId) {
+      const cleanedName = sanitizeIncomingText(rawName, 200);
+      const cleanUsername = sanitizeIncomingText(rawUsername || '', 60).replace(/^@+/, '');
+      const cleanTiktokId = sanitizeIncomingText(rawTiktokId || '', 60).replace(/^@+/, '');
+      const fallbackUsername = cleanUsername || (cleanTiktokId && !cleanTiktokId.startsWith('uid:') ? cleanTiktokId : '');
+      const invalidSet = new Set(['-', 'menunggu...', 'tba', 'kosong', 'user', 'unknown']);
+      const hasVisibleToken = /[\p{L}\p{N}\p{Extended_Pictographic}]/u.test(cleanedName);
+      const isNameInvalid = !cleanedName || invalidSet.has(cleanedName.toLowerCase()) || !hasVisibleToken;
+      const isNameTooLong = countGraphemes(cleanedName) > 30 || cleanedName.length > 45;
+      if (!isNameInvalid && !isNameTooLong) {
+        return cleanedName;
+      }
+      if (fallbackUsername) return fallbackUsername;
+      if (!isNameInvalid) return sliceByGraphemes(cleanedName, 30);
+      return cleanTiktokId || '';
     }
 
     function normalizeIncomingTier(rawTier) {
@@ -3791,7 +3825,7 @@
       const t = getTierLabel(canonicalTier);
       if (t === 'SB') return 'sb';
       if (t === 'PIP') return 'pip';
-      return 'free';
+      return 'mbg';
     }
 
     function getCharFormatExample(canonicalTier, mode = appData.mode) {
@@ -3882,6 +3916,8 @@
               ok: false,
               char: 'TBA',
               reasonCode: 'restricted',
+              restrictedChar: candidateChar,
+              availabilityReason: availability.reason,
               reasonLabel: `Char "${candidateChar}" ${availability.reason}`,
               notice: ` (Char "${candidateChar}" ${availability.reason})`
             };
@@ -3903,6 +3939,8 @@
           ok: false,
           char: 'TBA',
           reasonCode: 'restricted',
+          restrictedChar: candidateChar,
+          availabilityReason: availability.reason,
           reasonLabel: `Char "${candidateChar}" ${availability.reason}`,
           notice: ` (Char "${candidateChar}" ${availability.reason})`
         };
@@ -4114,6 +4152,17 @@
         target.locationLabel === 'Arena (P2)';
     }
 
+    function formatCharValidationNotifMessage(cleanName, check, fallbackTierLabel = 'MBG') {
+      if (!check) return `${cleanName}: Format char belum sesuai`;
+      if (check.reasonCode === 'restricted') {
+        if (check.availabilityReason === 'KHUSUS PIP/SROBOT') {
+          return `${cleanName}: Char "${check.restrictedChar}" khusus PIP/SROBOT (tidak bisa untuk ${fallbackTierLabel})`;
+        }
+        return `${cleanName}: Char "${check.restrictedChar}" dilarang!`;
+      }
+      return `${cleanName}: ${check.reasonLabel}`;
+    }
+
     function updatePlayerCharFromTikTok(target, rawChar, cleanName, cleanTiktokId) {
       const cleanedChar = sanitizeIncomingText(rawChar, 120);
       if (!cleanedChar) {
@@ -4132,9 +4181,11 @@
 
       const check = validateStrictIncomingCharacter(cleanedChar, target.player.type);
       if (!check.ok) {
+        const tierDisp = getTierLabel(target.player.type) === 'FREE' ? 'MBG' : getTierLabel(target.player.type);
+        const notifMsg = formatCharValidationNotifMessage(cleanName, check, tierDisp);
         setTikTokStatusLog(`Ubah char ${cleanName} ditolak${check.notice}`, true);
         showToast(`⛔ Char untuk ${cleanName} ditolak${check.notice}`);
-        emitOverlayNotif('CHAR', 'Format Char Salah', `${cleanName}: ${check.reasonLabel}`, 'warn');
+        emitOverlayNotif('CHAR', 'Format Char Salah', notifMsg, 'warn');
         return false;
       }
 
@@ -4415,7 +4466,10 @@
         return false;
       }
 
-      const check = validateStrictIncomingCharacter(rawChar, canonicalTier);
+      const cleanedRawChar = sanitizeIncomingText(rawChar, 120);
+      const check = cleanedRawChar
+        ? validateStrictIncomingCharacter(cleanedRawChar, canonicalTier)
+        : { ok: false, char: 'TBA', reasonCode: 'empty', reasonLabel: '', notice: '' };
       const rawTierStatus = (state.tierStatus && state.tierStatus[canonicalTier]) || 'AKTIF';
       if (isTierStatusClosed(rawTierStatus)) {
         const msg = `${tierDisplay} ditolak: ${cleanName} (Tier ${tierDisplay} sedang ${getStatusLabel(rawTierStatus)})`;
@@ -4425,30 +4479,19 @@
         return false;
       }
 
-      if (!check.ok) {
-        addOrSyncPaidPlayerToTempAndSaved(state, {
-          name: cleanName,
-          tiktokId: cleanTiktokId,
-          exactMatches: totalMatches,
-          type: canonicalTier,
-          reason: check.reasonLabel
-        });
-        saveState();
-        setTikTokStatusLog(`Char ${tierDisplay} ${cleanName} belum sesuai${check.notice}`, true);
-        showToast(`⛔ Char ${cleanName} ditolak${check.notice}`);
-        emitOverlayNotif('CHAR', `Format Char ${tierDisplay} Salah`, `${cleanName}: ${check.reasonLabel}`, 'warn');
-        return false;
-      }
-
       const basePlayer = savedMatch || tempMatch;
       removeFromSaved(state, cleanName, cleanTiktokId, canonicalTier);
       removeFromTempStorage(state, cleanName, cleanTiktokId, canonicalTier);
+
+      const resolvedChar = check.ok
+        ? check.char
+        : (!isPlayerCharEmpty(basePlayer.char) ? basePlayer.char : 'TBA');
 
       const newQueuePlayer = {
         ...basePlayer,
         id: basePlayer.id || `tt-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
         name: cleanName,
-        char: check.char,
+        char: resolvedChar,
         matchesLeft: totalMatches,
         ws: Number(basePlayer.ws) || 0,
         type: canonicalTier === 'SROBOT' ? 'SROBOT' : 'VIP'
@@ -4466,6 +4509,10 @@
         saveState();
       }
 
+      if (cleanedRawChar && !check.ok) {
+        emitOverlayNotif('CHAR', `Format Char ${tierDisplay} Salah`, formatCharValidationNotifMessage(cleanName, check, tierDisplay), 'warn');
+      }
+
       tiktokAutoJoinCount += 1;
       const countEl = document.getElementById('tiktok-autojoin-count');
       if (countEl) {
@@ -4473,7 +4520,7 @@
       }
 
       const destLabel = autoFilled ? 'Arena P1' : 'Match Queue';
-      const msg = `${tierDisplay} → ${destLabel}: ${cleanName} (${totalMatches}x) • Char: ${check.char}`;
+      const msg = `${tierDisplay} → ${destLabel}: ${cleanName} (${totalMatches}x) • Char: ${resolvedChar}`;
       setTikTokStatusLog(msg);
       showToast(`💎 ${msg}`);
       return true;
@@ -4600,20 +4647,21 @@
           activeSrobot.player.char = sbCheck.char;
         } else if (cleanedCharInput && !sbCheck.ok) {
           extraLog = sbCheck.notice;
-          emitOverlayNotif('CHAR', 'Format Char SROBOT Salah', `${cleanName}: ${sbCheck.reasonLabel}`, 'warn');
+          emitOverlayNotif('CHAR', 'Format Char SROBOT Salah', formatCharValidationNotifMessage(cleanName, sbCheck, 'SROBOT'), 'warn');
         } else if (sbCheck.ok && isPlayerTargetInArena(activeSrobot)) {
           extraLog = ` (char di ${activeSrobot.locationLabel} tidak diubah)`;
         }
         applyTikTokPlayerMetadata(activeSrobot.player, cleanName, cleanTiktokId);
-      } else if (sbCheck.ok) {
+      } else {
         const mergedStored = Math.max(
           removeFromSaved(state, cleanName, cleanTiktokId, 'SROBOT'),
           removeFromTempStorage(state, cleanName, cleanTiktokId, 'SROBOT')
         );
+        const srobotChar = sbCheck.ok ? sbCheck.char : 'TBA';
         const newSrobot = {
           id: `tt-sb-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
           name: cleanName,
-          char: sbCheck.char,
+          char: srobotChar,
           matchesLeft: srobotToAdd + mergedStored,
           ws: 0,
           type: 'SROBOT'
@@ -4622,26 +4670,12 @@
         registerUserHistory(cleanName);
         enqueueAtQueueEnd(state, newSrobot);
         checkAutoFillArena();
-      } else {
-        const { totalMatches } = addOrSyncPaidPlayerToTempAndSaved(state, {
-          name: cleanName,
-          tiktokId: cleanTiktokId,
-          char: 'TBA',
-          addMatches: srobotToAdd,
-          type: 'SROBOT',
-          reason: sbCheck.reasonLabel
-        });
-        registerUserHistory(cleanName);
-        const sbExample = getCharFormatExample('SROBOT');
-        extraLog = ` (disimpan di Tabungan: ${totalMatches}x • ketik: ${sbExample})`;
-        emitOverlayNotif(
-          'SROBOT',
-          cleanedCharInput ? 'Format Char SROBOT Salah' : 'Upgrade SROBOT Disimpan',
-          cleanedCharInput
-            ? `${cleanName} +${srobotToAdd}x SROBOT disimpan • ${sbCheck.reasonLabel}`
-            : `${cleanName} +${srobotToAdd}x SROBOT disimpan • ketik: ${sbExample}`,
-          cleanedCharInput ? 'warn' : 'srobot'
-        );
+        if (cleanedCharInput && !sbCheck.ok) {
+          extraLog = sbCheck.notice;
+          emitOverlayNotif('CHAR', 'Format Char SROBOT Salah', formatCharValidationNotifMessage(cleanName, sbCheck, 'SROBOT'), 'warn');
+        } else if (!sbCheck.ok) {
+          extraLog = ` (masuk Antrean • ketik: ${getCharFormatExample('SROBOT')})`;
+        }
       }
 
       sortQueue();
@@ -5024,13 +5058,13 @@
         }
       }
 
-      const cleanName = sanitizeIncomingText(payload.name, 40);
+      const cleanName = resolveSafeIncomingPlayerName(payload.name, payload.username || payload.uniqueId, payload.tiktokId);
       const lowerName = cleanName.toLowerCase();
       if (!cleanName || ['-', 'menunggu...', 'tba', 'kosong'].includes(lowerName)) {
         setTikTokStatusLog('Pesan TikTok diabaikan: nama kosong/tidak valid.', true);
         return;
       }
-      const cleanTiktokId = sanitizeIncomingText(payload.tiktokId || '', 40).toLowerCase();
+      const cleanTiktokId = sanitizeIncomingText(payload.tiktokId || '', 60).toLowerCase();
       const action = sanitizeIncomingText(payload.action || '', 30).toLowerCase();
       const incomingTier = normalizeIncomingTier(payload.tier);
       const incomingCharText = sanitizeIncomingText(payload.char, 120);
@@ -5105,6 +5139,19 @@
       }
 
       try {
+        if (action === 'missing_mbg_prefix') {
+          const rawFreeStatus = (state.tierStatus && state.tierStatus['FREE']) || 'AKTIF';
+          if (isTierStatusClosed(rawFreeStatus)) {
+            emitOverlayNotif('DITOLAK', 'MBG Tutup', `${cleanName} gagal daftar (MBG ${getStatusLabel(rawFreeStatus)})`, 'warn');
+            return;
+          }
+          const mbgExample = getCharFormatExample('FREE');
+          const msg = `${cleanName}: Harus ada "mbg" di depan! Contoh: ${mbgExample}`;
+          setTikTokStatusLog(`⚠️ Tanpa "mbg": ${msg}`, true);
+          showToast(`⚠️ ${msg}`);
+          emitOverlayNotif('MBG', 'Pakai Awalan MBG', msg, 'warn');
+          return;
+        }
         if (action === 'fan_claim') {
           handleTikTokFanClaimAction(cleanName, cleanTiktokId, Boolean(payload.isFanClub));
           return;
@@ -5188,13 +5235,16 @@
             });
             saveState();
             const freeExample = getCharFormatExample('FREE');
-            const msg = `⏸️ Waitlist (FREE): ${cleanName} • ${freeCheck.reasonLabel}`;
+            const msg = `⏸️ Waitlist (MBG): ${cleanName} • ${freeCheck.reasonLabel}`;
             setTikTokStatusLog(msg, true);
             showToast(`⏸️ ${cleanName} masuk Waitlist (${freeCheck.reasonLabel})`);
+            const notifMessage = freeCheck.reasonCode === 'empty'
+              ? `${cleanName} → Waitlist (MBG) • Contoh: ${freeExample}`
+              : `${formatCharValidationNotifMessage(cleanName, freeCheck, 'MBG')} → Waitlist`;
             emitOverlayNotif(
               'WAITLIST',
               'Lengkapi Format Char',
-              `${cleanName} → Waitlist (FREE) • Contoh: ${freeExample}`,
+              notifMessage,
               'warn'
             );
             return;
@@ -5260,66 +5310,44 @@
 
         const charCheck = incomingCharText
           ? validateStrictIncomingCharacter(incomingCharText, canonicalTier)
-          : { ok: false, char: 'TBA', reasonLabel: `Belum isi char • Contoh: ${getCharFormatExample(canonicalTier)}`, notice: '' };
+          : { ok: false, char: 'TBA', reasonCode: 'empty', reasonLabel: `Belum isi char • Contoh: ${getCharFormatExample(canonicalTier)}`, notice: '' };
 
-        if (charCheck.ok) {
-          const mergedStored = Math.max(
-            removeFromSaved(state, cleanName, cleanTiktokId, canonicalTier),
-            removeFromTempStorage(state, cleanName, cleanTiktokId, canonicalTier)
-          );
-          const totalMatches = matchesToAdd + mergedStored;
-          const newPlayer = {
-            id: `tt-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-            name: cleanName,
-            char: charCheck.char,
-            matchesLeft: totalMatches,
-            ws: 0,
-            type: canonicalTier
-          };
-          if (cleanTiktokId) {
-            newPlayer.tiktokId = cleanTiktokId;
-          }
-
-          enqueueAtQueueEnd(state, newPlayer);
-          sortQueue();
-          const autoFilled = checkAutoFillArena();
-          if (!autoFilled) {
-            saveState();
-          }
-
-          tiktokAutoJoinCount += 1;
-          const countEl = document.getElementById('tiktok-autojoin-count');
-          if (countEl) {
-            countEl.textContent = `Masuk: ${tiktokAutoJoinCount} (${cleanName})`;
-          }
-          const destLabel = autoFilled ? 'Arena P1' : 'Match Queue';
-          setTikTokStatusLog(`Masuk (${destLabel}): ${cleanName} (+${matchesToAdd} match, Total: ${totalMatches}) • Char: ${charCheck.char} • Tier: ${getTierLabel(canonicalTier)}`);
-          showToast(`📱 TikTok Join: ${cleanName} → ${getTierLabel(canonicalTier)} (${totalMatches}x)`);
-          return;
+        const mergedStored = Math.max(
+          removeFromSaved(state, cleanName, cleanTiktokId, canonicalTier),
+          removeFromTempStorage(state, cleanName, cleanTiktokId, canonicalTier)
+        );
+        const totalMatches = matchesToAdd + mergedStored;
+        const resolvedPaidChar = charCheck.ok ? charCheck.char : 'TBA';
+        const newPlayer = {
+          id: `tt-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          name: cleanName,
+          char: resolvedPaidChar,
+          matchesLeft: totalMatches,
+          ws: 0,
+          type: canonicalTier
+        };
+        if (cleanTiktokId) {
+          newPlayer.tiktokId = cleanTiktokId;
         }
 
-        // Belum isi char / format belum sesuai -> simpan di Tabungan
-        const { totalMatches } = addOrSyncPaidPlayerToTempAndSaved(state, {
-          name: cleanName,
-          tiktokId: cleanTiktokId,
-          char: 'TBA',
-          addMatches: matchesToAdd,
-          type: canonicalTier,
-          reason: charCheck.reasonLabel
-        });
-        saveState();
+        enqueueAtQueueEnd(state, newPlayer);
+        sortQueue();
+        const autoFilled = checkAutoFillArena();
+        if (!autoFilled) {
+          saveState();
+        }
 
         tiktokAutoJoinCount += 1;
         const countEl = document.getElementById('tiktok-autojoin-count');
         if (countEl) {
           countEl.textContent = `Masuk: ${tiktokAutoJoinCount} (${cleanName})`;
         }
-        const paidExample = getCharFormatExample(canonicalTier);
+        const destLabel = autoFilled ? 'Arena P1' : 'Match Queue';
         const tierLabelText = getTierLabel(canonicalTier);
-        setTikTokStatusLog(`🎁 ${tierLabelText} Disimpan (Tabungan): ${cleanName} +${matchesToAdd}x (Total: ${totalMatches}x) • ketik: ${paidExample}`);
-        showToast(`💎 ${cleanName} +${matchesToAdd}x ${tierLabelText} disimpan ke Tabungan (Total: ${totalMatches}x)`);
-        if (incomingCharText) {
-          emitOverlayNotif('TABUNGAN', `Format Char ${tierLabelText} Salah`, `${cleanName} (${totalMatches}x ${tierLabelText}) • ${charCheck.reasonLabel}`, 'warn');
+        setTikTokStatusLog(`Masuk (${destLabel}): ${cleanName} (+${matchesToAdd} match, Total: ${totalMatches}) • Char: ${resolvedPaidChar} • Tier: ${tierLabelText}`);
+        showToast(`📱 TikTok Join: ${cleanName} → ${tierLabelText} (${totalMatches}x)`);
+        if (incomingCharText && !charCheck.ok) {
+          emitOverlayNotif('CHAR', `Format Char ${tierLabelText} Salah`, formatCharValidationNotifMessage(cleanName, charCheck, tierLabelText), 'warn');
         }
         return;
       } catch (err) {
@@ -5746,16 +5774,16 @@
       }
 
       const charCheck = validateStrictIncomingCharacter(rawChar, type, appData.mode);
-      if (target === 'queue' && !charCheck.ok) {
-        alert(`❌ GAGAL MASUK MATCH QUEUE!\n\nSyarat masuk antrian harus melengkapi karakter.\n${charCheck.reasonLabel}\n\nGunakan "+ Tabungan" atau lengkapi karakter terlebih dahulu.`);
-        return;
-      }
-      if (rawChar && !charCheck.ok) {
-        alert(`❌ FORMAT KARAKTER TIDAK SESUAI!\n\n${charCheck.reasonLabel}`);
+      if (rawChar && charCheck.reasonCode === 'restricted') {
+        alert(`❌ KARAKTER TIDAK DIIZINKAN!\n\n${charCheck.reasonLabel}`);
         return;
       }
       if (charCheck.ok) {
         char = charCheck.char;
+      } else if (rawChar) {
+        char = sanitizeIncomingText(rawChar, 120) || 'TBA';
+      } else {
+        char = 'TBA';
       }
 
       // Validasi Anti-Double User: Boleh sama selama berbeda tier (FREE/VIP/SROBOT)
@@ -5833,10 +5861,6 @@
         const effectiveType = overrideType || player.type || 'FREE';
         const targetTierLabel = getTierLabel(effectiveType);
         const charCheck = validateStrictIncomingCharacter(player.char, effectiveType, mode);
-        if (!charCheck.ok) {
-          alert(`❌ Gagal Menaikkan ke Match Queue!\n\nSyarat masuk antrian harus melengkapi karakter.\n${charCheck.reasonLabel}\n\nIsi karakter terlebih dahulu lewat tombol 🥋 CHAR.`);
-          return;
-        }
         const existingInQueue = modeData.queue.find(p =>
           p.name && p.name.trim().toLowerCase() === player.name.trim().toLowerCase() &&
           getTierLabel(p.type) === targetTierLabel
@@ -5848,7 +5872,7 @@
         modeData.saved.splice(index, 1);
         removeFromTempStorage(modeData, player.name, player.tiktokId || '', effectiveType);
         player.type = (effectiveType === 'SAVE') ? 'FREE' : effectiveType;
-        player.char = charCheck.char;
+        player.char = charCheck.ok ? charCheck.char : (player.char || 'TBA');
         delete player.savedAt;
         delete player.tempAt;
         delete player.tempReason;
@@ -5869,13 +5893,7 @@
       const effectiveType = (!player.type || player.type === 'SAVE') ? 'FREE' : player.type;
       const targetTierLabel = getTierLabel(effectiveType);
       const charCheck = validateStrictIncomingCharacter(player.char, effectiveType, mode);
-      if (!charCheck.ok) {
-        alert(`❌ Belum Bisa Masuk Match Queue!\n\n${charCheck.reasonLabel}\n\nSilakan lengkapi karakter terlebih dahulu.`);
-        if (mode === appData.mode) {
-          promptEditChar(player);
-        }
-        return;
-      }
+      const resolvedChar = charCheck.ok ? charCheck.char : (player.char || 'TBA');
 
       const savedMatch = findMatchingTierPlayer(modeData.saved, player.name, targetTierLabel, player.tiktokId || '');
       const totalMatches = Math.max(
@@ -5886,7 +5904,7 @@
       const existingInQueue = findMatchingTierPlayer(modeData.queue, player.name, targetTierLabel, player.tiktokId || '');
       if (existingInQueue) {
         existingInQueue.matchesLeft = (Number(existingInQueue.matchesLeft) || 0) + totalMatches;
-        existingInQueue.char = charCheck.char;
+        if (charCheck.ok) existingInQueue.char = charCheck.char;
         removeFromTempStorage(modeData, player.name, player.tiktokId || '', effectiveType);
         removeFromSaved(modeData, player.name, player.tiktokId || '', effectiveType);
         sortQueue(modeData);
@@ -5903,7 +5921,7 @@
         ...basePlayer,
         id: basePlayer.id || player.id || `tmpq-${Date.now()}`,
         name: player.name,
-        char: charCheck.char,
+        char: resolvedChar,
         matchesLeft: totalMatches,
         ws: Number(basePlayer.ws) || 0,
         type: effectiveType
@@ -6276,15 +6294,11 @@
       const playerCandidate = state.saved[index];
       const pTier = getTierLabel(playerCandidate.type);
       const charCheck = validateStrictIncomingCharacter(playerCandidate.char, playerCandidate.type, mode);
-      if (!charCheck.ok) {
-        alert(`❌ Lengkapi karakter pemain terlebih dahulu sebelum masuk Arena!\n\n${charCheck.reasonLabel}`);
-        return;
-      }
       const existingSlotPlayer = targetSlot === 'p1' ? state.p1 : state.p2;
 
       const player = state.saved.splice(index, 1)[0];
       removeFromTempStorage(state, player.name, player.tiktokId || '', player.type);
-      player.char = charCheck.char;
+      player.char = charCheck.ok ? charCheck.char : (player.char || 'TBA');
       delete player.savedAt;
       delete player.tempAt;
       delete player.tempReason;
@@ -7110,18 +7124,14 @@
 
       const check = rawVal
         ? validateStrictIncomingCharacter(rawVal, updatedPlayer.type || 'FREE', targetMode)
-        : { ok: false, char: 'TBA', reasonLabel: `Belum isi char • Contoh: ${getCharFormatExample(updatedPlayer.type || 'FREE', targetMode)}` };
+        : { ok: false, char: 'TBA', reasonCode: 'empty', reasonLabel: `Belum isi char • Contoh: ${getCharFormatExample(updatedPlayer.type || 'FREE', targetMode)}` };
 
-      if ((editingContainer === 'arena' || editingContainer === 'queue') && !check.ok) {
-        alert(`❌ Format Karakter Tidak Sesuai!\n\n${check.reasonLabel}`);
-        return;
-      }
-      if (rawVal && !check.ok) {
-        alert(`❌ Format Karakter Tidak Sesuai!\n\n${check.reasonLabel}`);
+      if (rawVal && check.reasonCode === 'restricted') {
+        alert(`❌ Karakter Tidak Diizinkan!\n\n${check.reasonLabel}`);
         return;
       }
 
-      const savedChar = check.ok ? check.char : val;
+      const savedChar = check.ok ? check.char : (rawVal ? sanitizeIncomingText(rawVal, 120) : 'TBA');
       updatedPlayer.char = savedChar;
 
       if (editingContainer === 'tempStorage') {

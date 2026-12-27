@@ -166,6 +166,17 @@ function isPlayerInFreeQueueOrSavedFromState(trackingId, displayName) {
   return false;
 }
 
+function countGraphemes(text) {
+  if (!text) return 0;
+  if (typeof Intl !== 'undefined' && typeof Intl.Segmenter === 'function') {
+    const segmenter = new Intl.Segmenter('id', { granularity: 'grapheme' });
+    let count = 0;
+    for (const _ of segmenter.segment(text)) count++;
+    return count;
+  }
+  return Array.from(text).length;
+}
+
 function sliceByGraphemes(text, maxLength) {
   if (!text || maxLength <= 0) return '';
   if (typeof Intl !== 'undefined' && typeof Intl.Segmenter === 'function') {
@@ -184,10 +195,29 @@ function sliceByGraphemes(text, maxLength) {
 
 function cleanText(text, maxLength) {
   const cleaned = String(text || '')
-    .replace(/[\u0000-\u001F\u007F-\u009F\u200B\u200C\uFEFF]/g, '')
+    .replace(/[\u0000-\u001F\u007F-\u009F\u034F\u061C\u115F\u1160\u17B4\u17B5\u180E\u200B-\u200F\u202A-\u202E\u2060-\u206F\u2800\u3164\uFEFF\uFFA0]/g, '')
     .replace(/\s+/g, ' ')
     .trim();
   return sliceByGraphemes(cleaned, maxLength);
+}
+
+const MAX_DISPLAY_NICKNAME_GRAPHEMES = 30;
+const MAX_DISPLAY_NICKNAME_UNITS = 45;
+const INVALID_TIKTOK_NAMES = new Set(['-', 'menunggu...', 'tba', 'kosong', 'user', 'unknown']);
+
+function evaluateTikTokNickname(rawNickname) {
+  const cleaned = cleanText(rawNickname, 200);
+  if (!cleaned) return { ok: false, value: '', fallback: '' };
+  if (INVALID_TIKTOK_NAMES.has(cleaned.toLowerCase())) {
+    return { ok: false, value: '', fallback: '' };
+  }
+  const hasVisibleToken = /[\p{L}\p{N}\p{Extended_Pictographic}]/u.test(cleaned);
+  if (!hasVisibleToken) return { ok: false, value: '', fallback: '' };
+  const graphemeLen = countGraphemes(cleaned);
+  if (graphemeLen > MAX_DISPLAY_NICKNAME_GRAPHEMES || cleaned.length > MAX_DISPLAY_NICKNAME_UNITS) {
+    return { ok: false, value: '', fallback: sliceByGraphemes(cleaned, MAX_DISPLAY_NICKNAME_GRAPHEMES) };
+  }
+  return { ok: true, value: cleaned, fallback: cleaned };
 }
 
 let hasLoggedMissingUsernameWarn = false;
@@ -195,22 +225,24 @@ let hasLoggedMissingUsernameWarn = false;
 function extractUserIdentity(data) {
   const userObj = data?.user || data || {};
   const uniqueId = cleanText(
-    userObj?.uniqueId ?? userObj?.displayId ?? data?.uniqueId ?? data?.displayId ?? '',
-    40
+    userObj?.uniqueId ?? userObj?.displayId ?? userObj?.username ?? data?.uniqueId ?? data?.displayId ?? data?.username ?? '',
+    60
   ).replace(/^@+/, '');
-  const nickname = cleanText(userObj?.nickname ?? data?.nickname ?? '', 40);
-  const userId = cleanText(userObj?.userId ?? userObj?.id ?? data?.userId ?? '', 40);
+  const rawNickname = userObj?.nickname ?? data?.nickname ?? '';
+  const nicknameEval = evaluateTikTokNickname(rawNickname);
+  const nickname = nicknameEval.ok ? nicknameEval.value : '';
+  const userId = cleanText(userObj?.userId ?? userObj?.id ?? data?.userId ?? '', 60);
 
-  if (!uniqueId && !hasLoggedMissingUsernameWarn && (nickname || userId)) {
+  if (!uniqueId && !hasLoggedMissingUsernameWarn && (rawNickname || userId)) {
     hasLoggedMissingUsernameWarn = true;
     console.warn('[WARN] Field username (uniqueId/displayId) kosong pada event; fallback ke userId/nickname. Keys user:', Object.keys(userObj));
   }
 
   const displayName = PREFER_UNIQUE_ID
-    ? (uniqueId || nickname)
-    : (nickname || uniqueId);
+    ? (uniqueId || nickname || nicknameEval.fallback || (userId ? `user_${userId}` : ''))
+    : (nickname || uniqueId || nicknameEval.fallback || (userId ? `user_${userId}` : ''));
   // Tracking konsisten memakai username (@uniqueId / displayId) seperti NIK, fallback uid:<userId> / nickname
-  const trackingId = (uniqueId || (userId ? `uid:${userId}` : '') || nickname).toLowerCase();
+  const trackingId = (uniqueId || (userId ? `uid:${userId}` : '') || nickname || nicknameEval.fallback).toLowerCase();
   const followInfo = (userObj?.followInfo && typeof userObj.followInfo === 'object')
     ? userObj.followInfo
     : ((data?.followInfo && typeof data.followInfo === 'object') ? data.followInfo : null);
@@ -460,7 +492,7 @@ function isUserFollowingHost(trackingId, followStatus) {
   return sessionFollowers.has(trackingId);
 }
 
-function publishJoinPayload({ action, displayName, trackingId, char, tier, matches, extra, onPublished, onFailed }) {
+function publishJoinPayload({ action, displayName, uniqueId, trackingId, char, tier, matches, extra, onPublished, onFailed }) {
   if (!mqttClient.connected) {
     console.warn(`[SKIP] MQTT belum terhubung, aksi ${action} untuk ${displayName} tidak terkirim.`);
     if (onFailed) onFailed();
@@ -471,6 +503,7 @@ function publishJoinPayload({ action, displayName, trackingId, char, tier, match
   const payload = {
     action,
     name: displayName,
+    username: uniqueId || '',
     tiktokId: trackingId,
     host: HOST_USERNAME_KEY,
     char: char || '',
@@ -538,6 +571,7 @@ function handleGiftEvent(data) {
     publishJoinPayload({
       action: 'gift_track',
       displayName,
+      uniqueId,
       trackingId,
       char: '',
       tier: '',
@@ -566,6 +600,7 @@ function handleGiftEvent(data) {
   publishJoinPayload({
     action: 'gift_vip',
     displayName,
+    uniqueId,
     trackingId,
     char: '',
     tier: 'vip',
@@ -582,13 +617,125 @@ function handleGiftEvent(data) {
   });
 }
 
+const userLastMissingMbgAt = new Map();
+const MISSING_MBG_NOTIF_COOLDOWN_MS = 8000;
+
+const KNOWN_CHARACTER_LOOSE_SET = new Set([
+  'asuma', 'asura', 'ashura', 'boruto', 'boruto alat ninja', 'boruto karma', 'boruto karma evolusi',
+  'boruto ujian chuunin', 'boruto ujian chunin', 'boro', 'chiyo', 'chouji', 'choji', 'chouji boruto',
+  'choji boruto', 'chouji kecil', 'choji kecil', 'danzo', 'darui', 'darui boruto', 'darui shippuden',
+  'darui perang', 'darui raikage', 'raikage darui', 'darui semua', 'deidara', 'delta', 'gaara',
+  'gaara boruto', 'gaara brt', 'gaara dewasa', 'gaara adult', 'gaara era boruto', 'kazekage gaara boruto',
+  'gaara pomed', 'gara pomed', 'gara boruto', 'gaara kecil', 'gaara pertemuan lima kage',
+  'gaara perang ninja', 'guy', 'guy perang ninja', 'guy perang', 'guy pds', 'guy 8 gate', 'guy 8 gates',
+  'guy eight gates', 'guy gerbang 8', 'guy gerbang delapan', 'guy night guy', 'might guy pds',
+  'might guy perang', 'might guy perang ninja', 'might guy 8 gate', 'gai pds', 'gai perang',
+  'gai perang ninja', 'gai 8 gate', 'guy pdn', 'guy malam', 'guymalam', 'hagoromo', 'han', 'hanabi',
+  'hanabi shippuden', 'hanzou', 'hanzo', 'hanzou salamander', 'hanzo salamander',
+  'hanzou of the salamander', 'hashirama', 'hashirama edo tensei', 'hashirama edo', 'hashirama et',
+  'hashirama edotensei', 'senju hashirama edo', 'hashirama senju edo', 'hokage 1 edo',
+  'hokage pertama edo', 'hasindo', 'hasido', 'hashido', 'hashi edo', 'hasi edo', 'hidan', 'haku',
+  'hinata', 'hinata boruto', 'hinata kecil', 'hiruzen', 'ino', 'ino boruto', 'ino kecil', 'indra',
+  'iruka', 'isshiki', 'ishiki', 'itachi', 'jigen', 'jiraiya', 'jiroubou', 'jirobo', 'juugo', 'jugo',
+  'kaguya', 'kabuto', 'kabuto jubah ular', 'kabuto petapa', 'kakashi', 'kakashi boruto',
+  'kakashi dua sharingan', 'kakashi 2 sharingan', 'kakashi double sharingan', 'kakashi dual sharingan',
+  'kakashi dms', 'kakashi susanoo', 'kakashi susano', 'kakashi double ms', 'kakashi dual ms',
+  'kakashi kilat', 'kks kilat', 'kilat', 'kks dms', 'kakashi klt', 'kks klt', 'klt', 'kakashi kecil',
+  'kakashi perang ninja', 'kankurou', 'kankuro', 'kankurou boruto', 'kankurou kecil', 'karin',
+  'kawaki', 'kwk', 'kawaki biasa', 'kwk b', 'kawaki b', 'kwki', 'kwaki', 'kawaki normal', 'kwk biasa',
+  'kwki biasa', 'kawaki bsa', 'kawakii', 'kawki', 'kawaki karma evolusi', 'kawaki karma', 'kwk karma',
+  'kwki karma', 'kawaki ke', 'kiba', 'kiba boruto', 'kiba kecil', 'kiba pts', 'kiba kid',
+  'kiba shippuden', 'kiba akamaru', 'kiba inuzuka', 'kiba semua', 'killer bee', 'killer bee samehada',
+  'kimimaro', 'kinshiki', 'kisame', 'konan', 'konohamaru', 'konohamaru sarutobi', 'konohamaru boruto',
+  'konohamaru kecil', 'konohamaru shippuden', 'konohamaru sensei', 'konohamru', 'kono hamaru',
+  'kurenai', 'kushina', 'lee', 'lee boruto', 'lee kecil', 'lee shippuden', 'lee mabuk', 'lee drunken',
+  'rock lee', 'rock lee boruto', 'rock lee shippuden', 'madara', 'madara uchiha', 'uchiha madara',
+  'mdr', 'madra', 'madara biasa', 'madara normal', 'mdr biasa', 'madara nopas', 'madara no kipas',
+  'mdr nopas', 'madra nopas', 'nopas', 'madara tanpa kipas', 'mdr no kipas', 'madra no kipas',
+  'no kipas', 'tanpa kipas', 'mdr tanpa kipas', 'madra tanpa kipas', 'madara gak kipas',
+  'madara gk kipas', 'madara ga kipas', 'madara tnp kipas', 'madara reinkarnasi', 'madara rein',
+  'mdr rein', 'madra reinkarnasi', 'madra rein', 'mdr reinkarnasi', 'madara reinkanasi',
+  'madra reinkanasi', 'madara reinkarnation', 'reinkarnasi', 'madara edo', 'madara edo tensei',
+  'mdr edo', 'madra edo', 'mdr edo tensei', 'madra edo tensei', 'madara et', 'mdr et', 'madra et',
+  'madara edotensei', 'madra edotensei', 'mdr edotensei', 'edo madara', 'madara edo biasa',
+  'madara edo nopas', 'madara uchiha nopas', 'madara uchiha no kipas', 'madara uchiha reinkarnasi',
+  'madara uchiha edo', 'madara uchiha edo tensei', 'madara petapa enam jalan',
+  'madara edo tensei lepas', 'madara kipas', 'madara edo lepas', 'mdr kipas', 'madra kipas',
+  'mdr edo lepas', 'madra edo lepas', 'mei', 'minato', 'minato edo tensei', 'minato edo',
+  'minato et', 'minato edotensei', 'minato kcm', 'minato kurama', 'minato kyubi', 'minato jinchuriki',
+  'minato chakra kurama', 'hokage 4 edo', 'namikaze minato edo', 'mindo', 'mnt edo', 'mnto edo',
+  'mntdo', 'mifune', 'mitsuki', 'mitsuki sage', 'mitsuki sage mode', 'mitsuki boruto',
+  'mitsuki ular', 'mtski', 'mizukage kedua', 'momoshiki', 'nagato', 'nanashi', 'naruto',
+  'naruto bola berekor', 'naruto boruto', 'naruto kecil', 'naruto link kurama', 'naruto mode barion',
+  'naruto baryon', 'naruto petapa', 'naruto petapa enam jalan', 'naruto rentetan rasengan raksasa',
+  'naruto the last', 'neji', 'neji kecil', 'obito', 'obito jinchuriki ekor sepuluh', 'obito kecil',
+  'obito pelarian', 'oonoki', 'onoki', 'orochimaru', 'pain', 'pria bertopeng', 'raikage a',
+  'raikage ketiga', 'rasa', 'rin', 'roushi', 'roshi', 'sakon ukon', 'sakon', 'ukon', 'sai',
+  'sai boruto', 'sai shippuden', 'sai yamanaka', 'sai semua', 'sakura', 'sakura boruto',
+  'sakura kecil', 'sarada', 'sarada chidori', 'sasori', 'sasuke', 'sasuke bayangan pendukung',
+  'sasuke boruto', 'sasuke kecil', 'sasuke kecil pakaian akhir', 'sasuke mangekyou abadi',
+  'sasuke pertemuan lima kage', 'sasuke rinne sharingan', 'sasuke taka', 'sasuke the last',
+  'sasuke kirin', 'kirin', 'saske kirin', 'ssk kirin', 'sasuke hebi kirin', 'shikamaru',
+  'shikamaru boruto', 'shikamaru kecil', 'shino', 'shino boruto', 'shino kecil', 'shisui',
+  'shisui uchiha', 'uchiha shisui', 'sisui', 'shisui susanoo', 'shisui kotoamatsukami', 'susi',
+  'sisu', 'susiu', 'suigetsu', 'tayuya', 'temari', 'temari boruto', 'temari kecil', 'tenten',
+  'tenten boruto', 'tenten kecil', 'tobirama', 'tsuchikage kedua', 'tsunade', 'tobi',
+  'tobi perang ninja', 'utakata', 'yagura', 'yamato', 'yugito', 'zabuza'
+]);
+
+function normalizeCharLookupLoose(text) {
+  return String(text || '')
+    .trim()
+    .toLocaleLowerCase()
+    .replace(/[()\[\]{}\-_.:,;'"`!?/\\|+&]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function stripTrailingScuTokens(text) {
+  return String(text || '')
+    .trim()
+    .replace(/(?:\s+[scu]\d+)+\s*$/i, '')
+    .trim();
+}
+
+function isKnownCharacterLoose(rawPart) {
+  const cleaned = normalizeCharLookupLoose(stripTrailingScuTokens(rawPart));
+  if (!cleaned) return false;
+  if (KNOWN_CHARACTER_LOOSE_SET.has(cleaned)) return true;
+  const customChars = Array.isArray(latestStateData?.customCharacters) ? latestStateData.customCharacters : [];
+  return customChars.some(c => normalizeCharLookupLoose(c) === cleaned);
+}
+
+function isCharacterOnlyComment(comment) {
+  const trimmed = cleanText(comment, 120);
+  if (!trimmed) return false;
+  if (isKnownCharacterLoose(trimmed)) return true;
+
+  const token = '__SAKON_UKON__';
+  const masked = trimmed.replace(/\bsakon\s*\/\s*ukon\b/gi, token);
+  if (/[,/+&|]/.test(masked)) {
+    const parts = masked.split(/\s*[,/+&|]+\s*/).map(p => p.replaceAll(token, 'Sakon/Ukon').trim()).filter(Boolean);
+    if (parts.length >= 2 && parts.length <= 3 && parts.every(isKnownCharacterLoose)) {
+      return true;
+    }
+  }
+
+  const words = trimmed.split(/\s+/).filter(Boolean);
+  if (words.length >= 2 && words.length <= 3 && words.every(isKnownCharacterLoose)) {
+    return true;
+  }
+
+  return false;
+}
+
 function parseChatCommand(comment) {
-  const sbMatch = comment.match(/^sb(?:\s+([\s\S]+))?$/i);
+  const sbMatch = comment.match(/^sb(?:$|[\s:]+([\s\S]*))$/i);
   if (sbMatch) {
     return { action: 'upgrade_srobot', char: cleanText(sbMatch[1] || '', 120) };
   }
 
-  const vipMatch = comment.match(/^(?:pip|vip)\s+([\s\S]+)$/i);
+  const vipMatch = comment.match(/^(?:pip|vip)[\s:]+([\s\S]+)$/i);
   if (vipMatch) {
     return { action: 'set_char', char: cleanText(vipMatch[1] || '', 120) };
   }
@@ -598,9 +745,13 @@ function parseChatCommand(comment) {
     return { action: 'fan_claim', char: '' };
   }
 
-  const freeMatch = comment.match(/^(?:free|mbg)(?:\s+([\s\S]+))?$/i);
+  const freeMatch = comment.match(/^(?:free|mbg)(?:$|[\s:]+([\s\S]*))$/i);
   if (freeMatch) {
     return { action: 'free_join', char: cleanText(freeMatch[1] || '', 120) };
+  }
+
+  if (isCharacterOnlyComment(comment)) {
+    return { action: 'missing_mbg_prefix', char: comment };
   }
 
   return null;
@@ -680,13 +831,34 @@ function scheduleTikTokReconnect(reason, delayMs = RECONNECT_DELAY_MS) {
 function handleChatMessage(data) {
   const identity = extractUserIdentity(data);
   const { uniqueId, displayName, trackingId, followStatus } = identity;
-  const comment = String(data?.comment ?? data?.content ?? '').trim();
+  const comment = cleanText(data?.comment ?? data?.content ?? '', 200);
   if (!comment || !displayName || !trackingId) return;
 
   const { fcInfo } = processUserStatusChanges(identity, data, { trustMissingFanBadge: true, checkUnfollow: true });
 
   const cmd = parseChatCommand(comment);
   if (!cmd) return;
+
+  if (cmd.action === 'missing_mbg_prefix') {
+    const now = Date.now();
+    const lastAt = userLastMissingMbgAt.get(trackingId) || 0;
+    if (now - lastAt < MISSING_MBG_NOTIF_COOLDOWN_MS) return;
+    userLastMissingMbgAt.set(trackingId, now);
+    trimMapSize(userLastMissingMbgAt, 1000);
+    publishJoinPayload({
+      action: 'missing_mbg_prefix',
+      displayName,
+      uniqueId,
+      trackingId,
+      char: cmd.char,
+      tier: 'free',
+      matches: 0,
+      onPublished: () => {
+        console.log(`[TANPA MBG] ${displayName} (@${uniqueId || trackingId}) ketik char tanpa "mbg": ${cmd.char}`);
+      }
+    });
+    return;
+  }
 
   if (cmd.action === 'fan_claim') {
     const now = Date.now();
@@ -699,6 +871,7 @@ function handleChatMessage(data) {
     publishJoinPayload({
       action: 'fan_claim',
       displayName,
+      uniqueId,
       trackingId,
       char: '',
       tier: 'vip',
@@ -721,6 +894,7 @@ function handleChatMessage(data) {
     publishJoinPayload({
       action: 'set_char',
       displayName,
+      uniqueId,
       trackingId,
       char: cmd.char,
       tier: 'vip',
@@ -736,6 +910,7 @@ function handleChatMessage(data) {
     publishJoinPayload({
       action: 'upgrade_srobot',
       displayName,
+      uniqueId,
       trackingId,
       char: cmd.char,
       tier: 'srobot',
@@ -784,6 +959,7 @@ function handleChatMessage(data) {
   publishJoinPayload({
     action: 'free_join',
     displayName,
+    uniqueId,
     trackingId,
     char: cmd.char,
     tier: 'free',
