@@ -594,6 +594,7 @@
           overlayListMode: raw.overlayListMode === 'saved' ? 'saved' : 'queue',
           topWsDisplayLimit: ([3, 5, 10].includes(Number(raw.topWsDisplayLimit)) ? Number(raw.topWsDisplayLimit) : 10),
           arenaExitEvents: Array.isArray(raw.arenaExitEvents) ? raw.arenaExitEvents.map(ev => ({ ...ev })) : [],
+          giftThankEvents: Array.isArray(raw.giftThankEvents) ? raw.giftThankEvents.map(ev => ({ ...ev })) : [],
           solo: normalizeModeSnapshot(raw.solo || raw),
           tim: normalizeModeSnapshot(raw.tim)
         };
@@ -1007,13 +1008,29 @@
           });
         }
 
+        const nowTs = Date.now();
+        const prevGiftThankIds = new Set(
+          (Array.isArray(prev.giftThankEvents) ? prev.giftThankEvents : [])
+            .map(ev => ev && ev.id)
+            .filter(Boolean)
+        );
+        (Array.isArray(next.giftThankEvents) ? next.giftThankEvents : []).forEach(ev => {
+          if (!ev || !ev.id || prevGiftThankIds.has(ev.id)) return;
+          if (ev.ts && nowTs - Number(ev.ts) > 30000) return;
+          events.push({
+            id: ev.id,
+            category: ev.category || 'GIFT',
+            message: ev.message || '',
+            level: ev.level || 'vip'
+          });
+        });
+
         const prevExitIds = new Set(
           (Array.isArray(prev.arenaExitEvents) ? prev.arenaExitEvents : [])
             .map(ev => ev && ev.id)
             .filter(Boolean)
         );
         const suppressedExitIds = { solo: new Set(), tim: new Set() };
-        const nowTs = Date.now();
 
         (Array.isArray(next.arenaExitEvents) ? next.arenaExitEvents : []).forEach(ev => {
           if (!ev || !ev.id || prevExitIds.has(ev.id)) return;

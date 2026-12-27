@@ -3130,6 +3130,8 @@
       if (!Array.isArray(st.tournamentWinners)) { st.tournamentWinners = []; changed = true; }
       if (!Array.isArray(st.arenaExitEvents)) { st.arenaExitEvents = []; }
       else if (st.arenaExitEvents.length > 12) { st.arenaExitEvents = st.arenaExitEvents.slice(-12); changed = true; }
+      if (!Array.isArray(st.giftThankEvents)) { st.giftThankEvents = []; }
+      else if (st.giftThankEvents.length > 12) { st.giftThankEvents = st.giftThankEvents.slice(-12); changed = true; }
 
       const fixMode = (m) => {
         let ch = false;
@@ -3668,6 +3670,25 @@
       if (appData.arenaExitEvents.length > 12) {
         appData.arenaExitEvents = appData.arenaExitEvents.slice(-12);
       }
+    }
+
+    function recordGiftThankEvent({ name, amountText, category = 'GIFT', level = 'vip' }) {
+      const clean = String(name || '').trim();
+      const amt = String(amountText || '').trim();
+      if (!clean || !amt) return null;
+      if (!Array.isArray(appData.giftThankEvents)) appData.giftThankEvents = [];
+      const ev = {
+        id: `gty-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+        category: String(category || 'GIFT'),
+        message: `Terima kasih ${clean} atas ${amt} nya`,
+        level: String(level || 'vip'),
+        ts: Date.now()
+      };
+      appData.giftThankEvents.push(ev);
+      if (appData.giftThankEvents.length > 12) {
+        appData.giftThankEvents = appData.giftThankEvents.slice(-12);
+      }
+      return ev;
     }
 
     function testTikTokMqttJoin() {
@@ -5045,22 +5066,29 @@
       const canSaveTopGift = isAllowedTopGiftHost(payloadHost);
       const giftCoins = Math.max(0, Math.round(Number(payload.coins) || 0));
       if (action === 'gift_track') {
-        if (giftCoins > 0 && canSaveTopGift) {
-          recordTikTokGiftCoins(cleanName, cleanTiktokId, giftCoins, true);
-          setTikTokStatusLog(`🎁 Gift masuk (@${payloadHost}): ${cleanName} (+${giftCoins}C)`);
-        } else if (giftCoins > 0) {
-          setTikTokStatusLog(`🎁 Gift uji coba (@${payloadHost || '?'}) tidak disimpan ke Top Gift`);
+        if (giftCoins > 0) {
+          recordGiftThankEvent({ name: cleanName, amountText: `${giftCoins}C`, category: 'GIFT', level: 'vip' });
+          if (canSaveTopGift) {
+            recordTikTokGiftCoins(cleanName, cleanTiktokId, giftCoins, true);
+            setTikTokStatusLog(`🎁 Gift masuk (@${payloadHost}): ${cleanName} (+${giftCoins}C)`);
+          } else {
+            saveState();
+            setTikTokStatusLog(`🎁 Gift uji coba (@${payloadHost || '?'}) tidak disimpan ke Top Gift`);
+          }
         }
         return;
       }
 
       let recordedGiftInThisPayload = false;
+      let recordedGiftThankInThisPayload = false;
       if (action === 'gift_vip' && giftCoins > 0) {
+        recordGiftThankEvent({ name: cleanName, amountText: `${giftCoins}C`, category: 'GIFT', level: 'vip' });
+        recordedGiftThankInThisPayload = true;
         if (canSaveTopGift) {
           recordedGiftInThisPayload = recordTikTokGiftCoins(cleanName, cleanTiktokId, giftCoins, false);
         }
         if (!tiktokAutoJoinEnabled) {
-          if (canSaveTopGift) saveState();
+          saveState();
           setTikTokStatusLog(
             canSaveTopGift
               ? `🎁 Gift tercatat (@${payloadHost}: ${cleanName} +${giftCoins}C), Auto-Join sedang dijeda.`
@@ -5115,7 +5143,7 @@
 
         const rawTierStatus = (state.tierStatus && state.tierStatus[canonicalTier]) || 'AKTIF';
         if (isTierStatusClosed(rawTierStatus)) {
-          if (action === 'gift_vip' && giftCoins > 0 && canSaveTopGift) {
+          if (action === 'gift_vip' && giftCoins > 0) {
             saveState();
           }
           const msg = `Ditolak: ${cleanName} (Tier ${getTierLabel(canonicalTier)} sedang ${getStatusLabel(rawTierStatus)})`;
@@ -5295,7 +5323,7 @@
         }
         return;
       } catch (err) {
-        if (recordedGiftInThisPayload) {
+        if (recordedGiftInThisPayload || recordedGiftThankInThisPayload) {
           saveState();
         }
         console.error('Error handleIncomingTikTokJoin:', err);
@@ -6765,6 +6793,7 @@
         freeCooldownMinutes: keepFreeCooldownMinutes,
         sociabuzzBalances: {},
         arenaExitEvents: prevEvents,
+        giftThankEvents: Array.isArray(appData.giftThankEvents) ? appData.giftThankEvents.slice() : [],
         tournament: appData.tournament || makeEmptyTournamentData(),
         tournamentWinners: Array.isArray(appData.tournamentWinners) ? appData.tournamentWinners : []
       };

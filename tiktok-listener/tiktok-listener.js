@@ -535,12 +535,6 @@ function handleGiftEvent(data) {
 
   if (nextCoins < vipPrice) {
     userCoinBalances.set(trackingId, nextCoins);
-    if (!IS_TOP_GIFT_ALLOWED_HOST) {
-      console.log(
-        `[GIFT TABUNG] ${displayName} (@${uniqueId || trackingId}) kirim ${repeatCount}x ${giftName} (+${totalCoins}C) -> Saldo: ${nextCoins}/${vipPrice}C (Top Gift OFF untuk @${TIKTOK_USERNAME})`
-      );
-      return;
-    }
     publishJoinPayload({
       action: 'gift_track',
       displayName,
@@ -555,7 +549,9 @@ function handleGiftEvent(data) {
       },
       onPublished: () => {
         console.log(
-          `[GIFT TABUNG] ${displayName} (@${uniqueId || trackingId}) kirim ${repeatCount}x ${giftName} (+${totalCoins}C) -> Saldo: ${nextCoins}/${vipPrice}C (${currentGameMode.toUpperCase()})`
+          IS_TOP_GIFT_ALLOWED_HOST
+            ? `[GIFT TABUNG] ${displayName} (@${uniqueId || trackingId}) kirim ${repeatCount}x ${giftName} (+${totalCoins}C) -> Saldo: ${nextCoins}/${vipPrice}C (${currentGameMode.toUpperCase()})`
+            : `[GIFT TABUNG] ${displayName} (@${uniqueId || trackingId}) kirim ${repeatCount}x ${giftName} (+${totalCoins}C) -> Saldo: ${nextCoins}/${vipPrice}C (Top Gift OFF untuk @${TIKTOK_USERNAME})`
         );
       }
     });
@@ -574,9 +570,7 @@ function handleGiftEvent(data) {
     char: '',
     tier: 'vip',
     matches: vipMatches,
-    extra: IS_TOP_GIFT_ALLOWED_HOST
-      ? { coins: totalCoins, giftName, repeatCount }
-      : { giftName, repeatCount },
+    extra: { coins: totalCoins, giftName, repeatCount },
     onPublished: () => {
       console.log(
         `[GIFT -> PIP] ${displayName} (@${uniqueId || trackingId}) kirim ${repeatCount}x ${giftName} (+${totalCoins}C) -> +${vipMatches} match PIP (sisa saldo: ${remainingCoins}C)`
